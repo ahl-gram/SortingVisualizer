@@ -30,8 +30,8 @@ enum AppConstants {
     
     // MARK: - Audio Constants
     enum Audio {
-        /// Maximum possible bar value used for normalization
-        static let maxBarValue: Int = 200
+        /// Maximum possible bar value used for normalization (must match BarGeneration.maxHeight)
+        static let maxBarValue: Int = BarGeneration.maxHeight
         
         /// Duration of each tone (seconds)
         static let toneDuration: Float = 0.1
