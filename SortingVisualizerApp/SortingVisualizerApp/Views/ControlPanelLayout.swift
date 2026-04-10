@@ -96,7 +96,6 @@ struct ControlPanelLayout: View {
                             }
                             .buttonStyle(.glass)
                             .disabled(isSorting)
-                            .opacity(isSorting ? 0.5 : 1)
                             .accessibilityLabel("Randomize Button")
 
                             // Start/Stop Sorting Button
