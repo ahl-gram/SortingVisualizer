@@ -36,7 +36,7 @@ class AudioManager {
         // Calculate frequency based on the bar's height/value
         // Higher values produce higher pitches
         let normalizedValue = Float(value) / maxValue
-        let frequency = baseFrequency + (normalizedValue * AppConstants.Audio.maxFrequency) // Range from Bflat 2 to Bflat 4
+        let frequency = baseFrequency + (normalizedValue * (AppConstants.Audio.maxFrequency - baseFrequency)) // Range from Bflat 2 to Bflat 4
         
         // Create a short tone
         let buffer = createToneBuffer(frequency: frequency, duration: duration)

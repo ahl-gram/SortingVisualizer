@@ -30,8 +30,8 @@ enum AppConstants {
     
     // MARK: - Audio Constants
     enum Audio {
-        /// Maximum possible bar value used for normalization
-        static let maxBarValue: Int = 200
+        /// Maximum possible bar value used for normalization (must match BarGeneration.maxHeight)
+        static let maxBarValue: Int = BarGeneration.maxHeight
         
         /// Duration of each tone (seconds)
         static let toneDuration: Float = 0.1
@@ -39,11 +39,11 @@ enum AppConstants {
         /// Tone value for sorted bars
         static let sortedToneValue: Int = 200
 
-        /// Base frequency for the tone (Bflat 2 note)
-        static let baseFrequency: Float = 116.5
+        /// Base frequency for the tone (Bflat 3 note)
+        static let baseFrequency: Float = 233.0
 
-        /// Maximum frequency for the tone (Bflat 4 note)
-        static let maxFrequency: Float = 349.66
+        /// Maximum frequency for the tone (Bflat 5 note)
+        static let maxFrequency: Float = 932.0
     }
     
     // MARK: - Bar Generation Constants

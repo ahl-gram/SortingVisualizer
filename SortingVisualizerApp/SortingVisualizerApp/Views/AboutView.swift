@@ -9,8 +9,7 @@ import SwiftUI
 
 struct AboutView: View {
     @Binding var isPresented: Bool
-    @Environment(\.colorScheme) var colorScheme
-    
+
     // Get app version and build information
     private var appVersion: String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
@@ -23,8 +22,7 @@ struct AboutView: View {
         ZStack {
             // Background
             RoundedRectangle(cornerRadius: 15)
-                .fill(colorScheme == .dark ? Color.black : Color.white)
-                .shadow(radius: 10)
+                .glassEffect(.regular, in: .rect(cornerRadius: 15))
             
             // Content
             ScrollView {
@@ -70,6 +68,7 @@ struct AboutView: View {
                     .padding(.bottom, 10)
                     
                     // FAQs section
+                    GlassEffectContainer(spacing: 12.0) {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("FAQs")
                             .font(.headline)
@@ -98,7 +97,8 @@ struct AboutView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 10)
-                    
+                    }
+
                     // Links section
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Links")
@@ -231,10 +231,7 @@ struct FAQItem: View {
             }
         }
         .padding(8)
-        .background(
-            RoundedRectangle(cornerRadius: 8)
-                .fill(Color.gray.opacity(0.1))
-        )
+        .glassEffect(.regular, in: .rect(cornerRadius: 8))
     }
 }
 

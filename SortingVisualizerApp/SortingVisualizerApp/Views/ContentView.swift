@@ -14,7 +14,6 @@ struct ContentView: View {
     @State private var isUniformDistribution: Bool = AppConstants.DefaultValues.isUniformDistribution
     @StateObject private var viewModel = SortingViewModel()
     @State private var safeAreaInsets: EdgeInsets = EdgeInsets()
-    @State private var arraySizeDebounceTimer: Timer?
     @State private var showAboutView: Bool = false
     
     var body: some View {
@@ -36,9 +35,9 @@ struct ContentView: View {
                         }) {
                             Image(systemName: "info.circle")
                                 .font(.title2)
-                                .foregroundColor(.blue)
-                                .padding(.leading, 16)
                         }
+                        .buttonStyle(.glass)
+                        .padding(.leading, 16)
                         .accessibility(label: Text("About this app"))
                         
                         Spacer()
@@ -111,7 +110,7 @@ struct ContentView: View {
                     Spacer(minLength: 10)
                     
                     // Control panel
-                    ControlPanelView(
+                    ControlPanelLayout(
                         arraySize: $arraySize,
                         animationSpeed: $animationSpeed,
                         isAudioEnabled: $viewModel.isAudioEnabled,
@@ -140,23 +139,11 @@ struct ContentView: View {
                     // Initialize with a random array
                     viewModel.randomizeArray(size: Int(arraySize), isUniformDistribution: isUniformDistribution)
                 }
-                .onChange(of: arraySize) { oldSize, newSize in
-                    // Don't update during sorting
+                .task(id: arraySize) {
                     guard !viewModel.isSorting else { return }
-                    
-                    // Cancel any existing timer
-                    arraySizeDebounceTimer?.invalidate()
-                    
-                    // Debounce the array generation to avoid performance issues during slider dragging
-                    arraySizeDebounceTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: false) { _ in
-                        viewModel.randomizeArray(size: Int(newSize), isUniformDistribution: isUniformDistribution)
-                    }
-                }
-                .onChange(of: animationSpeed) { oldSpeed, newSpeed in
-                    // Update animation speed in real-time if sorting is in progress
-                    if viewModel.isSorting {
-                        viewModel.updateAnimationSpeed(newSpeed)
-                    }
+                    try? await Task.sleep(nanoseconds: 100_000_000) // 100ms debounce
+                    guard !Task.isCancelled else { return }
+                    viewModel.randomizeArray(size: Int(arraySize), isUniformDistribution: isUniformDistribution)
                 }
                 .onChange(of: isUniformDistribution) { oldValue, newValue in
                     // Don't update during sorting

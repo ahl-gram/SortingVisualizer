@@ -11,10 +11,6 @@ struct ControlPanelLayout: View {
     var onStopSorting: () -> Void
     var isSorting: Bool
     
-    // Track previous values for sliders to determine when to trigger haptics
-    @State private var previousArraySize: Double = 50
-    @State private var previousAnimationSpeed: Double = 1.0
-    
     private func hapticRandomize() {
         HapticManager.shared.mediumImpact()
         onRandomize()
@@ -32,6 +28,7 @@ struct ControlPanelLayout: View {
     
     var body: some View {
         GeometryReader { geometry in
+          GlassEffectContainer(spacing: 20.0) {
             VStack(spacing: 5) {
                 HStack(alignment: .top, spacing: 10) {
                     // Left column - algorithm picker, description, and buttons
@@ -44,7 +41,7 @@ struct ControlPanelLayout: View {
                             
                             // Create a custom picker display to show selected algorithm in blue
                             Menu {
-                                ForEach(SortingAlgorithmType.allCases.sorted(by: { $0.rawValue > $1.rawValue })) { algorithm in
+                                ForEach(SortingAlgorithmType.allCases.sorted(by: { $0.rawValue < $1.rawValue })) { algorithm in
                                     Button(action: {
                                         selectedAlgorithm = algorithm
                                         HapticManager.shared.buttonTap()
@@ -68,10 +65,7 @@ struct ControlPanelLayout: View {
                                 .frame(width: 180)
                                 .padding(.vertical, 3)
                                 .padding(.horizontal, 8)
-                                .background(
-                                    RoundedRectangle(cornerRadius: AppConstants.UI.cornerRadius)
-                                        .stroke(Color.gray.opacity(0.5), lineWidth: 1)
-                                )
+                                .glassEffect(.regular.interactive(), in: .rect(cornerRadius: AppConstants.UI.cornerRadius))
                             }
                             .disabled(isSorting)
                             .opacity(isSorting ? 0.5 : 1)
@@ -99,34 +93,28 @@ struct ControlPanelLayout: View {
                                 Text("Randomize")
                                     .padding(.vertical, 8)
                                     .frame(maxWidth: .infinity)
-                                    .background(Color.blue)
-                                    .foregroundColor(.white)
-                                    .cornerRadius(AppConstants.UI.cornerRadius)
                             }
+                            .buttonStyle(.glass)
                             .disabled(isSorting)
-                            .opacity(isSorting ? 0.5 : 1)
                             .accessibilityLabel("Randomize Button")
-                            
+
                             // Start/Stop Sorting Button
                             if isSorting {
                                 Button(action: hapticStopSorting) {
                                     Text("Stop")
                                         .padding(.vertical, 8)
                                         .frame(maxWidth: .infinity)
-                                        .background(Color.red)
-                                        .foregroundColor(.white)
-                                        .cornerRadius(AppConstants.UI.cornerRadius)
                                 }
+                                .buttonStyle(.glass)
+                                .tint(.red)
                                 .accessibilityLabel("Stop Button")
                             } else {
                                 Button(action: hapticStartSorting) {
                                     Text("Start")
                                         .padding(.vertical, 8)
                                         .frame(maxWidth: .infinity)
-                                        .background(Color.green)
-                                        .foregroundColor(.white)
-                                        .cornerRadius(AppConstants.UI.cornerRadius)
                                 }
+                                .buttonStyle(.glassProminent)
                                 .accessibilityLabel("Start Button")
                             }
                         }
@@ -143,9 +131,6 @@ struct ControlPanelLayout: View {
                                 .accessibilityLabel("Array Size Slider")
                                 .disabled(isSorting)
                                 .opacity(isSorting ? 0.5 : 1)
-                                .onChange(of: arraySize) { _, newValue in
-                                    previousArraySize = newValue
-                                }
                             Text("\(Int(arraySize))")
                                 .frame(width: 40, alignment: .trailing)
                                 .opacity(isSorting ? 0.5 : 1)
@@ -160,9 +145,6 @@ struct ControlPanelLayout: View {
                                 .accessibilityLabel("Animation Speed Slider")
                                 .disabled(isSorting)
                                 .opacity(isSorting ? 0.5 : 1)
-                                .onChange(of: animationSpeed) { _, newValue in
-                                    previousAnimationSpeed = newValue
-                                }
                             Text("\(Int(animationSpeed))x")
                                 .frame(width: 40, alignment: .trailing)
                                 .opacity(isSorting ? 0.5 : 1)
@@ -191,13 +173,40 @@ struct ControlPanelLayout: View {
             }
             .padding(.vertical, 8)
             .padding(.horizontal, 8)
-            .background(Color.gray.opacity(0.1))
-            .cornerRadius(10)
+            .glassEffect(.regular, in: .rect(cornerRadius: 10))
             .frame(width: geometry.size.width, height: geometry.size.height)
+          }
         }
     }
 }
 
-#Preview {
-    ControlPanelPreviewWrapper(width: 700, height: 200, previewLayout: false)
+// Preview wrapper
+struct ControlPanelPreviewWrapper: View {
+    @State private var arraySize: Double = AppConstants.DefaultValues.arraySize
+    @State private var animationSpeed: Double = AppConstants.DefaultValues.animationSpeed
+    @State private var isUniformDistribution: Bool = AppConstants.DefaultValues.isUniformDistribution
+    @State private var isAudioEnabled: Bool = AppConstants.DefaultValues.isAudioEnabled
+    @State private var selectedAlgorithm: SortingAlgorithmType = .bubble
+    var width: CGFloat
+    var height: CGFloat
+
+    var body: some View {
+        ControlPanelLayout(
+            arraySize: $arraySize,
+            animationSpeed: $animationSpeed,
+            isAudioEnabled: $isAudioEnabled,
+            isUniformDistribution: $isUniformDistribution,
+            selectedAlgorithm: $selectedAlgorithm,
+            onRandomize: {},
+            onStartSorting: {},
+            onStopSorting: {},
+            isSorting: false
+        )
+        .frame(width: width, height: height)
+        .padding()
+    }
+}
+
+#Preview("Landscape") {
+    ControlPanelPreviewWrapper(width: 700, height: 200)
 }

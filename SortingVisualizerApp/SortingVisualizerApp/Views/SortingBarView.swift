@@ -7,10 +7,6 @@
 
 import SwiftUI
 
-enum BarState {
-    case unsorted, comparing, sorted, merging, completed
-}
-
 struct SortingBarView: View {
     var height: CGFloat
     var width: CGFloat
@@ -68,16 +64,6 @@ struct SortingBarView: View {
                 startPoint: .leading,
                 endPoint: .trailing
             )
-        }
-    }
-    
-    func colorForState(_ state: BarState) -> Color {
-        switch state {
-        case .unsorted: return Color.white
-        case .comparing: return Color.green
-        case .sorted: return Color.cyan
-        case .merging: return Color.purple
-        case .completed: return Color.red
         }
     }
     

@@ -21,18 +21,6 @@ class SortingViewModel: ObservableObject {
     // MARK: - Private properties
     private var sortingTask: Task<Void, Never>?
     private let audioManager = AudioManager()
-    private var currentAnimationSpeed: Double = 1.0
-    
-    // Computed property to detect when bars are being compared
-    var hasComparingBars: Bool {
-        bars.contains { $0.state == .comparing }
-    }
-    
-    struct SortingBar: Identifiable {
-        let id = UUID()
-        var value: Int
-        var state: BarState = .unsorted
-    }
     
     // MARK: - Public methods
     func randomizeArray(size: Int, isUniformDistribution: Bool = false) {
@@ -55,7 +43,7 @@ class SortingViewModel: ObservableObject {
         // Uniform distribution - evenly spaced heights
         if isUniformDistribution {
             // Calculate step size to evenly distribute heights
-            let step = heightRange / (size - 1)
+            let step = size > 1 ? heightRange / (size - 1) : 0
             
             // Generate heights with uniform distribution
             for i in 0..<size {
@@ -89,10 +77,7 @@ class SortingViewModel: ObservableObject {
         
         // Set sorting flag
         isSorting = true
-        
-        // Store the current animation speed
-        currentAnimationSpeed = animationSpeed
-        
+
         // Start a new sorting task based on selected algorithm
         sortingTask = Task {
             // Use the generic sorting algorithm method
@@ -122,15 +107,13 @@ class SortingViewModel: ObservableObject {
         sortingTask?.cancel()
         sortingTask = nil
         isSorting = false
-        
-        // Reset all bars to unsorted state
-        for i in 0..<bars.count {
-            bars[i].state = .unsorted
+
+        // Reset all bars to unsorted state (immutable)
+        bars = bars.map { bar in
+            var copy = bar
+            copy.state = .unsorted
+            return copy
         }
-    }
-    
-    func updateAnimationSpeed(_ speed: Double) {
-        currentAnimationSpeed = speed
     }
     
     /// Highlights bars in order from shortest to tallest with a sequential animation

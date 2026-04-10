@@ -8,16 +8,16 @@ enum SortingAnimator {
     struct SortingParams {
         let animationSpeed: Double
         let audioManager: AudioManager
-        let updateBars: ([SortingViewModel.SortingBar]) -> Void
+        let updateBars: ([SortingBar]) -> Void
     }
 
      /// Generic method to run any sorting algorithm
     static func runSortingAlgorithm(
         type: SortingAlgorithmType,
-        bars: [SortingViewModel.SortingBar],
+        bars: [SortingBar],
         animationSpeed: Double,
         audioManager: AudioManager,
-        updateBars: @escaping ([SortingViewModel.SortingBar]) -> Void,
+        updateBars: @escaping ([SortingBar]) -> Void,
         onComplete: @escaping () -> Void
     ) async {
         var localBars = bars
@@ -61,9 +61,9 @@ enum SortingAnimator {
     /// Set bars to comparing state and play tone
     private static func highlightBarsForComparison(
         indexes: [Int],
-        bars: [SortingViewModel.SortingBar],
+        bars: [SortingBar],
         params: SortingParams
-    ) async -> [SortingViewModel.SortingBar] {
+    ) async -> [SortingBar] {
         // Create a copy on the MainActor and perform all mutations there
         let updatedBars = await MainActor.run {
             var barsCopy = bars
@@ -98,10 +98,10 @@ enum SortingAnimator {
     /// Reset bars to unsorted state
     private static func resetBarsToUnsorted(
         indexes: [Int],
-        bars: [SortingViewModel.SortingBar],
+        bars: [SortingBar],
         params: SortingParams,
         exceptFor exceptIndexes: [Int] = []
-    ) async -> [SortingViewModel.SortingBar] {
+    ) async -> [SortingBar] {
         // Perform all mutations on the MainActor
         return await MainActor.run {
             var barsCopy = bars
@@ -120,9 +120,9 @@ enum SortingAnimator {
     /// Mark bars as sorted
     private static func markBarsAsSorted(
         indexes: [Int],
-        bars: [SortingViewModel.SortingBar],
+        bars: [SortingBar],
         params: SortingParams
-    ) async -> [SortingViewModel.SortingBar] {
+    ) async -> [SortingBar] {
         // Perform all mutations on the MainActor
         return await MainActor.run {
             var barsCopy = bars
@@ -145,30 +145,32 @@ enum SortingAnimator {
 
     /// Mark all bars as sorted
     private static func markAllAsSorted(
-        bars: inout [SortingViewModel.SortingBar],
+        bars: [SortingBar],
         params: SortingParams
-    ) {
+    ) -> [SortingBar] {
+        var barsCopy = bars
         withAnimation(.easeInOut(duration: 1.0)) {
-            for i in 0..<bars.count {
-                if bars[i].state != .sorted {
-                    bars[i].state = .sorted
-                    
-                    // Play a tone for each newly sorted element
+            for i in 0..<barsCopy.count {
+                if barsCopy[i].state != .sorted {
+                    barsCopy[i].state = .sorted
+
                     if params.audioManager.isAudioEnabled {
-                        params.audioManager.playTone(forValue: AppConstants.Audio.sortedToneValue) // High tone for sorted elements
+                        params.audioManager.playTone(forValue: AppConstants.Audio.sortedToneValue)
                     }
                 }
             }
+            params.updateBars(barsCopy)
         }
+        return barsCopy
     }
     
     /// Swap two bars with animation
     private static func swapBars(
         index1: Int,
         index2: Int,
-        bars: [SortingViewModel.SortingBar],
+        bars: [SortingBar],
         params: SortingParams
-    ) async -> [SortingViewModel.SortingBar] {
+    ) async -> [SortingBar] {
         // Perform all mutations on the MainActor
         return await MainActor.run {
             var barsCopy = bars
@@ -191,7 +193,7 @@ enum SortingAnimator {
     /// Process a sorting step and apply visualization
     private static func processSortingStep(
         step: SortingStep<Int>,
-        bars: inout [SortingViewModel.SortingBar],
+        bars: inout [SortingBar],
         params: SortingParams,
         onComplete: @escaping () -> Void,
         scaledDelay: UInt64
@@ -232,7 +234,7 @@ enum SortingAnimator {
             if index1 == index2 {
                 // This is a direct update, not a swap
                 // Simply update the UI without swap animation
-                let updatedBars = await MainActor.run { () -> [SortingViewModel.SortingBar] in
+                let updatedBars = await MainActor.run { () -> [SortingBar] in
                     let barsCopy = bars
                     // Use a simpler animation for direct updates
                     withAnimation(.easeInOut(duration: 0.2)) {
@@ -266,7 +268,7 @@ enum SortingAnimator {
         case .merge(let index, let newValue):
             // This is a special case for merge sort
             // Step 1: Mark the bar as being merged
-            let mergingBars = await MainActor.run { () -> [SortingViewModel.SortingBar] in
+            let mergingBars = await MainActor.run { () -> [SortingBar] in
                 var barsCopy = bars
                 withAnimation(.easeInOut(duration: 0.2)) {
                     barsCopy[index].state = .merging
@@ -279,7 +281,7 @@ enum SortingAnimator {
             try? await Task.sleep(nanoseconds: scaledDelay / 3)
             
             // Step 2: Update the bar value with a smooth animation
-            let updatedValueBars = await MainActor.run { () -> [SortingViewModel.SortingBar] in
+            let updatedValueBars = await MainActor.run { () -> [SortingBar] in
                 var barsCopy = mergingBars
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
                     barsCopy[index].value = newValue
@@ -308,7 +310,7 @@ enum SortingAnimator {
             
         case .bucket(let index, let bucketIndex):
             // For radix sort: highlight the bar and indicate which bucket it's going to
-            let updatedBars = await MainActor.run { () -> [SortingViewModel.SortingBar] in
+            let updatedBars = await MainActor.run { () -> [SortingBar] in
                 var barsCopy = bars
                 withAnimation(.easeInOut(duration: 0.3)) {
                     barsCopy[index].state = .comparing
@@ -351,7 +353,7 @@ enum SortingAnimator {
         case .completed:
             // Mark all remaining elements as sorted and show completion animation
             await MainActor.run {
-                markAllAsSorted(bars: &bars, params: params) 
+                bars = markAllAsSorted(bars: bars, params: params)
                 onComplete()
             }
             

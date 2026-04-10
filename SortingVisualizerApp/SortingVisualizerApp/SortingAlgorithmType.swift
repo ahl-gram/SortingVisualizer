@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SwiftUI
 
 // Define the available sorting algorithms
 enum SortingAlgorithmType: String, CaseIterable, Identifiable {
