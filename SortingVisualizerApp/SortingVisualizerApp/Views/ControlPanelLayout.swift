@@ -41,7 +41,7 @@ struct ControlPanelLayout: View {
                             
                             // Create a custom picker display to show selected algorithm in blue
                             Menu {
-                                ForEach(SortingAlgorithmType.allCases.sorted(by: { $0.rawValue > $1.rawValue })) { algorithm in
+                                ForEach(SortingAlgorithmType.allCases.sorted(by: { $0.rawValue < $1.rawValue })) { algorithm in
                                     Button(action: {
                                         selectedAlgorithm = algorithm
                                         HapticManager.shared.buttonTap()
