@@ -55,6 +55,7 @@ enum CubeSort {
         end: Int,
         onStep: SortingStepType.StepCallback<T>
     ) async {
+        guard start < end else { return }
         for i in (start + 1)...end {
             let key = array[i]
             var j = i - 1
