@@ -6,7 +6,7 @@ SwiftUI iOS hobby app that animates 12 sorting algorithms as bars, with optional
 
 ```sh
 # Unit tests only (fast)
-xcodebuild -project SortingVisualizerApp/SortingVisualizerApp.xcodeproj -scheme SortingVisualizerApp \
+xcodebuild -project SortingVisualizerApp.xcodeproj -scheme SortingVisualizerApp \
   -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' test -only-testing:SortingVisualizerAppTests
 
 # Full suite: same command without -only-testing (UI launch tests add ~3 min)
@@ -19,7 +19,7 @@ xcodebuild -project SortingVisualizerApp/SortingVisualizerApp.xcodeproj -scheme 
 
 - **iOS 26.0 minimum** because of Liquid Glass (`.glassEffect`, `GlassEffectContainer`, `.buttonStyle(.glass)`). The pbxproj is authoritative if it and the README ever disagree.
 - App target is **iPhone-only, landscape-only**.
-- The project uses synchronized folders: a new `.swift` file under `SortingVisualizerApp/SortingVisualizerApp/` is picked up without a pbxproj edit.
+- The project uses synchronized folders: a new `.swift` file under `SortingVisualizerApp/` is picked up without a pbxproj edit.
 
 ## Architecture: a three-stage pipeline
 
