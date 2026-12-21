@@ -49,7 +49,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 - `onStep` returning `false` means the sort was cancelled (`stopSorting()`, as Randomize does): the algorithm must return without another call. Check every `onStep` result except the final `.completed`, and have recursive helpers return `false`/`nil` so their callers stop too.
 - Emit `.completed` **exactly once**, including on the `n <= 1` early return. It triggers `markAllAsSorted` and the completion sweep.
 - **The animator ignores the array passed to the callback** (`{ step, _ in ... }`) and rebuilds the picture from steps alone. Any value write that is not a swap must be reported as `.merge(index, newValue)`, or the bars drift out of sync with the real array.
-- `.swap(i, i)` only republishes the bars and plays a tone. It writes no value.
+- `.swap(i, i)` only republishes the bars. It writes no value.
 - `.bucket(index, bucketIndex)` highlights a bar during distribution (radix and bucket sort).
 - `.compare(i, i)` leaves the bar highlighted instead of resetting it (QuickSort uses it to mark the pivot). Only a later compare that includes that bar clears it, so use it only when one is guaranteed to follow. Cube Sort once lit whole chunks this way.
 
@@ -73,7 +73,8 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 - `PauseResumeTests` (Bubble Sort at top speed): a paused sort holds still, a resumed one never compares a bar already marked sorted, Randomize discards it, and a resumed run picks up a new speed.
 - `SortingViewModelTests` (top speed, 20 already-sorted bars) cover `stopSorting()` during the completion sweep.
 - `SortingAnimatorTests` also check that sound doesn't change how long steps pause (Bogo Sort excluded: its runs are random). They run each algorithm through `runSortingAlgorithm` at zero delay and check every published bars array: no bar added or lost, swaps move bars rather than values, at most 2 bars `.comparing` and 1 `.merging` at once, and at most 2 updates after a cancel. The cancel is made from inside an update, so nothing depends on timing.
-- `ToneLengthTests` check every tone ends before the next can start, at every speed, and a short tone must still fade in and out (`AudioManagerTests`). A tone cut off mid-wave clicks, so `playTone` never cuts one: `ToneQueueTests` cover how a tone waits for the one playing, and how a burst (steps with no pause, like Quick Sort's pivots) drops all but two.
+- `ToneTests` pin which steps make a sound (`specs/sound.md`: compares, buckets and merges, each at its bar's value) and the pitch of the shortest and tallest bars. The tones are recorded by a subclass of `AudioManager`, not played.
+- `ToneLengthTests` check every tone ends before the next can start, at every speed, and a short tone must still fade in and out (`AudioManagerTests`). A tone cut off mid-wave clicks, so `playTone` never cuts one: `ToneQueueTests` cover how a tone waits for the one playing, and how a burst (tones with no pause between them) drops all but two.
 - **Tests make no sound.** The simulator plays through the Mac's speakers, and even an audio output starting can click. `AudioManager` starts its engine only with the first tone, so a test with sound off starts none. A test that plays tones uses `AudioManager.muted()` (`MutedAudio.swift`): the same code, rendering offline instead of to the audio hardware.
 - `AudioManagerTests` check the session category is `.ambient` and that a tone restarts an engine the system stopped. What those are for (other apps' music keeps playing; sound survives a phone call) only shows on a real device.
 - `AboutViewTests` pin the About text built from `AppConstants` and `OperationCounts` to its wording.

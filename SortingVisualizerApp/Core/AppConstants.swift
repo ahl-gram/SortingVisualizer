@@ -42,9 +42,6 @@ enum AppConstants {
     
     // MARK: - Audio Constants
     enum Audio {
-        /// Maximum possible bar value used for normalization (must match BarGeneration.maxHeight)
-        static let maxBarValue: Int = BarGeneration.maxHeight
-        
         /// Longest tone (seconds); faster speeds shorten tones so each ends before the next
         static let toneDuration: Float = 0.1
 
@@ -54,20 +51,11 @@ enum AppConstants {
         /// Longest fade-in and fade-out (seconds); a short tone fades over a quarter of its length each way
         static let maxFadeDuration: Float = 0.01
         
-        /// Bar value whose pitch plays when a bar is marked sorted
-        static let sortedToneValue: Int = 200
-
-        /// Bar value whose pitch plays for bucket 0 in Radix and Bucket Sort
-        static let bucketToneBase: Int = 100
-
-        /// Added to bucketToneBase per bucket index
-        static let bucketToneStep: Int = 10
-
-        /// Base frequency for the tone (Bflat 3 note)
+        /// Pitch of the shortest bar (Hz)
         static let baseFrequency: Float = 233.0
 
-        /// Maximum frequency for the tone (Bflat 5 note)
-        static let maxFrequency: Float = 932.0
+        /// Pitch of the tallest bar (Hz)
+        static let maxFrequency: Float = 1325.0
     }
     
     // MARK: - Bar Generation Constants
