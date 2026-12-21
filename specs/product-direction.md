@@ -29,8 +29,8 @@ stay and watch.
 change them without a new ruling. Everything outside this list is open to improvement.
 
 1. **Pitch follows value.** A taller bar plays a higher tone.
-2. **Comparisons make the sound**, which gives the chirping texture. Radix and bucket sort are the
-   exception, as in the original (`specs/sound.md`).
+2. **Comparisons make the sound**, which gives the chirping texture. Radix and bucket sort are an
+   exception, as in the original, and so are written values, which is our own (`specs/sound.md`).
 3. **At high speed the tones run together** into the dense sound the videos are known for.
 4. **Bars on a dark background**, so the shape of the algorithm reads at a glance.
 5. **Slow down, speed up, and Step** one operation at a time.
@@ -54,14 +54,14 @@ sound), #17 (tones run together), #18 (Step) and #19 (the original's algorithms)
 ## Credit and licensing
 
 **Ruled (2026-12-21): credit the original and its algorithms.** The About screen credits Timo
-Bingmann and links the page, and so does the README. **Proposed:** credit it in the store listing
-too (#35).
+Bingmann and links the page, and so does the README. The App Store description credits it too, from
+1.3.0 (#35).
 
 **Required:** the original is GPLv3, and some of its algorithms are by other authors under their own
 licenses. This app is MIT-licensed and sold on the App Store. **Write every algorithm from its
 description, and never port code from the original's source**, including `SortAlgo.cpp`. Re-creating
 how the original looks and sounds is fine. Copying its code is not.
 
-**Proposed:** do not use "Sound of Sorting" as the app's name. Before mentioning it in store
+**Ruled (2026-12-21):** do not use "Sound of Sorting" as the app's name. Before mentioning it in store
 metadata (keywords, subtitle), check Apple's App Store Review Guidelines on using third-party
 names (#35).

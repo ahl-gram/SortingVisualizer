@@ -11,8 +11,11 @@ steps and the fastlane lanes that carry these rules out are in `docs/RELEASING.m
 - **Minor** (1.**2**.0): a feature users can see, such as Step, counters or new algorithms.
 - **Major** (**2**.0): a relaunch, saved for a change big enough to promote.
 
-**Proposed:** 1.3.0 is a sound release (#16, #17, #21), and 2.0 is the relaunch that brings the
-themes (#20), so the release notes and any promotion have one big change to point at.
+**Ruled (2026-12-21):** 1.3.0 is a sound release (#16, #17, #21), and it also brings the store listing
+credit (#35).
+
+**Proposed:** 2.0 is the relaunch that brings the themes (#20), so the release notes and any promotion
+have one big change to point at.
 
 ## Milestones
 
