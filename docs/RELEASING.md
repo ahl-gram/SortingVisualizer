@@ -11,7 +11,7 @@
 
 **The build number** (`CURRENT_PROJECT_VERSION`) is never committed. `fastlane beta` works out the next number, passes it to the archive, and tags the commit it built `build-N`. The number in the project file stays at whatever it was, so a build you run from Xcode shows an old build number in About. Builds from TestFlight and the App Store show the right one.
 
-**Tags:** `build-N` marks the commit of every TestFlight build, from build 13 on. `vX.Y.Z` marks the build that was released for that version. Both are pushed to GitHub.
+**Tags:** `build-N` marks the commit of every TestFlight build from build 13 on, and of build 11 (1.1.0). Build 12 and builds before 11 have no tag. `vX.Y.Z` marks the build that was released for that version. Both are pushed to GitHub.
 
 ## Steps
 

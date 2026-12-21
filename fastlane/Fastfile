@@ -85,7 +85,7 @@ platform :ios do
     version, build = live_release(asc_api_key)
     sh("git", "fetch", "--tags", "--quiet")
     commit = tag_commit(build_tag(build))
-    UI.user_error!("No #{build_tag(build)} tag for live build #{build}. Builds before 13 were never tagged.") if commit.empty?
+    UI.user_error!("No #{build_tag(build)} tag for live build #{build}. Builds 12 and earlier than 11 were never tagged.") if commit.empty?
 
     version_tag = "v#{version}"
     existing = tag_commit(version_tag)
