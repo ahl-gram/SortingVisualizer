@@ -1,0 +1,5 @@
+A small update:
+
+- Bug fixes and stability improvements.
+- Smoother sound and playback controls.
+- Accessibility improvements.
