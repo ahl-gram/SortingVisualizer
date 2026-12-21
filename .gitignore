@@ -8,3 +8,6 @@ fastlane/Preview.html
 fastlane/screenshots
 fastlane/test_output
 fastlane/build/
+
+# Session working set, rewritten each session
+RESUME-HERE.md
