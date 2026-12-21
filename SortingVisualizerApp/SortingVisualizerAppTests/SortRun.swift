@@ -1,0 +1,58 @@
+@testable import SortingVisualizerApp
+
+/// One recorded run of a sorting algorithm: what it returned and every step it reported.
+struct SortRun {
+    let input: [Int]
+    let output: [Int]
+    let steps: [SortingStep<Int>]
+
+    static func record(_ algorithm: SortingAlgorithmType, on input: [Int]) async -> SortRun {
+        let recorder = StepRecorder()
+        let sort = SortingAlgorithmType.getSortingFunction(for: algorithm)
+        let output = await sort(input) { step, _ in recorder.append(step) }
+        return SortRun(input: input, output: output, steps: recorder.steps)
+    }
+
+    var completedCount: Int {
+        steps.filter(\.isCompleted).count
+    }
+
+    var outOfBoundsSteps: [SortingStep<Int>] {
+        steps.filter { !$0.arrayIndices.allSatisfy(input.indices.contains) }
+    }
+
+    /// The bars as SortingAnimator draws them: it ignores the array passed to the callback
+    /// and applies only swaps (`.swap(i, i)` is a no-op) and merges to the starting bars.
+    var replayed: [Int] {
+        steps.reduce(into: input) { bars, step in
+            switch step {
+            case .swap(let i, let j): bars.swapAt(i, j)
+            case .merge(let i, let value): bars[i] = value
+            case .compare, .markSorted, .bucket, .completed: break
+            }
+        }
+    }
+}
+
+private final class StepRecorder {
+    private(set) var steps: [SortingStep<Int>] = []
+
+    func append(_ step: SortingStep<Int>) -> Bool {
+        steps.append(step)
+        return true
+    }
+}
+
+extension SortingStep {
+    var isCompleted: Bool {
+        if case .completed = self { true } else { false }
+    }
+
+    var arrayIndices: [Int] {
+        switch self {
+        case .compare(let i, let j), .swap(let i, let j): [i, j]
+        case .merge(let i, _), .markSorted(let i), .bucket(let i, _): [i]
+        case .completed: []
+        }
+    }
+}

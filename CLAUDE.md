@@ -41,12 +41,15 @@ xcodebuild -project SortingVisualizerApp/SortingVisualizerApp.xcodeproj -scheme 
 ## Adding an algorithm
 
 1. New file in `SortingAlgorithms/` following the contract above.
-2. `SortingAlgorithmType`: add the case, its `description`, and its `getSortingFunction` mapping. The picker sorts by name, so the order of cases doesn't matter.
+2. `SortingAlgorithmType`: add the case, its `description`, and its `getSortingFunction` mapping. The tests pick up the new case automatically. The picker sorts by name, so the order of cases doesn't matter.
 3. Update the hardcoded count "12 different sorting algorithms" in `Views/AboutView.swift`, and the list in `README.md`.
 
 ## Tests
 
-The test targets contain only Xcode template stubs, so there is no real coverage. The natural seam for TDD is the pure algorithm functions: call `X.sort(array:onStep:)` with a callback that records steps and returns `true`, then assert on the sorted result and the step sequence (for example, `.completed` emitted once). This needs no UI or audio.
+`SortingVisualizerAppTests/SortingAlgorithmTests.swift` runs every `SortingAlgorithmType` case through `getSortingFunction` on seeded inputs (`TestInputs.swift`) and checks the contract above: sorted output, `.completed` once and last, indices in bounds, and steps that replay (swaps and merges only, as `SortingAnimator` draws them) to the returned array. A new enum case is covered automatically. Bogo Sort only gets arrays of 4 or fewer elements.
+
+- A trap inside an algorithm crashes the whole test process, and Xcode blames every test running at that moment. Find the real culprit in the simulator crash report (`~/Library/Logs/DiagnosticReports/SortingVisualizerApp-*.ips`).
+- Not covered yet: cancellation (`onStep` returning `false`), `SortingAnimator`, `SortingViewModel`.
 
 ## Release
 
