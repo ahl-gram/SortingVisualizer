@@ -120,6 +120,7 @@ class SortingViewModel: ObservableObject {
         // Calculate the base delay - faster animation for higher speeds
         let baseDelay = UInt64(Double(AppConstants.Animation.baseDelay) / animationSpeed) // nanoseconds
         
+        let toneDuration = AudioManager.toneDuration(fitting: baseDelay)
         let sortedIndices = bars.indices.sorted { bars[$0].value < bars[$1].value }
         
         // Highlight each bar in sequence from shortest to tallest
@@ -131,7 +132,7 @@ class SortingViewModel: ObservableObject {
             withAnimation(.easeInOut(duration: AppConstants.Animation.shortDuration)) {
                 bars[index].state = .completed
             }
-            audioManager.playTone(forValue: bars[index].value)
+            audioManager.playTone(forValue: bars[index].value, duration: toneDuration)
             
             // Wait before highlighting the next bar
             try? await Task.sleep(nanoseconds: baseDelay)

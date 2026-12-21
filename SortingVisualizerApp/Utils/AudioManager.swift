@@ -9,7 +9,6 @@ class AudioManager {
     private var outputFormat: AVAudioFormat
     private let baseFrequency: Float = AppConstants.Audio.baseFrequency // Bflat 3 note
     private let maxValue: Float = Float(AppConstants.Audio.maxBarValue) // Maximum possible value
-    private let duration: Float = AppConstants.Audio.toneDuration // 100ms tone
     
     init() {
         audioEngine = AVAudioEngine()
@@ -37,7 +36,7 @@ class AudioManager {
         }
     }
     
-    func playTone(forValue value: Int) {
+    func playTone(forValue value: Int, duration: Float) {
         guard isAudioEnabled, startEngineIfStopped() else { return }
         
         // Calculate frequency based on the bar's height/value
@@ -55,7 +54,7 @@ class AudioManager {
         }
     }
     
-    private func createToneBuffer(frequency: Float, duration: Float) -> AVAudioPCMBuffer? {
+    func createToneBuffer(frequency: Float, duration: Float) -> AVAudioPCMBuffer? {
         let sampleRate = Float(outputFormat.sampleRate)
         let frameCount = AVAudioFrameCount(duration * sampleRate)
         
@@ -67,13 +66,13 @@ class AudioManager {
         let omega = 2.0 * Float.pi * frequency / sampleRate
         let channelCount = Int(outputFormat.channelCount)
         
+        // Fade in and out so the tone starts and ends silent, however short it is
+        let attackReleaseSamples = max(1, min(Int(AppConstants.Audio.maxFadeDuration * sampleRate), Int(frameCount) / 4))
+
         // Fill the buffer with a sine wave for all channels
         for frame in 0..<Int(frameCount) {
             let value = sin(omega * Float(frame))
-            
-            // Apply a simple envelope to avoid clicks
             var amplitude: Float = 0.5
-            let attackReleaseSamples = Int(0.01 * sampleRate) // 10ms attack/release
             
             if frame < attackReleaseSamples {
                 // Attack phase
@@ -92,6 +91,12 @@ class AudioManager {
         return buffer
     }
     
+    /// How long a tone can last and still end before the next one, `gap` nanoseconds later, cuts it off.
+    static func toneDuration(fitting gap: UInt64) -> Float {
+        let gapSeconds = Float(gap) / Float(NSEC_PER_SEC)
+        return min(AppConstants.Audio.toneDuration, gapSeconds * AppConstants.Audio.toneGapFraction)
+    }
+
     /// The system stops the engine on interruptions (calls, Siri) and route changes.
     private func startEngineIfStopped() -> Bool {
         guard !audioEngine.isRunning else { return true }

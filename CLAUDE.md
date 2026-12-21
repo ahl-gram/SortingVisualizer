@@ -52,6 +52,7 @@ xcodebuild -project SortingVisualizerApp.xcodeproj -scheme SortingVisualizerApp 
 - `StopSignalTests` stops each run at every step in turn and checks no call follows.
 - `SortingViewModelTests` are timing-based (top speed, 20 already-sorted bars, about 1 s each) and cover Stop during the completion sweep.
 - `SortingAnimatorTests` also check that sound doesn't change how long steps pause (Bogo Sort excluded: its runs are random). They run each algorithm through `runSortingAlgorithm` at zero delay and check every published bars array: no bar added or lost, swaps move bars rather than values, at most 2 bars `.comparing` and 1 `.merging` at once, and at most 2 updates after a cancel. The cancel is made from inside an update, so nothing depends on timing.
+- `ToneLengthTests` check every tone ends before the next can start, at every speed. `playTone` cuts off a tone still playing (`.interrupts`), and that cut clicks; a short tone must still fade in and out (`AudioManagerTests`).
 - `AudioManagerTests` check the session category is `.ambient` and that a tone restarts an engine the system stopped. What those are for (other apps' music keeps playing; sound survives a phone call) only shows on a real device.
 - `AboutViewTests` pin the About text built from `AppConstants` to its wording.
 
