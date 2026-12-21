@@ -14,6 +14,8 @@ class SortingViewModel: ObservableObject {
     @Published var isSorting: Bool = false
     /// A sort was paused by Pause or Step: Start resumes it, Step runs one more operation, Randomize discards it.
     @Published private(set) var isPaused: Bool = false
+    /// What the current or last sort has done so far. Reset when a sort starts, kept after it finishes.
+    @Published private(set) var counts = OperationCounts()
     @Published var isAudioEnabled: Bool = AppConstants.DefaultValues.isAudioEnabled {
         didSet {
             audioManager.setAudioEnabled(isAudioEnabled)
@@ -131,6 +133,7 @@ class SortingViewModel: ObservableObject {
     /// Starts from the array the last sort started from if that sort finished, or else from the bars on screen.
     private func beginSort(animationSpeed: Double) {
         stopSorting()
+        counts = OperationCounts()
         if lastSortFinished {
             lastSortFinished = false
             withAnimation {
@@ -153,7 +156,7 @@ class SortingViewModel: ObservableObject {
                     guard !Task.isCancelled else { return }
                     self?.bars = updatedBars
                 },
-                currentSpeed: { step in await self?.speedOnceRunning(isBookkeeping: step.isBookkeeping) ?? animationSpeed }
+                currentSpeed: { step in await self?.admit(step) ?? animationSpeed }
             )
             guard !Task.isCancelled else { return }
             self?.playSweepIfSteppedToTheEnd()
@@ -188,6 +191,15 @@ class SortingViewModel: ObservableObject {
         }
     }
     
+    /// Waits for the step to be let through, counts it, and returns the speed to run it at.
+    private func admit(_ step: SortingStep<Int>) async -> Double {
+        let speed = await speedOnceRunning(isBookkeeping: step.isBookkeeping)
+        if !Task.isCancelled {
+            counts = counts.adding(step)
+        }
+        return speed
+    }
+
     /// Waits while the sort is paused, unless Step lets one step through, then returns the speed to run at.
     private func speedOnceRunning(isBookkeeping: Bool = false) async -> Double {
         while !gate.takeStep(isBookkeeping: isBookkeeping) && !Task.isCancelled {
