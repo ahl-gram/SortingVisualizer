@@ -44,7 +44,7 @@ steps each algorithm reports, so array accesses are estimated from them: a compa
 swap 2 reads and 2 writes, and a write 1. The About screen says so.
 
 The counts sit in a thin line in a top corner over the bars, not in the control panel, so the panel
-doesn't grow and the counts show in screenshots and recordings. They reset when a sort starts, keep
+doesn't grow and the counts show in screenshots and recordings. **Ruled (2026-12-21):** the line has a dark backing, which can gray the tip of a tall bar under it. Of the alternatives shown on screen (beside the title, or inverted text with no backing), this was kept. They reset when a sort starts, keep
 counting through pause and resume, and stay on screen after the sort finishes.
 
 **Proposed:** the number of inversions and runs, as the original's later versions show.
