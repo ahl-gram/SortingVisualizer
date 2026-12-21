@@ -32,7 +32,8 @@ class SortingViewModel: ObservableObject {
     var isHoldingBeforeNextStep: Bool { gate.isHolding }
     
     // MARK: - Private properties
-    private var sortingTask: Task<Void, Never>?
+    /// Readable so a test can wait for a stopped sort's task to end, rather than sleeping.
+    private(set) var sortingTask: Task<Void, Never>?
     /// The array the current or last sort started from.
     private var input: [SortingBar] = []
     private var lastSortFinished = false

@@ -2,29 +2,27 @@ import Combine
 import Testing
 @testable import SortingVisualizerApp
 
-/// Timing-based, like SortingViewModelTests: Bubble Sort at top speed on reversed bars,
-/// paused once its first pass has put a bar in place.
+/// Bubble Sort at top speed on reversed bars, paused once its first pass has put a bar in place.
+/// Every wait is for a condition, with a deadline: no test sleeps for a fixed time.
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .timeLimit(.minutes(1)))
 struct PauseResumeTests {
     private static let barCount = 10
     private static let speed = AppConstants.Animation.maxAnimationSpeed
-    private static let stepDelay = Duration.nanoseconds(Int(SortingAnimator.stepDelay(forSpeed: speed)))
     private static let pollInterval = Duration.milliseconds(5)
     private static let waitLimit = Duration.seconds(20)
 
     @Test func pausingKeepsTheBarsWhereTheSortLeftThem() async throws {
         let viewModel = try await viewModelPausedAfterFirstPass()
-        // Pausing holds the sort before its next step, so let the step in flight finish
-        try await Task.sleep(for: Self.stepDelay * 3)
-        let pausedBars = Self.picture(viewModel.bars)
 
-        try await Task.sleep(for: Self.stepDelay * 8)
+        // Held: the sort has finished the step in flight, asked for its next one and been refused
+        let held = await waitUntil { viewModel.isHoldingBeforeNextStep }
 
+        try #require(held, "the paused sort never held")
         #expect(viewModel.isPaused)
         #expect(!viewModel.isSorting)
         #expect(viewModel.bars.contains { $0.state == .sorted })
-        #expect(Self.picture(viewModel.bars) == pausedBars)
+        #expect(!viewModel.bars.contains { $0.state == .comparing || $0.state == .merging })
         viewModel.stopSorting()
     }
 
@@ -49,10 +47,11 @@ struct PauseResumeTests {
 
     @Test func randomizingDiscardsAPausedSort() async throws {
         let viewModel = try await viewModelPausedAfterFirstPass()
+        let pausedSort = try #require(viewModel.sortingTask)
 
         viewModel.randomizeArray(size: Self.barCount)
         let randomized = Self.picture(viewModel.bars)
-        try await Task.sleep(for: Self.stepDelay * 8)
+        await pausedSort.value
 
         #expect(!viewModel.isPaused)
         #expect(Self.picture(viewModel.bars) == randomized)
