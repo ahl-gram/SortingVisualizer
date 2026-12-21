@@ -55,7 +55,7 @@ class AudioManager {
         }
     }
     
-    private func createToneBuffer(frequency: Float, duration: Float) -> AVAudioPCMBuffer? {
+    func createToneBuffer(frequency: Float, duration: Float) -> AVAudioPCMBuffer? {
         let sampleRate = Float(outputFormat.sampleRate)
         let frameCount = AVAudioFrameCount(duration * sampleRate)
         
@@ -92,6 +92,11 @@ class AudioManager {
         return buffer
     }
     
+    /// How long a tone can last and still end before the next one, `gap` nanoseconds later, cuts it off.
+    static func toneDuration(fitting gap: UInt64) -> Float {
+        AppConstants.Audio.toneDuration
+    }
+
     /// The system stops the engine on interruptions (calls, Siri) and route changes.
     private func startEngineIfStopped() -> Bool {
         guard !audioEngine.isRunning else { return true }

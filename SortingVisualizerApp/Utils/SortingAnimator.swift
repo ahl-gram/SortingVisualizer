@@ -22,7 +22,7 @@ enum SortingAnimator {
         pause: @escaping (UInt64) async -> Void = { try? await Task.sleep(nanoseconds: $0) }
     ) async {
         let params = SortingParams(
-            stepDelay: UInt64(Double(Durations.baseDelay) / animationSpeed),
+            stepDelay: stepDelay(forSpeed: animationSpeed),
             audioManager: audioManager,
             updateBars: updateBars,
             pause: pause
@@ -37,6 +37,15 @@ enum SortingAnimator {
             currentBars = nextBars
             return true
         }
+    }
+
+    static func stepDelay(forSpeed animationSpeed: Double) -> UInt64 {
+        UInt64(Double(Durations.baseDelay) / animationSpeed)
+    }
+
+    /// Tones can come half a step apart: a compare plays one per bar.
+    static func toneDuration(forSpeed animationSpeed: Double) -> Float {
+        AudioManager.toneDuration(fitting: stepDelay(forSpeed: animationSpeed) / 2)
     }
 
     /// Returns the bars after the step, or nil when the sort should stop (cancelled or completed).

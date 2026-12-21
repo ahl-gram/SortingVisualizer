@@ -20,4 +20,13 @@ struct AudioManagerTests {
 
         #expect(audio.audioEngine.isRunning)
     }
+
+    @Test func aShortToneStillStartsAndEndsSilent() throws {
+        let buffer = try #require(AudioManager().createToneBuffer(frequency: 440, duration: 0.01))
+        let samples = try #require(buffer.floatChannelData)[0]
+        let last = Int(buffer.frameLength) - 1
+
+        #expect(abs(samples[0]) < 0.01)
+        #expect(abs(samples[last]) < 0.01)
+    }
 }
