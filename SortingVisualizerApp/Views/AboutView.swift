@@ -26,8 +26,9 @@ struct AboutView: View {
         let slowest = Int(AppConstants.Animation.minAnimationSpeed)
         let fastest = Int(AppConstants.Animation.maxAnimationSpeed)
         let secondsPerStep = Double(AppConstants.Animation.baseDelay) / Double(NSEC_PER_SEC)
-        let slowestDelay = (secondsPerStep / Double(slowest)).formatted()
-        let fastestDelay = (secondsPerStep / Double(fastest)).formatted()
+        // Plain interpolation, not formatted(): the surrounding text is English whatever the region
+        let slowestDelay = secondsPerStep / Double(slowest)
+        let fastestDelay = secondsPerStep / Double(fastest)
         return "The array size slider controls how many elements to sort (\(Int(sizes.lowerBound))-\(Int(sizes.upperBound))). "
             + "The animation speed slider adjusts how fast the visualization runs (\(slowest)x-\(fastest)x). "
             + "At \(slowest)x speed, there's a \(slowestDelay) second delay between steps, "
