@@ -183,9 +183,6 @@ struct AboutView: View {
                             .font(.headline)
                             .padding(.bottom, 2)
                         
-                        Text("Created as a SwiftUI learning project")
-                        Text("Built with Cursor")
-                        
                         HStack {
                             Text("License:")
                             Link("MIT License", destination: URL(string: "https://choosealicense.com/licenses/mit/")!)
