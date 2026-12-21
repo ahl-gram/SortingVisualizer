@@ -26,7 +26,7 @@ enum HeapSort {
         }
         
         // Extract elements from heap one by one
-        for i in stride(from: n - 1, through: 0, by: -1) {
+        for i in stride(from: n - 1, through: 1, by: -1) {
             // Move current root to end
             arr.swapAt(0, i)
             
@@ -39,6 +39,7 @@ enum HeapSort {
             // Call max heapify on the reduced heap
             guard await heapify(array: &arr, n: i, i: 0, onStep: onStep) else { return arr }
         }
+        guard await onStep(.markSorted(0), arr) else { return arr }
         
         // Report completion
         _ = await onStep(SortingStep.completed, arr)

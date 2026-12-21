@@ -42,12 +42,10 @@ class SortingViewModel: ObservableObject {
         
         // Uniform distribution - evenly spaced heights
         if isUniformDistribution {
-            // Calculate step size to evenly distribute heights
-            let step = size > 1 ? heightRange / (size - 1) : 0
-            
-            // Generate heights with uniform distribution
+            // Multiply before dividing so the last bar lands exactly on maxHeight
             for i in 0..<size {
-                heights.append(minHeight + (i * step))
+                let offset = size > 1 ? i * heightRange / (size - 1) : 0
+                heights.append(minHeight + offset)
             }
             
             // Shuffle the heights for final randomization

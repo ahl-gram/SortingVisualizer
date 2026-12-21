@@ -84,15 +84,6 @@ enum SortingAnimator {
             return barsCopy
         }
         
-        // If there's a second bar, play its tone after a small delay
-        if indexes.count > 1 && params.audioManager.isAudioEnabled {
-            await params.pause(calculateDelay(animationSpeed: params.animationSpeed))
-            
-            await MainActor.run {
-                params.audioManager.playTone(forValue: updatedBars[indexes[1]].value)
-            }
-        }
-        
         return updatedBars
     }
     
@@ -212,8 +203,17 @@ enum SortingAnimator {
                 params: params
             )
             
-            // Delay for visualization
-            await params.pause(scaledDelay)
+            // Split the step's pause around the second bar's tone, so sound doesn't slow comparisons down
+            if params.audioManager.isAudioEnabled && index1 != index2 {
+                let firstHalf = scaledDelay / 2
+                await params.pause(firstHalf)
+                await MainActor.run {
+                    params.audioManager.playTone(forValue: updatedBars[index2].value)
+                }
+                await params.pause(scaledDelay - firstHalf)
+            } else {
+                await params.pause(scaledDelay)
+            }
             
             // Reset to unsorted state after comparison
             if index1 != index2 { // Skip resetting for pivot self-comparison

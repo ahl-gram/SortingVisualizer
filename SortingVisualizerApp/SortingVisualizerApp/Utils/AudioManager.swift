@@ -22,6 +22,13 @@ class AudioManager {
         audioEngine.attach(tonePlayer)
         audioEngine.connect(tonePlayer, to: mixer, format: outputFormat)
         
+        // Ambient mixes with other apps' audio and respects the silent switch
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.ambient)
+        } catch {
+            print("Could not set audio session category: \(error.localizedDescription)")
+        }
+        
         do {
             try audioEngine.start()
         } catch {
@@ -31,7 +38,7 @@ class AudioManager {
     }
     
     func playTone(forValue value: Int) {
-        guard isAudioEnabled else { return }
+        guard isAudioEnabled, startEngineIfStopped() else { return }
         
         // Calculate frequency based on the bar's height/value
         // Higher values produce higher pitches
@@ -83,6 +90,18 @@ class AudioManager {
         }
         
         return buffer
+    }
+    
+    /// The system stops the engine on interruptions (calls, Siri) and route changes.
+    private func startEngineIfStopped() -> Bool {
+        guard !audioEngine.isRunning else { return true }
+        do {
+            try audioEngine.start()
+            return true
+        } catch {
+            print("Could not restart audio engine: \(error.localizedDescription)")
+            return false
+        }
     }
     
     func setAudioEnabled(_ enabled: Bool) {
