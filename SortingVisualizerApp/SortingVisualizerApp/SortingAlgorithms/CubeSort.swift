@@ -59,11 +59,10 @@ enum CubeSort {
         for i in (start + 1)...end {
             let key = array[i]
             var j = i - 1
-            
-            guard await onStep(.compare(i, i), array) else { return false }
 
-            while j >= start && array[j] > key {
+            while j >= start {
                 guard await onStep(.compare(j, i), array) else { return false }
+                guard array[j] > key else { break }
                 
                 array[j + 1] = array[j]
                 guard await onStep(.swap(j + 1, j), array) else { return false }

@@ -17,6 +17,16 @@ enum TestInputs {
         algorithm == .bogo ? [random(count: bogoSizes.upperBound)] : stopSizes.map(random)
     }
 
+    /// Each animator run hops to the main actor several times per step, so keep these small.
+    static func animatorInputs(for algorithm: SortingAlgorithmType) -> [[Int]] {
+        algorithm == .bogo ? bogoInputs : [0, 1, 2, 17, 33].map(random) + [ascending(17), descending(17), allEqual(17)]
+    }
+
+    /// Long enough that every algorithm is still mid-run at its fifth update.
+    static func stopInput(for algorithm: SortingAlgorithmType) -> [Int] {
+        descending(algorithm == .bogo ? bogoSizes.upperBound : 17)
+    }
+
     private static let standardInputs: [[Int]] =
         sweepSizes.map(random) + shapeSizes.flatMap { [ascending($0), descending($0), allEqual($0)] }
 
