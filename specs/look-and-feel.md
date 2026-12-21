@@ -10,7 +10,7 @@ How a theme sounds is in `specs/sound.md`.
 controls, smooth motion, haptics. Being faithful to the original never means making it look like
 2013 desktop software.
 
-## Themes
+## Themes (#20)
 
 **Ruled (2026-12-21): there is a Classic theme and there are enhanced themes.** This is how the app
 serves both audiences.
@@ -25,25 +25,25 @@ serves both audiences.
 **Proposed:** an enhanced theme is the default, so a newcomer gets the flair right away, and fans
 pick Classic.
 
-## The completion moment
+## The completion moment (#30)
 
 **Proposed:** the end of a sort is where the app goes all out: the sweep, a burst of color, a
 closing chord. Whether and how the original does a final sweep is not on its page; see
 `specs/the-original.md`.
 
-## Room for the bars
+## Room for the bars (#31)
 
 **Proposed:** the bars are the product, so they get most of the screen. Today the title row and
 the control panel take more than half the height in landscape. The controls could collapse into a
 drawer while a sort runs, and come back with a tap.
 
-## Accessibility
+## Accessibility (#32)
 
 **Proposed:** never show a bar's state by color alone, so colorblind users can follow it. Use
 brightness, shape or a colorblind-safe palette as well. For VoiceOver, give a summary of the sort
 (for example "Comparing positions 4 and 9, 37% sorted") instead of a label for every bar.
 
-## Details
+## Details (#33)
 
 **Proposed:** SF Symbols instead of the emoji slider labels (📶 ⏩), to match Liquid Glass. The
 algorithm description can move into a popover instead of a small scrolling box.

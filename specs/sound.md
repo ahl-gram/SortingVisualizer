@@ -12,7 +12,7 @@ The owner prefers the softer sound. This is a deliberate departure from the orig
 Whatever changes in this spec keeps the click-free tones and the audio session that `CLAUDE.md`'s
 Tests section describes (`ToneLengthTests`, `ToneQueueTests`, `AudioManagerTests`).
 
-## What makes a tone
+## What makes a tone (#16)
 
 **Ruled (2026-12-21), core:** tones come from **comparisons**. Each compared bar plays a tone at its
 value's pitch.
@@ -29,7 +29,7 @@ building it.
 
 **Ruled (2026-12-21), core:** pitch follows value, higher for a taller bar.
 
-**Provisional (2026-12-21):** the **Classic** theme keeps a **smooth, continuous pitch**, like the
+**Provisional (2026-12-21), #20:** the **Classic** theme keeps a **smooth, continuous pitch**, like the
 original. The **enhanced themes snap pitch to a musical scale** (for example pentatonic), so every
 run sounds musical.
 
@@ -38,7 +38,7 @@ run sounds musical.
 to hear on an iPhone speaker. Widen the range toward the original's only as far as it still sounds
 good on the phone.
 
-## Tones running together
+## Tones running together (#17)
 
 **Ruled (2026-12-21), core:** at high speed the tones run together into a dense sound.
 
@@ -46,4 +46,4 @@ good on the phone.
 does, in place of today's one-at-a-time queue. This reopens the click-free tone work, so build it
 with failing tests first and keep the click-free contract above.
 
-**Proposed:** a Sound Sustain control (how long each tone lasts), as the original has.
+**Proposed (#21):** a Sound Sustain control (how long each tone lasts), as the original has.

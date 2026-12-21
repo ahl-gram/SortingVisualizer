@@ -48,20 +48,14 @@ all out.
 
 ## Where the app is not yet at the core
 
-As of 2026-12-21:
-
-| Core item | The app today |
-|---|---|
-| 2. Comparisons make the sound | Swaps, merge writes and marking a bar sorted also play tones. Radix and bucket sort pitch the tone by bucket number, not by the bar's value. |
-| 3. Tones run together at speed | One tone at a time: a tone waits for the one playing, and a burst drops all but two (`ToneQueueTests`). |
-| 5. Step | There is no Step control. |
-| 6. The original's algorithms | 12 algorithms, and several on the original's list are missing. |
+Each gap between the app and this core is a GitHub issue labeled `core`: #16 (comparisons make the
+sound), #17 (tones run together), #18 (Step) and #19 (the original's algorithms).
 
 ## Credit and licensing
 
 **Ruled (2026-12-21): credit the original and its algorithms.** The About screen credits Timo
-Bingmann and links the page. The README does not yet: it says "inspired by various sorting
-visualization tools". **Proposed:** credit it in the store listing too.
+Bingmann and links the page, and so does the README. **Proposed:** credit it in the store listing
+too (#35).
 
 **Required:** the original is GPLv3, and some of its algorithms are by other authors under their own
 licenses. This app is MIT-licensed and sold on the App Store. **Write every algorithm from its
@@ -70,4 +64,4 @@ how the original looks and sounds is fine. Copying its code is not.
 
 **Proposed:** do not use "Sound of Sorting" as the app's name. Before mentioning it in store
 metadata (keywords, subtitle), check Apple's App Store Review Guidelines on using third-party
-names.
+names (#35).

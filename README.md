@@ -78,5 +78,5 @@ This project is licensed under the [MIT](https://choosealicense.com/licenses/mit
 ## Acknowledgments
 
 - Created as part of a SwiftUI learning project
-- Inspired by various sorting visualization tools
+- Inspired by [The Sound of Sorting](https://panthema.net/2013/sound-of-sorting/) by Timo Bingmann, whose demo program and videos brought these algorithms to life with sound
 - Designed to make learning about sorting algorithms engaging and interactive 
