@@ -27,6 +27,7 @@ A SwiftUI-based iOS application built with Cursor that provides an interactive a
   - Start, pause, step, resume, and randomize arrays at any time
 
 - **Real-time Visualization**:
+  - Live counters show the comparisons and array accesses a sort has made
   - Color-coded bars show the sorting process in action
   - See comparisons, swaps, and sorted elements with distinct visual feedback
   - Watch how each algorithm approaches the sorting problem differently

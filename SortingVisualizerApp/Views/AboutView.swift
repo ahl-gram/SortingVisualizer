@@ -35,6 +35,18 @@ struct AboutView: View {
             + "while at \(fastest)x the delay is reduced to just \(fastestDelay) seconds, making the sorting appear much faster."
     }
 
+    static var countersAnswer: String {
+        let swapReads = OperationCounts.accessesPerSwap / 2
+        let swapWrites = OperationCounts.accessesPerSwap - swapReads
+        return "The counters show how many comparisons and array accesses the sort has made. "
+            + "Array accesses are estimated from the steps each algorithm shows: "
+            + "a comparison reads \(OperationCounts.readsPerComparison) values, "
+            + "a swap reads \(swapReads) and writes \(swapWrites), "
+            + "a write is \(OperationCounts.accessesPerWrite) access, "
+            + "and placing a value in a bucket reads \(OperationCounts.accessesPerDistribution). "
+            + "The counts reset when a sort starts and stay on screen after it finishes."
+    }
+
     var body: some View {
         // Use a simple ZStack instead of GeometryReader
         ZStack {
@@ -110,6 +122,9 @@ struct AboutView: View {
                         FAQItem(question: "What's With The Sliders?", 
                                 answer: Self.slidersAnswer)
                         
+                        FAQItem(question: "What Do The Counters Show?",
+                                answer: Self.countersAnswer)
+
                         FAQItem(question: "What Does Uniform Distribution Mean?", 
                                 answer: "When enabled, values are distributed evenly across the possible range, forcing the bars to appear as a staircase. When disabled, values are randomly distributed, which can create more varied patterns to sort.")
                     }

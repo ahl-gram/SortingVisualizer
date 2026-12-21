@@ -98,6 +98,9 @@ struct ContentView: View {
                             }
                             .frame(width: availableWidth, height: vizGeometry.size.height, alignment: .bottom)
                             .background(Color.black)
+                            .overlay(alignment: .topLeading) {
+                                CountersView(counts: viewModel.counts)
+                            }
                             // Center the visualization in the available space
                             .position(x: vizGeometry.size.width / 2, y: vizGeometry.size.height / 2)
                         }
