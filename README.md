@@ -50,8 +50,8 @@ A SwiftUI-based iOS application built with Cursor that provides an interactive a
 
 ## Requirements
 
-- iOS 17.6+
-- Xcode 14.0+
+- iOS 26.0+ (uses the Liquid Glass APIs)
+- Xcode 26.0+
 - Swift 5.0+
 
 ## Installation

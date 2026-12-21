@@ -7,7 +7,7 @@ class AudioManager {
     private var mixer: AVAudioMixerNode
     private(set) var isAudioEnabled: Bool = AppConstants.DefaultValues.isAudioEnabled
     private var outputFormat: AVAudioFormat
-    private let baseFrequency: Float = AppConstants.Audio.baseFrequency // Bflat 2 note
+    private let baseFrequency: Float = AppConstants.Audio.baseFrequency // Bflat 3 note
     private let maxValue: Float = Float(AppConstants.Audio.maxBarValue) // Maximum possible value
     private let duration: Float = AppConstants.Audio.toneDuration // 100ms tone
     
@@ -36,7 +36,7 @@ class AudioManager {
         // Calculate frequency based on the bar's height/value
         // Higher values produce higher pitches
         let normalizedValue = Float(value) / maxValue
-        let frequency = baseFrequency + (normalizedValue * (AppConstants.Audio.maxFrequency - baseFrequency)) // Range from Bflat 2 to Bflat 4
+        let frequency = baseFrequency + (normalizedValue * (AppConstants.Audio.maxFrequency - baseFrequency)) // Range from Bflat 3 to Bflat 5
         
         // Create a short tone
         let buffer = createToneBuffer(frequency: frequency, duration: duration)
