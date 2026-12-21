@@ -25,7 +25,7 @@ xcodebuild -project SortingVisualizerApp/SortingVisualizerApp.xcodeproj -scheme 
 
 1. **Algorithms** (`SortingAlgorithms/*.swift`): each is an `enum` with a pure generic `static func sort(array:onStep:) async -> [T]` that emits `SortingStep` values (`Models/SortingStep.swift`). No UI imports.
 2. **`Utils/SortingAnimator.swift`** turns each step into bar state changes, animations, delays, and tones.
-3. **`ViewModels/SortingViewModel.swift`** owns `bars`, the sorting `Task`, and the `AudioManager`, and plays the post-sort completion sweep. `ContentView` / `ControlPanelLayout` are the UI.
+3. **`ViewModels/SortingViewModel.swift`** owns `bars`, the `AudioManager`, and one sorting `Task` that runs the algorithm and then the completion sweep, so `stopSorting()` cancels both. The sweep must check `Task.isCancelled` after every sleep (`try? await Task.sleep` swallows cancellation), because Stop can replace `bars` mid-sweep. `ContentView` / `ControlPanelLayout` are the UI.
 
 `SortingAlgorithmType.swift` is the registry: enum case, display name, description, and the `getSortingFunction` switch.
 
@@ -50,7 +50,8 @@ xcodebuild -project SortingVisualizerApp/SortingVisualizerApp.xcodeproj -scheme 
 
 - A trap inside an algorithm crashes the whole test process, and Xcode blames every test running at that moment. Find the real culprit in the simulator crash report (`~/Library/Logs/DiagnosticReports/SortingVisualizerApp-*.ips`).
 - `StopSignalTests` stops each run at every step in turn and checks no call follows.
-- Not covered yet: `SortingAnimator`, `SortingViewModel`.
+- `SortingViewModelTests` are timing-based (top speed, 20 already-sorted bars, about 1 s each) and cover Stop during the completion sweep.
+- Not covered yet: `SortingAnimator` on its own.
 
 ## Release
 
