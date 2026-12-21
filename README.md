@@ -71,6 +71,7 @@ A SwiftUI-based iOS application built with Cursor that provides an interactive a
 7. Press "Start" to begin the visualization
 8. Press "Pause" at any time to hold the sort where it is, and "Resume" to carry on from there
 9. Press "Step" to run one operation at a time, either from a paused sort or to start a new one
+10. After a sort finishes, press "Start" to replay it on the same array, or pick another algorithm to sort that same array with it
 
 ## License
 

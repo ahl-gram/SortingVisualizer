@@ -19,13 +19,21 @@ class SortingViewModel: ObservableObject {
             audioManager.setAudioEnabled(isAudioEnabled)
         }
     }
-    @Published var selectedAlgorithm: SortingAlgorithmType = .bubble
+    /// Picking another algorithm puts back the array the last sort started from, so both sort the same input.
+    @Published var selectedAlgorithm: SortingAlgorithmType = .bubble {
+        didSet {
+            if selectedAlgorithm != oldValue { restoreInput() }
+        }
+    }
 
     /// The sort is paused at its next step with no step granted, so its bars won't change until Step or Start.
     var isHoldingBeforeNextStep: Bool { gate.isHolding }
     
     // MARK: - Private properties
     private var sortingTask: Task<Void, Never>?
+    /// The array the current or last sort started from.
+    private var input: [SortingBar] = []
+    private var lastSortFinished = false
     private var gate = StepGate() {
         didSet {
             if isPaused != gate.isPaused { isPaused = gate.isPaused }
@@ -78,6 +86,8 @@ class SortingViewModel: ObservableObject {
         withAnimation {
             bars = newBars
         }
+        input = newBars
+        lastSortFinished = false
     }
     
     /// Resumes a paused sort at this speed, or starts a new one.
@@ -91,6 +101,16 @@ class SortingViewModel: ObservableObject {
 
         beginSort(animationSpeed: animationSpeed)
         isSorting = true
+    }
+
+    /// Discards any sort and puts back the array the last sort started from.
+    func restoreInput() {
+        stopSorting()
+        lastSortFinished = false
+        guard !input.isEmpty else { return }
+        withAnimation {
+            bars = input
+        }
     }
 
     /// Sets the speed a sort runs at from its next step, whether it is running, paused or not started.
@@ -108,8 +128,17 @@ class SortingViewModel: ObservableObject {
         gate.grantStep()
     }
 
+    /// Starts from the array the last sort started from if that sort finished, or else from the bars on screen.
     private func beginSort(animationSpeed: Double) {
         stopSorting()
+        if lastSortFinished {
+            lastSortFinished = false
+            withAnimation {
+                bars = input
+            }
+        } else {
+            input = bars
+        }
 
         // Start a new sorting task based on selected algorithm
         // The completion sweep runs inside this task so stopSorting() cancels it too.
@@ -130,6 +159,7 @@ class SortingViewModel: ObservableObject {
             self?.playSweepIfSteppedToTheEnd()
             await self?.playCompletionAnimation()
             guard !Task.isCancelled else { return }
+            self?.lastSortFinished = true
             self?.isSorting = false
             self?.gate = StepGate()
             self?.sortingTask = nil
