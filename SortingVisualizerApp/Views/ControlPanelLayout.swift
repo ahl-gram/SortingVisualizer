@@ -8,7 +8,7 @@ struct ControlPanelLayout: View {
     @Binding var selectedAlgorithm: SortingAlgorithmType
     var onRandomize: () -> Void
     var onStartSorting: () -> Void
-    var onStopSorting: () -> Void
+    var onPauseSorting: () -> Void
     var isSorting: Bool
     var isPaused: Bool
     
@@ -22,9 +22,9 @@ struct ControlPanelLayout: View {
         onStartSorting()
     }
     
-    private func hapticStopSorting() {
+    private func hapticPauseSorting() {
         HapticManager.shared.mediumImpact()
-        onStopSorting()
+        onPauseSorting()
     }
     
     var body: some View {
@@ -87,7 +87,7 @@ struct ControlPanelLayout: View {
                         .frame(height: 100)
                         .accessibilityLabel("Scrollable Algorithm Description")
                         
-                        // Randomize and Start/Stop Buttons
+                        // Randomize and Start/Pause Buttons
                         HStack(spacing: 10) {
                             // Randomize Button
                             Button(action: hapticRandomize) {
@@ -99,16 +99,16 @@ struct ControlPanelLayout: View {
                             .disabled(isSorting)
                             .accessibilityLabel("Randomize Button")
 
-                            // Start/Stop Sorting Button
+                            // Start/Pause Sorting Button
                             if isSorting {
-                                Button(action: hapticStopSorting) {
-                                    Text("Stop")
+                                Button(action: hapticPauseSorting) {
+                                    Text("Pause")
                                         .padding(.vertical, 8)
                                         .frame(maxWidth: .infinity)
                                 }
                                 .buttonStyle(.glass)
                                 .tint(.red)
-                                .accessibilityLabel("Stop Button")
+                                .accessibilityLabel("Pause Button")
                             } else {
                                 Button(action: hapticStartSorting) {
                                     Text(isPaused ? "Resume" : "Start")
@@ -200,7 +200,7 @@ struct ControlPanelPreviewWrapper: View {
             selectedAlgorithm: $selectedAlgorithm,
             onRandomize: {},
             onStartSorting: {},
-            onStopSorting: {},
+            onPauseSorting: {},
             isSorting: false,
             isPaused: false
         )

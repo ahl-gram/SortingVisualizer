@@ -118,7 +118,7 @@ struct ContentView: View {
                         onStartSorting: {
                             viewModel.startSorting(animationSpeed: animationSpeed)
                         },
-                        onStopSorting: {
+                        onPauseSorting: {
                             viewModel.pauseSorting()
                         },
                         isSorting: viewModel.isSorting,
