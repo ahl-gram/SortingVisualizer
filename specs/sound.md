@@ -18,12 +18,14 @@ Tests section describes (`ToneLengthTests`, `ToneQueueTests`, `AudioManagerTests
 value's pitch.
 
 **Ruled (2026-12-21), core:** **radix and bucket sort** also play a tone when a bar is distributed,
-as in the original. **Proposed:** pitch that tone by the bar's value, like every other tone. Today
-it's pitched by bucket number.
+as in the original, pitched by the bar's value like every other tone, not by its bucket number.
 
-**Proposed:** swaps, merge writes and marking a bar sorted play no tone during the sort. This
-follows from the core rule, but it changes what current users hear, so confirm it on a device before
-building it.
+**Ruled (2026-12-21): a written value also plays a tone**, at its own pitch, so merge and radix sort
+have no silent stretches. This is a deliberate departure from the original, where only comparisons
+sound.
+
+**Ruled (2026-12-21):** swaps and marking a bar sorted play no tone. The completion sweep keeps its
+tones.
 
 ## Pitch
 
@@ -33,20 +35,26 @@ building it.
 original. The **enhanced themes snap pitch to a musical scale** (for example pentatonic), so every
 run sounds musical.
 
-**Proposed: tune the pitch range by ear on a device.** The original uses
-120–1,212 Hz. Today the app uses 233–932 Hz. A sine wave has no overtones, so low tones may be hard
-to hear on an iPhone speaker. Widen the range toward the original's only as far as it still sounds
-good on the phone.
+**Provisional (2026-12-21): tones run from 233 Hz to 1,325 Hz.** That is as wide in Hz as the
+original's 120–1,212 Hz, but starts higher, because a sine wave has no overtones and low tones may be
+hard to hear on an iPhone speaker.
 
 ## Tones running together (#17)
 
 **Ruled (2026-12-21), core:** at high speed the tones run together into a dense sound.
 
-**Proposed:** mix tones that overlap and scale the volume by how many are playing, as the original
-does, in place of today's one-at-a-time queue. This reopens the click-free tone work, so build it
-with failing tests first and keep the click-free contract above.
+**Ruled (2026-12-21):** overlapping tones are **mixed**, and each gets quieter as more play, as in the
+original, in place of a one-at-a-time queue. Build it with failing tests first and keep the
+click-free contract above.
 
 ## Sound Sustain (#21)
 
-**Ruled (2026-12-21):** the app gets a Sound Sustain control for how long each tone lasts, as the
-original has. Its range, its default and where it sits on screen are not ruled yet.
+**Ruled (2026-12-21):** one control turns sound off or sets how long each tone lasts: **Off, Short,
+Medium, Long**, as segments in a single row that replaces the Sound Effects switch. The original has a
+slider. Its symbol is in `specs/look-and-feel.md`.
+
+**Ruled (2026-12-21): the app opens on Medium**, so sound is on from the first sort. The silent switch
+still silences it.
+
+**Provisional (2026-12-21):** the lengths start at about 30, 100 and 300 ms, to be tuned by ear on a
+device.

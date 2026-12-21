@@ -19,6 +19,8 @@ and fit Liquid Glass. The app icon itself is outside this rule.
 **Ruled (2026-12-21), #33:** the slider labels are `chart.bar.fill` for array size and `hare.fill`
 for speed, one symbol per slider.
 
+**Ruled (2026-12-21), #21:** the sound control's label is `speaker.wave.2.fill`.
+
 ## Themes (#20)
 
 **Ruled (2026-12-21): there is a Classic theme and there are enhanced themes.** This is how the app
