@@ -13,7 +13,7 @@ xcodebuild -project SortingVisualizerApp.xcodeproj -scheme SortingVisualizerApp 
 ```
 
 - Pin `OS=` in the destination. Bare `name=iPhone 17` resolved to a non-26 runtime and refused to run tests.
-- Builds with warnings that are errors in Swift 6: inout `bars` captured in `MainActor.run` (`SortingAnimator.swift`) and a weak/strong `self` capture (`SortingViewModel.swift`). Stay in Swift 5 language mode unless you fix those first.
+- The app and tests build with **zero warnings**; keep it that way. An incremental build hides warnings in files it doesn't recompile, so check with `clean build-for-testing`.
 
 ## Constraints
 
@@ -24,8 +24,8 @@ xcodebuild -project SortingVisualizerApp.xcodeproj -scheme SortingVisualizerApp 
 ## Architecture: a three-stage pipeline
 
 1. **Algorithms** (`SortingAlgorithms/*.swift`): each is an `enum` with a pure generic `static func sort(array:onStep:) async -> [T]` that emits `SortingStep` values (`Models/SortingStep.swift`). No UI imports.
-2. **`Utils/SortingAnimator.swift`** turns each step into bar state changes, animations, delays, and tones.
-3. **`ViewModels/SortingViewModel.swift`** owns `bars`, the `AudioManager`, and one sorting `Task` that runs the algorithm and then the completion sweep, so `stopSorting()` cancels both. The sweep must check `Task.isCancelled` after every sleep (`try? await Task.sleep` swallows cancellation), because Stop can replace `bars` mid-sweep. `ContentView` / `ControlPanelLayout` are the UI.
+2. **`Utils/SortingAnimator.swift`** turns each step into bar state changes, animations, pauses and tones. Each step takes the current bars and returns new ones (`nil` = stop). Its `pause` parameter defaults to `Task.sleep`; tests pass a recorder to total the pauses without a clock.
+3. **`ViewModels/SortingViewModel.swift`** (`@MainActor`) owns `bars`, the `AudioManager`, and one sorting `Task` that runs the algorithm and then the completion sweep, so `stopSorting()` cancels both. The sweep must check `Task.isCancelled` after every sleep (`try? await Task.sleep` swallows cancellation), because Stop can replace `bars` mid-sweep. `ContentView` / `ControlPanelLayout` are the UI.
 
 `SortingAlgorithmType.swift` is the registry: enum case, display name, description, and the `getSortingFunction` switch.
 
@@ -42,7 +42,7 @@ xcodebuild -project SortingVisualizerApp.xcodeproj -scheme SortingVisualizerApp 
 
 1. New file in `SortingAlgorithms/` following the contract above.
 2. `SortingAlgorithmType`: add the case, its `description`, and its `getSortingFunction` mapping. The tests pick up the new case automatically. The picker sorts by name, so the order of cases doesn't matter.
-3. Update the hardcoded count "12 different sorting algorithms" in `Views/AboutView.swift`, and the list in `README.md`.
+3. Add it to the list in `README.md`. The About page counts the cases itself, so `AboutViewTests` will fail on purpose: update the expected "12" there.
 
 ## Tests
 
@@ -51,7 +51,9 @@ xcodebuild -project SortingVisualizerApp.xcodeproj -scheme SortingVisualizerApp 
 - A trap inside an algorithm crashes the whole test process, and Xcode blames every test running at that moment. Find the real culprit in the simulator crash report (`~/Library/Logs/DiagnosticReports/SortingVisualizerApp-*.ips`).
 - `StopSignalTests` stops each run at every step in turn and checks no call follows.
 - `SortingViewModelTests` are timing-based (top speed, 20 already-sorted bars, about 1 s each) and cover Stop during the completion sweep.
-- `SortingAnimatorTests` run each algorithm through `runSortingAlgorithm` at zero delay and check every published bars array: no bar added or lost, swaps move bars rather than values, at most 2 bars `.comparing` and 1 `.merging` at once, and at most 2 updates after a cancel. The cancel is made from inside an update, so nothing depends on timing.
+- `SortingAnimatorTests` also check that sound doesn't change how long steps pause (Bogo Sort excluded: its runs are random). They run each algorithm through `runSortingAlgorithm` at zero delay and check every published bars array: no bar added or lost, swaps move bars rather than values, at most 2 bars `.comparing` and 1 `.merging` at once, and at most 2 updates after a cancel. The cancel is made from inside an update, so nothing depends on timing.
+- `AudioManagerTests` check the session category is `.ambient` and that a tone restarts an engine the system stopped. What those are for (other apps' music keeps playing; sound survives a phone call) only shows on a real device.
+- `AboutViewTests` pin the About text built from `AppConstants` to its wording.
 
 ## Release
 
