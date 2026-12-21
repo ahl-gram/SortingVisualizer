@@ -7,7 +7,11 @@ struct ToneQueue {
 
     /// `now` and `duration` in seconds. Returns false for a tone to drop.
     mutating func admit(duration: TimeInterval, at now: TimeInterval) -> Bool {
-        true
+        let start = max(now, busyUntil)
+        // A wait longer than this tone means another tone is already waiting
+        guard start - now <= duration else { return false }
+        busyUntil = start + duration
+        return true
     }
 
     mutating func clear() {
