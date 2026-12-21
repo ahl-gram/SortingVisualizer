@@ -12,6 +12,7 @@ SwiftUI iOS hobby app that animates 12 sorting algorithms as bars, with optional
 | `specs/sound.md` | the tone, what makes a tone, pitch and scales, tones running together | any change to audio |
 | `specs/look-and-feel.md` | the polished iOS look, themes, the completion moment, screen space, accessibility | any change to an appearance or a motion |
 | `specs/features.md` | each feature and its status, from Step to showcase mode and recorded playback | starting a feature |
+| `specs/versioning.md` | how the version and build numbers go up, milestones, and what the `build-N` and `vX.Y.Z` tags mean | bumping a version, planning a release, or changing a lane |
 | `specs/the-original.md` | what The Sound of Sorting does, from its page, and what its page doesn't say | any claim about the original, and any feature drawn from it |
 | `specs/conventions.md` | the status markers (Ruled, Provisional, Proposed, Required), how a decision changes, where a rule lives | adding or changing a decision |
 
@@ -71,4 +72,4 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 
 ## Release
 
-fastlane lanes ported from VibeExchange: `fastlane beta` uploads to TestFlight with the next build number and tags the commit `build-N` (no commit); `fastlane release build:N` submits a tested build for review (manual release). Steps, checks and gotchas: `docs/RELEASING.md`. `fastlane tag_release` tags the released version `vX.Y.Z`. Version rules and milestones are in `docs/RELEASING.md`.
+fastlane lanes ported from VibeExchange: `fastlane beta` uploads to TestFlight with the next build number and tags the commit `build-N` (no commit); `fastlane release build:N` submits a tested build for review (manual release). Steps, checks and gotchas: `docs/RELEASING.md`. `fastlane tag_release` tags the released version `vX.Y.Z`. Version rules, milestones and tags are in `specs/versioning.md`.
