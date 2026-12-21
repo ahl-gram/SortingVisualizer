@@ -1,3 +1,10 @@
 *.xcuserstate
 .DS_Store
 xcuserdata/
+
+# fastlane outputs. fastlane/README.md is not generated (skip_docs in the Fastfile).
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+fastlane/test_output
+fastlane/build/

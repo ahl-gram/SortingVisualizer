@@ -1,0 +1,247 @@
+# Sorting Visualizer release automation. How to use it: docs/RELEASING.md.
+# Nothing secret belongs in this file; the API key comes from environment variables.
+
+require "xcodeproj"
+
+default_platform(:ios)
+opt_out_usage
+skip_docs
+
+ROOT                    = File.expand_path("..", __dir__)
+PROJECT                 = "SortingVisualizerApp.xcodeproj"
+PBXPROJ                 = "#{PROJECT}/project.pbxproj"
+SCHEME                  = "SortingVisualizerApp"
+APP_TARGET              = "SortingVisualizerApp"
+RELEASE_NOTES           = "fastlane/release_notes.txt"
+RELEASE_NOTES_LOCALE    = "en-US"
+RELEASE_NOTES_MAX_BYTES = 4000
+BUILD_OUTPUT            = "fastlane/build"
+
+# Must agree with INFOPLIST_KEY_ITSAppUsesNonExemptEncryption on the app target.
+# The app does no networking at all.
+USES_NON_EXEMPT_ENCRYPTION = false
+
+platform :ios do
+  desc "Run the beta pre-flight checks without building. Read-only."
+  lane :preflight do
+    preflight_checks
+    UI.success("Pre-flight checks passed.")
+  end
+
+  desc "Check the App Store Connect API key works. Read-only, uploads nothing."
+  lane :verify_auth do
+    key = asc_api_key
+    live_version, live_build = live_release(key)
+    UI.success("Authenticated to App Store Connect.")
+    UI.message("Highest uploaded build:     #{testflight_build(key)}")
+    UI.message("Live App Store build:       #{live_build} (version #{live_version})")
+    UI.message("Local MARKETING_VERSION:    #{app_setting('MARKETING_VERSION')}")
+    UI.message("Next build number would be: #{next_build_number(key)}")
+    UI.message("Live version has #{RELEASE_NOTES_LOCALE} localization: #{live_has_release_notes_locale?}")
+  end
+
+  desc "Build and upload to TestFlight, then commit the build number"
+  lane :beta do
+    key = preflight_checks
+    number = next_build_number(key)
+    set_app_build_number(number)
+    build_release_ipa
+    upload_to_testflight(
+      api_key: key,
+      changelog: release_notes,
+      skip_waiting_for_build_processing: true
+    )
+    commit_build_number(number)
+  end
+
+  desc "Submit an uploaded TestFlight build for App Review: fastlane release build:N. Builds and uploads nothing; release stays manual."
+  lane :release do |options|
+    number = options[:build].to_s.strip
+    UI.user_error!("Pass the TestFlight build you tested: fastlane release build:N") unless number.match?(/\A\d+\z/)
+    ensure_git_status_clean(show_uncommitted_changes: true)
+    key = asc_api_key
+    version_string = app_setting("MARKETING_VERSION")
+    ensure_build_submittable(number, version_string)
+    ensure_version_is_new(key)
+    version = prepare_app_store_version(version_string, release_notes)
+    upload_to_app_store(
+      api_key: key,
+      app_version: version_string,
+      build_number: number,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_screenshots: true,
+      submit_for_review: true,
+      force: true,
+      precheck_include_in_app_purchases: false,
+      submission_information: {
+        export_compliance_uses_encryption: USES_NON_EXEMPT_ENCRYPTION
+      }
+    )
+    ensure_submitted(version)
+  end
+end
+
+def repo_path(relative)
+  File.join(ROOT, relative)
+end
+
+def preflight_checks
+  ensure_git_status_clean(show_uncommitted_changes: true)
+  key = asc_api_key
+  ensure_version_is_new(key)
+  release_notes
+  key
+end
+
+def asc_api_key
+  missing = %w[ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_PATH].reject { |v| ENV[v].to_s.strip != "" }
+  unless missing.empty?
+    UI.user_error!("Missing environment variable(s): #{missing.join(', ')}. See docs/RELEASING.md.")
+  end
+
+  key_path = File.expand_path(ENV["ASC_KEY_PATH"])
+  UI.user_error!("ASC_KEY_PATH points at a file that does not exist.") unless File.exist?(key_path)
+
+  app_store_connect_api_key(
+    key_id: ENV["ASC_KEY_ID"],
+    issuer_id: ENV["ASC_ISSUER_ID"],
+    key_filepath: key_path
+  )
+end
+
+def ensure_build_submittable(number, version_string)
+  build = Spaceship::ConnectAPI::Build.all(
+    app_id: connect_app.id,
+    version: version_string,
+    build_number: number,
+    platform: Spaceship::ConnectAPI::Platform::IOS
+  ).first
+  UI.user_error!("No uploaded build #{number} for version #{version_string}. Run fastlane beta first.") unless build
+  unless build.processing_state == Spaceship::ConnectAPI::Build::ProcessingState::VALID
+    UI.user_error!("Build #{number} is #{build.processing_state}, not VALID. Wait for processing to finish.")
+  end
+  UI.user_error!("Build #{number} has expired. Upload a new one with fastlane beta.") if build.expired
+  UI.message("Build #{version_string} (#{number}) is processed and not expired.")
+end
+
+def ensure_version_is_new(key)
+  live_version, = live_release(key)
+  local_version = app_setting("MARKETING_VERSION")
+  return if Gem::Version.new(local_version) > Gem::Version.new(live_version)
+
+  UI.user_error!("MARKETING_VERSION #{local_version} is not greater than the live App Store version #{live_version}. " \
+                 "Apple rejects builds for an approved version. Bump it on the #{APP_TARGET} target, commit, and rerun.")
+end
+
+def release_notes
+  path = repo_path(RELEASE_NOTES)
+  UI.user_error!("#{RELEASE_NOTES} is missing.") unless File.exist?(path)
+  text = File.read(path).strip
+  UI.user_error!("#{RELEASE_NOTES} is empty. Write this version's What's New text and commit it.") if text.empty?
+  if text.bytesize > RELEASE_NOTES_MAX_BYTES
+    UI.user_error!("#{RELEASE_NOTES} is #{text.bytesize} bytes; App Store Connect allows #{RELEASE_NOTES_MAX_BYTES}.")
+  end
+  text
+end
+
+def app_build_configurations
+  project = Xcodeproj::Project.open(repo_path(PROJECT))
+  target = project.targets.find { |t| t.name == APP_TARGET }
+  UI.user_error!("No #{APP_TARGET} target in #{PROJECT}.") unless target
+  target.build_configurations
+end
+
+def app_setting(name)
+  values = app_build_configurations.map { |c| c.build_settings[name] }.uniq
+  unless values.size == 1 && values.first.to_s != ""
+    UI.user_error!("#{APP_TARGET} #{name} differs between build configurations or is unset: #{values.inspect}")
+  end
+  values.first
+end
+
+def live_release(key)
+  build = app_store_build_number(api_key: key, live: true).to_i
+  [lane_context[SharedValues::LATEST_VERSION], build]
+end
+
+def testflight_build(key)
+  latest_testflight_build_number(api_key: key, initial_build_number: 0).to_i
+end
+
+# TestFlight builds expire after 90 days and App Store builds don't, so neither
+# source alone is the highest build Apple has seen.
+def next_build_number(key)
+  [testflight_build(key), live_release(key).last, app_setting("CURRENT_PROJECT_VERSION").to_i].max + 1
+end
+
+# agvtool (increment_build_number) rewrites every target's build number, so edit
+# only the app target's configurations, located by their object IDs.
+def set_app_build_number(number)
+  path = repo_path(PBXPROJ)
+  text = File.read(path)
+  app_build_configurations.each do |config|
+    pattern = /(^\t\t#{config.uuid} \/\* #{Regexp.escape(config.name)} \*\/ = \{.*?CURRENT_PROJECT_VERSION = )\d+;/m
+    UI.user_error!("Could not find CURRENT_PROJECT_VERSION for #{config.name} in #{PBXPROJ}.") unless text.match?(pattern)
+    text = text.sub(pattern, "\\1#{number};")
+  end
+  File.write(path, text)
+  UI.user_error!("Build number was not set to #{number}.") unless app_setting("CURRENT_PROJECT_VERSION") == number.to_s
+  UI.message("Set #{APP_TARGET} build number to #{number}")
+end
+
+def commit_build_number(number)
+  git_commit(path: [PBXPROJ], message: "Bump build number to #{number}")
+end
+
+def build_release_ipa
+  build_app(
+    project: PROJECT,
+    scheme: SCHEME,
+    export_method: "app-store",
+    output_directory: BUILD_OUTPUT,
+    xcargs: "-allowProvisioningUpdates",
+    export_xcargs: "-allowProvisioningUpdates"
+  )
+end
+
+def connect_app
+  bundle_id = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
+  Spaceship::ConnectAPI::App.find(bundle_id) || UI.user_error!("No App Store Connect app for #{bundle_id}.")
+end
+
+def live_has_release_notes_locale?
+  live = connect_app.get_live_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
+  live.get_app_store_version_localizations.any? { |l| l.locale == RELEASE_NOTES_LOCALE }
+end
+
+# Writes exactly two attributes: whatsNew on the en-US version localization and
+# releaseType on the version. Deliver's own metadata upload is skipped because it
+# also deletes App Review attachments.
+def prepare_app_store_version(version_string, notes)
+  platform = Spaceship::ConnectAPI::Platform::IOS
+  app = connect_app
+  app.ensure_version!(version_string, platform: platform)
+  version = app.get_edit_app_store_version(platform: platform)
+  unless version && version.version_string == version_string
+    UI.user_error!("App Store Connect has no editable version #{version_string}.")
+  end
+
+  localization = version.get_app_store_version_localizations.find { |l| l.locale == RELEASE_NOTES_LOCALE }
+  UI.user_error!("Version #{version_string} has no #{RELEASE_NOTES_LOCALE} localization.") unless localization
+
+  localization.update(attributes: { "whats_new" => notes })
+  version.update(attributes: { "releaseType" => Spaceship::ConnectAPI::AppStoreVersion::ReleaseType::MANUAL })
+  UI.message("Set #{RELEASE_NOTES_LOCALE} What's New and manual release on #{version_string}")
+  version
+end
+
+# Deliver skips submission without raising when precheck fails, so confirm it.
+def ensure_submitted(version)
+  state = Spaceship::ConnectAPI::AppStoreVersion.get(app_store_version_id: version.id).app_version_state
+  if state == Spaceship::ConnectAPI::AppStoreVersion::AppVersionState::WAITING_FOR_REVIEW
+    UI.success("#{version.version_string} is waiting for review. Release it by hand after approval.")
+  else
+    UI.user_error!("#{version.version_string} is #{state}, not waiting for review. Check the precheck output above.")
+  end
+end

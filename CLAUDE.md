@@ -57,4 +57,4 @@ xcodebuild -project SortingVisualizerApp.xcodeproj -scheme SortingVisualizerApp 
 
 ## Release
 
-No release automation in the repo, so releases go through Xcode. Build-number bumps are their own commits ("bump build"). This app is not wired to the fastlane / App Store Connect API key setup that BaseConverter and VibeExchange use.
+fastlane lanes ported from VibeExchange: `fastlane beta` uploads to TestFlight with the next build number and commits the bump; `fastlane release build:N` submits a tested build for review (manual release). Steps, checks and gotchas: `docs/RELEASING.md`. Build-number bumps are their own commits.
