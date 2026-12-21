@@ -36,7 +36,7 @@ xcodebuild -project SortingVisualizerApp/SortingVisualizerApp.xcodeproj -scheme 
 - **The animator ignores the array passed to the callback** (`{ step, _ in ... }`) and rebuilds the picture from steps alone. Any value write that is not a swap must be reported as `.merge(index, newValue)`, or the bars drift out of sync with the real array.
 - `.swap(i, i)` only republishes the bars and plays a tone. It writes no value.
 - `.bucket(index, bucketIndex)` highlights a bar during distribution (radix, bucket, time sort).
-- `.compare(i, i)` leaves the bar highlighted instead of resetting it (QuickSort uses it to mark the pivot).
+- `.compare(i, i)` leaves the bar highlighted instead of resetting it (QuickSort uses it to mark the pivot). Only a later compare that includes that bar clears it, so use it only when one is guaranteed to follow. Cube Sort once lit whole chunks this way.
 
 ## Adding an algorithm
 
@@ -51,7 +51,7 @@ xcodebuild -project SortingVisualizerApp/SortingVisualizerApp.xcodeproj -scheme 
 - A trap inside an algorithm crashes the whole test process, and Xcode blames every test running at that moment. Find the real culprit in the simulator crash report (`~/Library/Logs/DiagnosticReports/SortingVisualizerApp-*.ips`).
 - `StopSignalTests` stops each run at every step in turn and checks no call follows.
 - `SortingViewModelTests` are timing-based (top speed, 20 already-sorted bars, about 1 s each) and cover Stop during the completion sweep.
-- Not covered yet: `SortingAnimator` on its own.
+- `SortingAnimatorTests` run each algorithm through `runSortingAlgorithm` at zero delay and check every published bars array: no bar added or lost, swaps move bars rather than values, at most 2 bars `.comparing` and 1 `.merging` at once, and at most 2 updates after a cancel. The cancel is made from inside an update, so nothing depends on timing.
 
 ## Release
 
