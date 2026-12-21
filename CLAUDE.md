@@ -5,12 +5,11 @@ SwiftUI iOS hobby app that animates 12 sorting algorithms as bars, with optional
 ## Build and test (from the repo root)
 
 ```sh
-# Unit tests only (fast)
 xcodebuild -project SortingVisualizerApp.xcodeproj -scheme SortingVisualizerApp \
-  -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' test -only-testing:SortingVisualizerAppTests
-
-# Full suite: same command without -only-testing (UI launch tests add ~3 min)
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' test
 ```
+
+There are no UI tests: the template launch tests checked nothing beyond launching and were removed.
 
 - Pin `OS=` in the destination. Bare `name=iPhone 17` resolved to a non-26 runtime and refused to run tests.
 - The app and tests build with **zero warnings**; keep it that way. An incremental build hides warnings in files it doesn't recompile, so check with `clean build-for-testing`.
