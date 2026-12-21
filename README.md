@@ -21,7 +21,7 @@ A SwiftUI-based iOS application built with Cursor that provides an interactive a
 
 - **Interactive Controls**:
   - Adjust array size (10-100 elements) with a slider
-  - Control animation speed (1x-20x) for faster or slower visualization
+  - Control animation speed (1x-20x) for faster or slower visualization, even while a sort runs
   - Toggle audio feedback on/off
   - Choose between uniform and non-uniform data distribution
   - Start, pause, step, resume, and randomize arrays at any time
