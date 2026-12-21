@@ -31,7 +31,7 @@ xcodebuild -project SortingVisualizerApp/SortingVisualizerApp.xcodeproj -scheme 
 
 ## The step contract (where the bugs hide)
 
-- `onStep` returning `false` means cancelled: the algorithm should return. Several algorithms ignore it (`_ = await onStep(...)`). That works only because the animator no-ops once the `Task` is cancelled.
+- `onStep` returning `false` means Stop was tapped: the algorithm must return without another call. Check every `onStep` result except the final `.completed`, and have recursive helpers return `false`/`nil` so their callers stop too.
 - Emit `.completed` **exactly once**, including on the `n <= 1` early return. It triggers `markAllAsSorted` and the completion sweep.
 - **The animator ignores the array passed to the callback** (`{ step, _ in ... }`) and rebuilds the picture from steps alone. Any value write that is not a swap must be reported as `.merge(index, newValue)`, or the bars drift out of sync with the real array.
 - `.swap(i, i)` only republishes the bars and plays a tone. It writes no value.
@@ -49,7 +49,8 @@ xcodebuild -project SortingVisualizerApp/SortingVisualizerApp.xcodeproj -scheme 
 `SortingVisualizerAppTests/SortingAlgorithmTests.swift` runs every `SortingAlgorithmType` case through `getSortingFunction` on seeded inputs (`TestInputs.swift`) and checks the contract above: sorted output, `.completed` once and last, indices in bounds, and steps that replay (swaps and merges only, as `SortingAnimator` draws them) to the returned array. A new enum case is covered automatically. Bogo Sort only gets arrays of 4 or fewer elements.
 
 - A trap inside an algorithm crashes the whole test process, and Xcode blames every test running at that moment. Find the real culprit in the simulator crash report (`~/Library/Logs/DiagnosticReports/SortingVisualizerApp-*.ips`).
-- Not covered yet: cancellation (`onStep` returning `false`), `SortingAnimator`, `SortingViewModel`.
+- `StopSignalTests` stops each run at every step in turn and checks no call follows.
+- Not covered yet: `SortingAnimator`, `SortingViewModel`.
 
 ## Release
 
