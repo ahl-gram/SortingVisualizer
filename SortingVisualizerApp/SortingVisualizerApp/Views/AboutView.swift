@@ -17,6 +17,23 @@ struct AboutView: View {
         return "Sorting Visualizer v\(version) (\(build))"
     }
     
+    static var algorithmCountFeature: String {
+        "\(SortingAlgorithmType.allCases.count) different sorting algorithms"
+    }
+
+    static var slidersAnswer: String {
+        let sizes = AppConstants.BarGeneration.arraySizeRange
+        let slowest = Int(AppConstants.Animation.minAnimationSpeed)
+        let fastest = Int(AppConstants.Animation.maxAnimationSpeed)
+        let secondsPerStep = Double(AppConstants.Animation.baseDelay) / Double(NSEC_PER_SEC)
+        let slowestDelay = (secondsPerStep / Double(slowest)).formatted()
+        let fastestDelay = (secondsPerStep / Double(fastest)).formatted()
+        return "The array size slider controls how many elements to sort (\(Int(sizes.lowerBound))-\(Int(sizes.upperBound))). "
+            + "The animation speed slider adjusts how fast the visualization runs (\(slowest)x-\(fastest)x). "
+            + "At \(slowest)x speed, there's a \(slowestDelay) second delay between steps, "
+            + "while at \(fastest)x the delay is reduced to just \(fastestDelay) seconds, making the sorting appear much faster."
+    }
+
     var body: some View {
         // Use a simple ZStack instead of GeometryReader
         ZStack {
@@ -58,7 +75,7 @@ struct AboutView: View {
                             .font(.headline)
                             .padding(.bottom, 2)
                         
-                        FeatureRow(icon: "list.bullet", text: "12 different sorting algorithms")
+                        FeatureRow(icon: "list.bullet", text: Self.algorithmCountFeature)
                         FeatureRow(icon: "slider.horizontal.3", text: "Adjustable array size and animation speed")
                         FeatureRow(icon: "speaker.wave.2.fill", text: "Audio feedback with pitch variation")
                         FeatureRow(icon: "chart.bar.fill", text: "Real-time visual representation of sorting steps")
@@ -90,7 +107,7 @@ struct AboutView: View {
                                 answer: "The audio provides an auditory representation of the sorting process. Different pitches correspond to different values, helping you 'hear' the sorting in progress.")
                         
                         FAQItem(question: "What's With The Sliders?", 
-                                answer: "The array size slider controls how many elements to sort (10-100). The animation speed slider adjusts how fast the visualization runs (1x-20x). At 1x speed, there's a 0.5 second delay between steps, while at 20x the delay is reduced to just 0.025 seconds, making the sorting appear much faster.")
+                                answer: Self.slidersAnswer)
                         
                         FAQItem(question: "What Does Uniform Distribution Mean?", 
                                 answer: "When enabled, values are distributed evenly across the possible range, forcing the bars to appear as a staircase. When disabled, values are randomly distributed, which can create more varied patterns to sort.")
@@ -134,7 +151,7 @@ struct AboutView: View {
                         HStack {
                             Text("Found a bug? Report an issue!")
                             Spacer()
-                            Link(destination: URL(string: "https://github.com/ahl-gram/SortingVisualizerApp")!) {
+                            Link(destination: URL(string: "https://github.com/ahl-gram/SortingVisualizer/issues")!) {
                                 Image(systemName: "arrow.up.right.square")
                                     .foregroundColor(.blue)
                             }

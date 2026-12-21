@@ -127,7 +127,7 @@ struct ControlPanelLayout: View {
                         HStack {
                             Text("📶")
                                 .opacity(isSorting ? 0.5 : 1)
-                            Slider(value: $arraySize, in: 10...100, step: 1)
+                            Slider(value: $arraySize, in: AppConstants.BarGeneration.arraySizeRange, step: 1)
                                 .accessibilityLabel("Array Size Slider")
                                 .disabled(isSorting)
                                 .opacity(isSorting ? 0.5 : 1)

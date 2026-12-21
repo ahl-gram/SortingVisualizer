@@ -8,16 +8,10 @@
 import SwiftUI
 
 struct SortingBarView: View {
-    var height: CGFloat
-    var width: CGFloat
-    var state: BarState
-    
-    // For backward compatibility, provide a default width
-    init(height: CGFloat, state: BarState, width: CGFloat = 5) {
-        self.height = height
-        self.state = state
-        self.width = width
-    }
+    let value: Int
+    let height: CGFloat
+    let state: BarState
+    let width: CGFloat
     
     var body: some View {
         Rectangle()
@@ -28,8 +22,8 @@ struct SortingBarView: View {
                 Rectangle()
                     .stroke(Color.black.opacity(0.3), lineWidth: 0.5)
             )
-            .animation(state == .completed ? .easeInOut(duration: 0.1) : .easeInOut(duration: 0.3), value: state)
-            .accessibilityLabel("Bar with height \(Int(height)) and state \(state)")
+            .animation(.easeInOut(duration: state == .completed ? AppConstants.Animation.completedFlashDuration : AppConstants.Animation.standardDuration), value: state)
+            .accessibilityLabel("Value \(value), \(state.accessibilityDescription)")
     }
     
     func gradientForState(_ state: BarState) -> LinearGradient {
@@ -78,13 +72,24 @@ struct SortingBarView: View {
     }
 }
 
+private extension BarState {
+    var accessibilityDescription: String {
+        switch self {
+        case .unsorted: "unsorted"
+        case .comparing: "being compared"
+        case .merging: "being merged"
+        case .sorted, .completed: "sorted"
+        }
+    }
+}
+
 #Preview {
     HStack {
-        SortingBarView(height: 50, state: .unsorted, width: 10)
-        SortingBarView(height: 100, state: .comparing, width: 15)
-        SortingBarView(height: 150, state: .sorted, width: 20)
-        SortingBarView(height: 120, state: .merging, width: 15)
-        SortingBarView(height: 80, state: .completed, width: 15)
+        SortingBarView(value: 50, height: 50, state: .unsorted, width: 10)
+        SortingBarView(value: 100, height: 100, state: .comparing, width: 15)
+        SortingBarView(value: 150, height: 150, state: .sorted, width: 20)
+        SortingBarView(value: 120, height: 120, state: .merging, width: 15)
+        SortingBarView(value: 80, height: 80, state: .completed, width: 15)
     }
     .background(Color.black)
 } 

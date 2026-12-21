@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import Combine
 
 struct ContentView: View {
     @State private var arraySize: Double = AppConstants.DefaultValues.arraySize
@@ -17,8 +16,7 @@ struct ContentView: View {
     @State private var showAboutView: Bool = false
     
     var body: some View {
-        // Remove the NavigationView
-        GeometryReader { geometry in
+        GeometryReader { _ in
             ZStack {
                 // Add safe area insets reader to capture dynamic island and other insets
                 SafeAreaInsetsReader(insets: $safeAreaInsets)
@@ -52,11 +50,10 @@ struct ContentView: View {
                     .padding(.top, safeAreaInsets.top > 0 ? 0 : 10)
                     .padding(.bottom, 5)
                     
-                    // add a spacer to the top of the view
                     Spacer()
                     // Sorting visualization area with proper insets
                     if viewModel.bars.isEmpty {
-                        Text("Press 'Randomize Array' to start")
+                        Text("Press Randomize to start")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .background(Color.gray.opacity(0.2))
                             .padding(.horizontal, 16)
@@ -84,7 +81,7 @@ struct ContentView: View {
                             let maxAvailableHeight = vizGeometry.size.height * 0.95
                             
                             // Find the max value in the array to normalize heights
-                            let maxBarValue = viewModel.bars.map { $0.value }.max() ?? AppConstants.Audio.maxBarValue
+                            let maxBarValue = viewModel.bars.map { $0.value }.max() ?? AppConstants.BarGeneration.maxHeight
                             
                             HStack(alignment: .bottom, spacing: barSpacing) {
                                 ForEach(viewModel.bars) { bar in
@@ -92,6 +89,7 @@ struct ContentView: View {
                                     let normalizedHeight = CGFloat(bar.value) / CGFloat(maxBarValue) * maxAvailableHeight
                                     
                                     SortingBarView(
+                                        value: bar.value,
                                         height: normalizedHeight,
                                         state: bar.state,
                                         width: barWidth
@@ -103,8 +101,6 @@ struct ContentView: View {
                             // Center the visualization in the available space
                             .position(x: vizGeometry.size.width / 2, y: vizGeometry.size.height / 2)
                         }
-                        // Remove padding so bars span the full width
-                        .padding(.horizontal, 0)
                     }
                     
                     Spacer(minLength: 10)
@@ -132,15 +128,13 @@ struct ContentView: View {
                     // Set minimum height for the control panel to ensure all controls are visible
                     .frame(minHeight: 190)
                 }
-                // Don't ignore safe areas
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .avoidDynamicIsland()
                 .onAppear {
-                    // Initialize with a random array
                     viewModel.randomizeArray(size: Int(arraySize), isUniformDistribution: isUniformDistribution)
                 }
+                // Also runs on appear: skip it then, since onAppear has just made an array of this size
                 .task(id: arraySize) {
-                    guard !viewModel.isSorting else { return }
+                    guard !viewModel.isSorting, viewModel.bars.count != Int(arraySize) else { return }
                     try? await Task.sleep(nanoseconds: 100_000_000) // 100ms debounce
                     guard !Task.isCancelled else { return }
                     viewModel.randomizeArray(size: Int(arraySize), isUniformDistribution: isUniformDistribution)
@@ -161,7 +155,6 @@ struct ContentView: View {
                 }
             }
         }
-        .respectSafeAreas() // Use our custom modifier instead of ignoring safe areas
         .sheet(isPresented: $showAboutView) {
             AboutView(isPresented: $showAboutView)
                 .presentationDetents([.medium, .large])
@@ -169,10 +162,6 @@ struct ContentView: View {
                 .presentationContentInteraction(.scrolls)
         }
     }
-}
-
-#Preview(traits: .landscapeLeft) {
-    ContentView()
 }
 
 #Preview("Landscape", traits: .landscapeLeft) {
