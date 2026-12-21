@@ -1,0 +1,49 @@
+# Look and feel
+
+**What the app looks like and how it moves.** The core item this spec serves (bars on a dark
+background) and the rule that flair never hides the algorithm are in `specs/product-direction.md`.
+How a theme sounds is in `specs/sound.md`.
+
+## A polished iOS app
+
+**Ruled (2026-12-21):** the app keeps the look and feel of a polished, modern iOS app: Liquid Glass
+controls, smooth motion, haptics. Being faithful to the original never means making it look like
+2013 desktop software.
+
+## Themes
+
+**Ruled (2026-12-21): there is a Classic theme and there are enhanced themes.** This is how the app
+serves both audiences.
+
+- **Classic** is a clean nod to the original: white bars on a dark background, smooth pitch, and
+  minimal effects. **Proposed:** a bar turns red for the step it is read or written, as in the
+  original, softened into a glow so it fits the Liquid Glass look.
+- **Enhanced themes** add color, glow and motion, and their sound snaps to a musical scale.
+  **Proposed examples:** a neon theme, and a rainbow theme where each bar's color comes from its
+  value, so the rainbow comes together as the array sorts.
+
+**Proposed:** an enhanced theme is the default, so a newcomer gets the flair right away, and fans
+pick Classic.
+
+## The completion moment
+
+**Proposed:** the end of a sort is where the app goes all out: the sweep, a burst of color, a
+closing chord. Whether and how the original does a final sweep is not on its page; see
+`specs/the-original.md`.
+
+## Room for the bars
+
+**Proposed:** the bars are the product, so they get most of the screen. Today the title row and
+the control panel take more than half the height in landscape. The controls could collapse into a
+drawer while a sort runs, and come back with a tap.
+
+## Accessibility
+
+**Proposed:** never show a bar's state by color alone, so colorblind users can follow it. Use
+brightness, shape or a colorblind-safe palette as well. For VoiceOver, give a summary of the sort
+(for example "Comparing positions 4 and 9, 37% sorted") instead of a label for every bar.
+
+## Details
+
+**Proposed:** SF Symbols instead of the emoji slider labels (📶 ⏩), to match Liquid Glass. The
+algorithm description can move into a popover instead of a small scrolling box.
