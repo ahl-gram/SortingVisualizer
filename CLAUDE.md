@@ -1,0 +1,53 @@
+# Sorting Visualizer
+
+SwiftUI iOS hobby app that animates 12 sorting algorithms as bars, with optional tones and haptics. No dependencies, no persistence, no network. Bundle ID `com.route12b.SortingVisualizerApp`.
+
+## Build and test (from the repo root)
+
+```sh
+# Unit tests only (fast)
+xcodebuild -project SortingVisualizerApp/SortingVisualizerApp.xcodeproj -scheme SortingVisualizerApp \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' test -only-testing:SortingVisualizerAppTests
+
+# Full suite: same command without -only-testing (UI launch tests add ~3 min)
+```
+
+- Pin `OS=` in the destination. Bare `name=iPhone 17` resolved to a non-26 runtime and refused to run tests.
+- Builds with warnings that are errors in Swift 6: inout `bars` captured in `MainActor.run` (`SortingAnimator.swift`) and a weak/strong `self` capture (`SortingViewModel.swift`). Stay in Swift 5 language mode unless you fix those first.
+
+## Constraints
+
+- **iOS 26.0 minimum** because of Liquid Glass (`.glassEffect`, `GlassEffectContainer`, `.buttonStyle(.glass)`). The pbxproj is authoritative if it and the README ever disagree.
+- App target is **iPhone-only, landscape-only**.
+- The project uses synchronized folders: a new `.swift` file under `SortingVisualizerApp/SortingVisualizerApp/` is picked up without a pbxproj edit.
+
+## Architecture: a three-stage pipeline
+
+1. **Algorithms** (`SortingAlgorithms/*.swift`): each is an `enum` with a pure generic `static func sort(array:onStep:) async -> [T]` that emits `SortingStep` values (`Models/SortingStep.swift`). No UI imports.
+2. **`Utils/SortingAnimator.swift`** turns each step into bar state changes, animations, delays, and tones.
+3. **`ViewModels/SortingViewModel.swift`** owns `bars`, the sorting `Task`, and the `AudioManager`, and plays the post-sort completion sweep. `ContentView` / `ControlPanelLayout` are the UI.
+
+`SortingAlgorithmType.swift` is the registry: enum case, display name, description, and the `getSortingFunction` switch.
+
+## The step contract (where the bugs hide)
+
+- `onStep` returning `false` means cancelled: the algorithm should return. Several algorithms ignore it (`_ = await onStep(...)`). That works only because the animator no-ops once the `Task` is cancelled.
+- Emit `.completed` **exactly once**, including on the `n <= 1` early return. It triggers `markAllAsSorted` and the completion sweep.
+- **The animator ignores the array passed to the callback** (`{ step, _ in ... }`) and rebuilds the picture from steps alone. Any value write that is not a swap must be reported as `.merge(index, newValue)`, or the bars drift out of sync with the real array.
+- `.swap(i, i)` only republishes the bars and plays a tone. It writes no value.
+- `.bucket(index, bucketIndex)` highlights a bar during distribution (radix, bucket, time sort).
+- `.compare(i, i)` leaves the bar highlighted instead of resetting it (QuickSort uses it to mark the pivot).
+
+## Adding an algorithm
+
+1. New file in `SortingAlgorithms/` following the contract above.
+2. `SortingAlgorithmType`: add the case, its `description`, and its `getSortingFunction` mapping. The picker sorts by name, so the order of cases doesn't matter.
+3. Update the hardcoded count "12 different sorting algorithms" in `Views/AboutView.swift`, and the list in `README.md`.
+
+## Tests
+
+The test targets contain only Xcode template stubs, so there is no real coverage. The natural seam for TDD is the pure algorithm functions: call `X.sort(array:onStep:)` with a callback that records steps and returns `true`, then assert on the sorted result and the step sequence (for example, `.completed` emitted once). This needs no UI or audio.
+
+## Release
+
+No release automation in the repo, so releases go through Xcode. Build-number bumps are their own commits ("bump build"). This app is not wired to the fastlane / App Store Connect API key setup that BaseConverter and VibeExchange use.
