@@ -71,7 +71,7 @@ struct PauseResumeTests {
             animationSpeed: AppConstants.Animation.minAnimationSpeed,
             audioManager: audioManager,
             updateBars: { _ in },
-            currentSpeed: { recorder.speedForNextStep() },
+            currentSpeed: { _ in recorder.speedForNextStep() },
             pause: { recorder.pauses.append($0) }
         )
 

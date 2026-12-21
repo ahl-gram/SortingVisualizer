@@ -10,6 +10,13 @@ rest. The order of work lives in GitHub issues, not here; each feature names its
   play its tone, then hold. Step works while paused. Before a sort starts, Step starts it and holds
   after the first operation, as the original does. It shares the existing button row. The pause and
   resume code already holds a sort between steps, so Step doesn't need recorded playback.
+  - **Ruled (2026-12-21):** every tap lands on a comparison, a swap or a write. Marking a bar sorted
+    and the final "completed" step are bookkeeping: they go through with the tap around them instead
+    of taking a tap of their own.
+  - **Ruled (2026-12-21):** stepping onto the end of the sort plays the completion sweep right away
+    and finishes, rather than holding before it.
+  - **Provisional:** the button sits between Randomize and Start/Pause, until it has been tapped on a
+    device.
 - **Pause (#37). Ruled (2026-12-21).** The button labeled Stop is renamed Pause, because that is what
   it does: the sort holds, and the button becomes Resume.
 - **The original's algorithms (#19). Ruled (2026-12-21), core.** Grow toward the original's set: confirm

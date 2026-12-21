@@ -121,6 +121,9 @@ struct ContentView: View {
                         onPauseSorting: {
                             viewModel.pauseSorting()
                         },
+                        onStepSorting: {
+                            viewModel.stepSorting(animationSpeed: animationSpeed)
+                        },
                         isSorting: viewModel.isSorting,
                         isPaused: viewModel.isPaused
                     )

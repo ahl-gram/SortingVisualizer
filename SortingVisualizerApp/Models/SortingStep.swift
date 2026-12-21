@@ -8,6 +8,16 @@ enum SortingStep<T> {
     case completed
 }
 
+extension SortingStep {
+    /// Marking bars sorted only records progress, so Step passes over it instead of spending a tap on it.
+    var isBookkeeping: Bool {
+        switch self {
+        case .markSorted, .completed: true
+        case .compare, .swap, .merge, .bucket: false
+        }
+    }
+}
+
 /// Callback signature for reporting sorting steps
 enum SortingStepType {
     typealias StepCallback<T> = (SortingStep<T>, [T]) async -> Bool

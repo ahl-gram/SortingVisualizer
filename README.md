@@ -24,7 +24,7 @@ A SwiftUI-based iOS application built with Cursor that provides an interactive a
   - Control animation speed (1x-20x) for faster or slower visualization
   - Toggle audio feedback on/off
   - Choose between uniform and non-uniform data distribution
-  - Start, pause, resume, and randomize arrays at any time
+  - Start, pause, step, resume, and randomize arrays at any time
 
 - **Real-time Visualization**:
   - Color-coded bars show the sorting process in action
@@ -70,6 +70,7 @@ A SwiftUI-based iOS application built with Cursor that provides an interactive a
 6. Press "Randomize" to generate a new random array
 7. Press "Start" to begin the visualization
 8. Press "Pause" at any time to hold the sort where it is, and "Resume" to carry on from there
+9. Press "Step" to run one operation at a time, either from a paused sort or to start a new one
 
 ## License
 

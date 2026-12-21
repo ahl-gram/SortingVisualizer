@@ -12,7 +12,7 @@ import SwiftUI
 class SortingViewModel: ObservableObject {
     @Published var bars: [SortingBar] = []
     @Published var isSorting: Bool = false
-    /// A sort was paused by Stop: Start resumes it, Randomize discards it.
+    /// A sort was paused by Pause or Step: Start resumes it, Step runs one more operation, Randomize discards it.
     @Published private(set) var isPaused: Bool = false
     @Published var isAudioEnabled: Bool = AppConstants.DefaultValues.isAudioEnabled {
         didSet {
@@ -20,9 +20,17 @@ class SortingViewModel: ObservableObject {
         }
     }
     @Published var selectedAlgorithm: SortingAlgorithmType = .bubble
+
+    /// The sort is paused at its next step with no step granted, so its bars won't change until Step or Start.
+    var isHoldingBeforeNextStep: Bool { gate.isHolding }
     
     // MARK: - Private properties
     private var sortingTask: Task<Void, Never>?
+    private var gate = StepGate() {
+        didSet {
+            if isPaused != gate.isPaused { isPaused = gate.isPaused }
+        }
+    }
     private var animationSpeed: Double = AppConstants.Animation.minAnimationSpeed
     private let audioManager = AudioManager()
     
@@ -76,13 +84,27 @@ class SortingViewModel: ObservableObject {
     func startSorting(animationSpeed: Double) {
         self.animationSpeed = animationSpeed
         if isPaused {
-            isPaused = false
+            gate.resume()
             isSorting = true
             return
         }
 
-        stopSorting()
+        beginSort(animationSpeed: animationSpeed)
         isSorting = true
+    }
+
+    /// Runs one operation of a paused sort, or starts a sort and holds it after its first operation.
+    func stepSorting(animationSpeed: Double) {
+        guard !isSorting else { return }
+        self.animationSpeed = animationSpeed
+        if sortingTask == nil {
+            beginSort(animationSpeed: animationSpeed)
+        }
+        gate.grantStep()
+    }
+
+    private func beginSort(animationSpeed: Double) {
+        stopSorting()
 
         // Start a new sorting task based on selected algorithm
         // The completion sweep runs inside this task so stopSorting() cancels it too.
@@ -93,26 +115,27 @@ class SortingViewModel: ObservableObject {
                 animationSpeed: animationSpeed,
                 audioManager: audioManager,
                 updateBars: { updatedBars in
-                    // A cancelled sort still finishes its step: don't let it overwrite Stop or Randomize
+                    // A cancelled sort still finishes its step: don't let it overwrite Randomize
                     guard !Task.isCancelled else { return }
                     self?.bars = updatedBars
                 },
-                currentSpeed: { await self?.speedOnceRunning() ?? animationSpeed }
+                currentSpeed: { step in await self?.speedOnceRunning(isBookkeeping: step.isBookkeeping) ?? animationSpeed }
             )
             guard !Task.isCancelled else { return }
+            self?.playSweepIfSteppedToTheEnd()
             await self?.playCompletionAnimation()
             guard !Task.isCancelled else { return }
             self?.isSorting = false
-            self?.isPaused = false
+            self?.gate = StepGate()
             self?.sortingTask = nil
         }
     }
-    
+
     /// Holds the sort before its next step, keeping the bars as they are, until Start resumes it.
     func pauseSorting() {
         guard isSorting, sortingTask != nil else { return }
         isSorting = false
-        isPaused = true
+        gate.pause()
     }
 
     /// Discards the sort, running or paused.
@@ -120,7 +143,7 @@ class SortingViewModel: ObservableObject {
         sortingTask?.cancel()
         sortingTask = nil
         isSorting = false
-        isPaused = false
+        gate = StepGate()
 
         // Reset all bars to unsorted state (immutable)
         bars = bars.map { bar in
@@ -130,12 +153,19 @@ class SortingViewModel: ObservableObject {
         }
     }
     
-    /// Waits while the sort is paused, then returns the speed to run at.
-    private func speedOnceRunning() async -> Double {
-        while isPaused && !Task.isCancelled {
+    /// Waits while the sort is paused, unless Step lets one step through, then returns the speed to run at.
+    private func speedOnceRunning(isBookkeeping: Bool = false) async -> Double {
+        while !gate.takeStep(isBookkeeping: isBookkeeping) && !Task.isCancelled {
             try? await Task.sleep(nanoseconds: AppConstants.Animation.pausePollInterval)
         }
         return animationSpeed
+    }
+
+    /// Stepping onto the sort's last step plays the completion sweep, rather than holding before it.
+    private func playSweepIfSteppedToTheEnd() {
+        guard gate.isPaused, gate.isBeingStepped else { return }
+        gate.resume()
+        isSorting = true
     }
 
     /// Highlights bars in order from shortest to tallest with a sequential animation

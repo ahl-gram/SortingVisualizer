@@ -9,6 +9,7 @@ struct ControlPanelLayout: View {
     var onRandomize: () -> Void
     var onStartSorting: () -> Void
     var onPauseSorting: () -> Void
+    var onStepSorting: () -> Void
     var isSorting: Bool
     var isPaused: Bool
     
@@ -25,6 +26,11 @@ struct ControlPanelLayout: View {
     private func hapticPauseSorting() {
         HapticManager.shared.mediumImpact()
         onPauseSorting()
+    }
+
+    private func hapticStepSorting() {
+        HapticManager.shared.buttonTap()
+        onStepSorting()
     }
     
     var body: some View {
@@ -87,7 +93,7 @@ struct ControlPanelLayout: View {
                         .frame(height: 100)
                         .accessibilityLabel("Scrollable Algorithm Description")
                         
-                        // Randomize and Start/Pause Buttons
+                        // Randomize, Step and Start/Pause Buttons
                         HStack(spacing: 10) {
                             // Randomize Button
                             Button(action: hapticRandomize) {
@@ -98,6 +104,15 @@ struct ControlPanelLayout: View {
                             .buttonStyle(.glass)
                             .disabled(isSorting)
                             .accessibilityLabel("Randomize Button")
+
+                            Button(action: hapticStepSorting) {
+                                Text("Step")
+                                    .padding(.vertical, 8)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.glass)
+                            .disabled(isSorting)
+                            .accessibilityLabel("Step Button")
 
                             // Start/Pause Sorting Button
                             if isSorting {
@@ -201,6 +216,7 @@ struct ControlPanelPreviewWrapper: View {
             onRandomize: {},
             onStartSorting: {},
             onPauseSorting: {},
+            onStepSorting: {},
             isSorting: false,
             isPaused: false
         )
