@@ -42,8 +42,14 @@ enum AppConstants {
         /// Maximum possible bar value used for normalization (must match BarGeneration.maxHeight)
         static let maxBarValue: Int = BarGeneration.maxHeight
         
-        /// Duration of each tone (seconds)
+        /// Longest tone (seconds); faster speeds shorten tones so each ends before the next
         static let toneDuration: Float = 0.1
+
+        /// Share of the gap before the next tone that a shortened tone fills, leaving room for timing jitter
+        static let toneGapFraction: Float = 0.8
+
+        /// Longest fade-in and fade-out (seconds); a short tone fades over a quarter of its length each way
+        static let maxFadeDuration: Float = 0.01
         
         /// Bar value whose pitch plays when a bar is marked sorted
         static let sortedToneValue: Int = 200

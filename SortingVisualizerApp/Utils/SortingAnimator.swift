@@ -7,6 +7,7 @@ enum SortingAnimator {
 
     struct SortingParams {
         let stepDelay: UInt64
+        let toneDuration: Float
         let audioManager: AudioManager
         let updateBars: ([SortingBar]) -> Void
         let pause: (UInt64) async -> Void
@@ -23,6 +24,7 @@ enum SortingAnimator {
     ) async {
         let params = SortingParams(
             stepDelay: stepDelay(forSpeed: animationSpeed),
+            toneDuration: toneDuration(forSpeed: animationSpeed),
             audioManager: audioManager,
             updateBars: updateBars,
             pause: pause
@@ -142,7 +144,7 @@ enum SortingAnimator {
         withAnimation(animation) {
             params.updateBars(updated)
         }
-        params.audioManager.playTone(forValue: updated[index1].value)
+        params.audioManager.playTone(forValue: updated[index1].value, duration: params.toneDuration)
         return updated
     }
 
@@ -158,7 +160,7 @@ enum SortingAnimator {
         withAnimation(.spring(response: Durations.standardDuration, dampingFraction: Durations.mergeDamping)) {
             params.updateBars(updated)
         }
-        params.audioManager.playTone(forValue: value)
+        params.audioManager.playTone(forValue: value, duration: params.toneDuration)
         return updated
     }
 
@@ -174,12 +176,12 @@ enum SortingAnimator {
             params.updateBars(sorted)
         }
         if hadUnsortedBars {
-            params.audioManager.playTone(forValue: AppConstants.Audio.sortedToneValue)
+            params.audioManager.playTone(forValue: AppConstants.Audio.sortedToneValue, duration: params.toneDuration)
         }
     }
 
     @MainActor
     private static func playTone(forValue value: Int, params: SortingParams) {
-        params.audioManager.playTone(forValue: value)
+        params.audioManager.playTone(forValue: value, duration: params.toneDuration)
     }
 }

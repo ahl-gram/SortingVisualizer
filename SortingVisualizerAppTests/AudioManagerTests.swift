@@ -16,7 +16,7 @@ struct AudioManagerTests {
         audio.setAudioEnabled(true)
         audio.audioEngine.stop()
 
-        audio.playTone(forValue: AppConstants.BarGeneration.minHeight)
+        audio.playTone(forValue: AppConstants.BarGeneration.minHeight, duration: AppConstants.Audio.toneDuration)
 
         #expect(audio.audioEngine.isRunning)
     }
