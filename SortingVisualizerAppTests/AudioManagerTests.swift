@@ -11,6 +11,12 @@ struct AudioManagerTests {
         #expect(AVAudioSession.sharedInstance().category == .ambient)
     }
 
+    @Test func aNewManagerLeavesTheAudioHardwareAloneUntilItPlaysATone() {
+        let audio = AudioManager()
+
+        #expect(!audio.audioEngine.isRunning)
+    }
+
     @Test func playingAToneRestartsAnEngineTheSystemStopped() {
         let audio = AudioManager.muted()
         audio.setAudioEnabled(true)
@@ -27,7 +33,7 @@ struct AudioManagerTests {
 
         audio.playTone(forValue: AppConstants.BarGeneration.minHeight, duration: AppConstants.Audio.toneDuration)
 
-        #expect(audio.audioEngine.mainMixerNode.outputVolume == 0)
+        #expect(audio.audioEngine.isInManualRenderingMode)
         #expect(audio.audioEngine.isRunning)
     }
 

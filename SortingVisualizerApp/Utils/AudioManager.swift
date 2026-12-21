@@ -28,13 +28,7 @@ class AudioManager {
         } catch {
             print("Could not set audio session category: \(error.localizedDescription)")
         }
-        
-        do {
-            try audioEngine.start()
-        } catch {
-            print("Could not start audio engine: \(error.localizedDescription)")
-            isAudioEnabled = false
-        }
+        // The engine starts with the first tone (startEngineIfStopped), so with sound off nothing runs
     }
     
     func playTone(forValue value: Int, duration: Float) {
@@ -99,14 +93,14 @@ class AudioManager {
         return min(AppConstants.Audio.toneDuration, gapSeconds * AppConstants.Audio.toneGapFraction)
     }
 
-    /// The system stops the engine on interruptions (calls, Siri) and route changes.
+    /// Starts the engine for the first tone, and again after the system stops it on interruptions (calls, Siri) and route changes.
     private func startEngineIfStopped() -> Bool {
         guard !audioEngine.isRunning else { return true }
         do {
             try audioEngine.start()
             return true
         } catch {
-            print("Could not restart audio engine: \(error.localizedDescription)")
+            print("Could not start audio engine: \(error.localizedDescription)")
             return false
         }
     }
