@@ -93,6 +93,11 @@ class SortingViewModel: ObservableObject {
         isSorting = true
     }
 
+    /// Sets the speed a sort runs at from its next step, whether it is running, paused or not started.
+    func changeSpeed(to animationSpeed: Double) {
+        self.animationSpeed = animationSpeed
+    }
+
     /// Runs one operation of a paused sort, or starts a sort and holds it after its first operation.
     func stepSorting(animationSpeed: Double) {
         guard !isSorting else { return }

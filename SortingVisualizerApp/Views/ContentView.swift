@@ -143,6 +143,9 @@ struct ContentView: View {
                     guard !Task.isCancelled else { return }
                     viewModel.randomizeArray(size: Int(arraySize), isUniformDistribution: isUniformDistribution)
                 }
+                .onChange(of: animationSpeed) { _, newSpeed in
+                    viewModel.changeSpeed(to: newSpeed)
+                }
                 .onChange(of: isUniformDistribution) { oldValue, newValue in
                     // Don't update during sorting
                     guard !viewModel.isSorting else { return }
