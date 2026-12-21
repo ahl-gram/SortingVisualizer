@@ -141,7 +141,9 @@ struct ControlPanelLayout: View {
                     VStack(alignment: .leading) {
                         // Array Size Slider
                         HStack {
-                            Text("📶")
+                            Image(systemName: "chart.bar.fill")
+                                .frame(width: 28)
+                                .accessibilityHidden(true)
                                 .opacity(isSorting ? 0.5 : 1)
                             Slider(value: $arraySize, in: AppConstants.BarGeneration.arraySizeRange, step: 1)
                                 .accessibilityLabel("Array Size Slider")
@@ -155,7 +157,9 @@ struct ControlPanelLayout: View {
                         
                         // Animation Speed Slider
                         HStack {
-                            Text("⏩")
+                            Image(systemName: "hare.fill")
+                                .frame(width: 28)
+                                .accessibilityHidden(true)
                             Slider(value: $animationSpeed, in: AppConstants.Animation.minAnimationSpeed...AppConstants.Animation.maxAnimationSpeed, step: 1)
                                 .accessibilityLabel("Animation Speed Slider")
                             Text("\(Int(animationSpeed))x")
