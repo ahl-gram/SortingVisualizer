@@ -45,8 +45,7 @@ class AudioManager {
         let normalizedValue = Float(value) / maxValue
         let frequency = baseFrequency + (normalizedValue * (AppConstants.Audio.maxFrequency - baseFrequency)) // Range from Bflat 3 to Bflat 5
         
-        // Create a short tone
-        let buffer = createToneBuffer(frequency: frequency, duration: duration)
+        guard let buffer = createToneBuffer(frequency: frequency, duration: duration) else { return }
         
         // Play the tone
         tonePlayer.scheduleBuffer(buffer, at: nil, options: .interrupts, completionHandler: nil)
@@ -56,12 +55,13 @@ class AudioManager {
         }
     }
     
-    private func createToneBuffer(frequency: Float, duration: Float) -> AVAudioPCMBuffer {
+    private func createToneBuffer(frequency: Float, duration: Float) -> AVAudioPCMBuffer? {
         let sampleRate = Float(outputFormat.sampleRate)
         let frameCount = AVAudioFrameCount(duration * sampleRate)
         
         // Use the same format as the mixer's output
-        let buffer = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: frameCount)!
+        guard frameCount > 0,
+              let buffer = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: frameCount) else { return nil }
         buffer.frameLength = frameCount
         
         let omega = 2.0 * Float.pi * frequency / sampleRate

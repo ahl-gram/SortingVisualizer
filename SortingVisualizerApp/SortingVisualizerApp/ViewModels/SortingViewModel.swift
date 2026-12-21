@@ -8,6 +8,7 @@
 import Foundation
 import SwiftUI
 
+@MainActor
 class SortingViewModel: ObservableObject {
     @Published var bars: [SortingBar] = []
     @Published var isSorting: Bool = false
@@ -27,7 +28,6 @@ class SortingViewModel: ObservableObject {
         // Stop any ongoing sorting
         stopSorting()
         
-        // Generate a new array of bars with unique heights
         var newBars: [SortingBar] = []
         
         // Define height parameters
@@ -78,7 +78,7 @@ class SortingViewModel: ObservableObject {
 
         // Start a new sorting task based on selected algorithm
         // The completion sweep runs inside this task so stopSorting() cancels it too.
-        sortingTask = Task { @MainActor [weak self, selectedAlgorithm, bars, audioManager] in
+        sortingTask = Task { [weak self, selectedAlgorithm, bars, audioManager] in
             await SortingAnimator.runSortingAlgorithm(
                 type: selectedAlgorithm,
                 bars: bars,
@@ -109,10 +109,9 @@ class SortingViewModel: ObservableObject {
     }
     
     /// Highlights bars in order from shortest to tallest with a sequential animation
-    @MainActor
     private func playCompletionAnimation(animationSpeed: Double) async {
         // First, reset all bars to "sorted" state
-        withAnimation(.easeInOut(duration: 0.3)) {
+        withAnimation(.easeInOut(duration: AppConstants.Animation.standardDuration)) {
             for i in 0..<bars.count {
                 bars[i].state = .sorted
             }
@@ -121,35 +120,25 @@ class SortingViewModel: ObservableObject {
         // Calculate the base delay - faster animation for higher speeds
         let baseDelay = UInt64(Double(AppConstants.Animation.baseDelay) / animationSpeed) // nanoseconds
         
-        // Create a copy of bars sorted by height (shortest to tallest)
-        let sortedBars = bars.sorted { $0.value < $1.value }
-        
-        // Find indices of sorted bars in the original array
-        let sortedIndices = sortedBars.compactMap { sortedBar in
-            bars.firstIndex { $0.id == sortedBar.id }
-        }
+        let sortedIndices = bars.indices.sorted { bars[$0].value < bars[$1].value }
         
         // Highlight each bar in sequence from shortest to tallest
         for index in sortedIndices {
             // Stop may have replaced the bars while this task slept
             guard !Task.isCancelled else { return }
 
-            // Set bar to comparing state (which will show as green highlight)
-            withAnimation(.easeInOut(duration: 0.2)) {
+            // Flash the bar red
+            withAnimation(.easeInOut(duration: AppConstants.Animation.shortDuration)) {
                 bars[index].state = .completed
             }
-            
-            // Play tone based on bar height
-            if audioManager.isAudioEnabled {
-                audioManager.playTone(forValue: bars[index].value)
-            }
+            audioManager.playTone(forValue: bars[index].value)
             
             // Wait before highlighting the next bar
             try? await Task.sleep(nanoseconds: baseDelay)
             guard !Task.isCancelled else { return }
             
             // Set back to sorted state
-            withAnimation(.easeInOut(duration: 0.2)) {
+            withAnimation(.easeInOut(duration: AppConstants.Animation.shortDuration)) {
                 bars[index].state = .sorted
             }
         }

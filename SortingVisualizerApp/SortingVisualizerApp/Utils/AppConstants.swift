@@ -6,25 +6,34 @@ import SwiftUI
 enum AppConstants {
     // MARK: - Animation Constants
     enum Animation {
-        /// Base delay for visualization (nanoseconds) - .5 second
+        /// Pause per step at 1x speed (nanoseconds): 0.5 second
         static let baseDelay: UInt64 = 500_000_000
         
-        /// Duration for standard transitions
+        /// Highlighting, un-highlighting and swapping bars
         static let standardDuration: Double = 0.3
         
-        /// Duration for comparing transitions
-        static let compareDuration: Double = 0.2
+        /// Quick transitions: a bar being merged, an in-place update, each bar of the completion sweep
+        static let shortDuration: Double = 0.2
         
-        /// Duration for sort completion transition
+        /// The red flash on each bar during the completion sweep
+        static let completedFlashDuration: Double = 0.1
+        
+        /// Marking the last bars sorted when a sort completes
         static let completionDuration: Double = 1.0
         
-        /// Duration for marking bars as sorted
+        /// Marking a single bar as sorted
         static let sortedMarkDuration: Double = 0.5
         
-        /// Minimum animation speed - .5 second
+        /// Spring damping when two bars swap places
+        static let swapDamping: Double = 0.7
+        
+        /// Spring damping when a merge changes a bar's height
+        static let mergeDamping: Double = 0.6
+        
+        /// Slowest speed: one step every baseDelay
         static let minAnimationSpeed: Double = 1.0
         
-        /// Maximum animation speed - .025 second => 25 milliseconds
+        /// Fastest speed: one step every baseDelay / 20 (25 ms)
         static let maxAnimationSpeed: Double = 20.0
     }
     
@@ -36,8 +45,14 @@ enum AppConstants {
         /// Duration of each tone (seconds)
         static let toneDuration: Float = 0.1
         
-        /// Tone value for sorted bars
+        /// Bar value whose pitch plays when a bar is marked sorted
         static let sortedToneValue: Int = 200
+
+        /// Bar value whose pitch plays for bucket 0 in Radix and Bucket Sort
+        static let bucketToneBase: Int = 100
+
+        /// Added to bucketToneBase per bucket index
+        static let bucketToneStep: Int = 10
 
         /// Base frequency for the tone (Bflat 3 note)
         static let baseFrequency: Float = 233.0
@@ -53,6 +68,9 @@ enum AppConstants {
         
         /// Maximum height
         static let maxHeight: Int = 500
+
+        /// Sizes the array size slider allows
+        static let arraySizeRange: ClosedRange<Double> = 10...100
     }
     
     // MARK: - UI Constants

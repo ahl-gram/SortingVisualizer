@@ -1,18 +1,18 @@
 import Foundation
 import SwiftUI
 
-// Collection of sorting visualizers
+/// Turns the steps a sorting algorithm reports into bar updates, animations, pauses and tones.
 enum SortingAnimator {
-    
-    // MARK: - Common Parameters Struct
+    private typealias Durations = AppConstants.Animation
+
     struct SortingParams {
-        let animationSpeed: Double
+        let stepDelay: UInt64
         let audioManager: AudioManager
         let updateBars: ([SortingBar]) -> Void
         let pause: (UInt64) async -> Void
     }
 
-     /// Generic method to run any sorting algorithm
+    /// `pause` is replaceable so tests can total the pauses instead of sleeping through them.
     static func runSortingAlgorithm(
         type: SortingAlgorithmType,
         bars: [SortingBar],
@@ -21,342 +21,156 @@ enum SortingAnimator {
         updateBars: @escaping ([SortingBar]) -> Void,
         pause: @escaping (UInt64) async -> Void = { try? await Task.sleep(nanoseconds: $0) }
     ) async {
-        var localBars = bars
-        
-        // Create params struct for helper methods
         let params = SortingParams(
-            animationSpeed: animationSpeed,
+            stepDelay: UInt64(Double(Durations.baseDelay) / animationSpeed),
             audioManager: audioManager,
             updateBars: updateBars,
             pause: pause
         )
-        
-        // Calculate delay once
-        let scaledDelay = calculateDelay(animationSpeed: animationSpeed)
-        
-        // Extract bar values for sorting
-        let values = localBars.map { $0.value }
-        
-        // Get the appropriate sorting algorithm function
         let sortFunction = SortingAlgorithmType.getSortingFunction(for: type)
-        
-        // Execute the sorting algorithm with a common step processing callback
-        _ = await sortFunction(values) { step, _ in
-            await processSortingStep(
-                step: step,
-                bars: &localBars,
-                params: params,
-                scaledDelay: scaledDelay
-            )
-        }
-    }
-    
-    // MARK: - Helper Methods for Visualization
-    
-    /// Calculate delay based on animation speed
-    private static func calculateDelay(animationSpeed: Double) -> UInt64 {
-        let baseDelay: UInt64 = AppConstants.Animation.baseDelay // 0.5 seconds in nanoseconds
-        return UInt64(Double(baseDelay) / animationSpeed)
-    }
-    
-    /// Set bars to comparing state and play tone
-    private static func highlightBarsForComparison(
-        indexes: [Int],
-        bars: [SortingBar],
-        params: SortingParams
-    ) async -> [SortingBar] {
-        // Create a copy on the MainActor and perform all mutations there
-        let updatedBars = await MainActor.run {
-            var barsCopy = bars
-            
-            withAnimation(.easeInOut(duration: 0.3)) {
-                for index in indexes {
-                    barsCopy[index].state = .comparing
-                }
-                params.updateBars(barsCopy)
+        var currentBars = bars
+
+        _ = await sortFunction(bars.map(\.value)) { step, _ in
+            guard let nextBars = await processSortingStep(step, bars: currentBars, params: params) else {
+                return false
             }
-            
-            // Play tone for the first bar being compared
-            if params.audioManager.isAudioEnabled && !indexes.isEmpty {
-                params.audioManager.playTone(forValue: barsCopy[indexes[0]].value)
-            }
-            
-            return barsCopy
-        }
-        
-        return updatedBars
-    }
-    
-    /// Reset bars to unsorted state
-    private static func resetBarsToUnsorted(
-        indexes: [Int],
-        bars: [SortingBar],
-        params: SortingParams,
-        exceptFor exceptIndexes: [Int] = []
-    ) async -> [SortingBar] {
-        // Perform all mutations on the MainActor
-        return await MainActor.run {
-            var barsCopy = bars
-            
-            withAnimation(.easeInOut(duration: 0.3)) {
-                for index in indexes where !exceptIndexes.contains(index) {
-                    barsCopy[index].state = .unsorted
-                }
-                params.updateBars(barsCopy)
-            }
-            
-            return barsCopy
-        }
-    }
-    
-    /// Mark bars as sorted
-    private static func markBarsAsSorted(
-        indexes: [Int],
-        bars: [SortingBar],
-        params: SortingParams
-    ) async -> [SortingBar] {
-        // Perform all mutations on the MainActor
-        return await MainActor.run {
-            var barsCopy = bars
-            
-            withAnimation(.easeInOut(duration: 0.5)) {
-                for index in indexes {
-                    barsCopy[index].state = .sorted
-                }
-                params.updateBars(barsCopy)
-            }
-            
-            // Play a higher tone for sorted element
-            if params.audioManager.isAudioEnabled {
-                params.audioManager.playTone(forValue: AppConstants.Audio.sortedToneValue) // High tone for sorted elements
-            }
-            
-            return barsCopy
+            currentBars = nextBars
+            return true
         }
     }
 
-    /// Mark all bars as sorted
-    private static func markAllAsSorted(
-        bars: [SortingBar],
-        params: SortingParams
-    ) -> [SortingBar] {
-        var barsCopy = bars
-        withAnimation(.easeInOut(duration: 1.0)) {
-            for i in 0..<barsCopy.count {
-                if barsCopy[i].state != .sorted {
-                    barsCopy[i].state = .sorted
-
-                    if params.audioManager.isAudioEnabled {
-                        params.audioManager.playTone(forValue: AppConstants.Audio.sortedToneValue)
-                    }
-                }
-            }
-            params.updateBars(barsCopy)
-        }
-        return barsCopy
-    }
-    
-    /// Swap two bars with animation
-    private static func swapBars(
-        index1: Int,
-        index2: Int,
-        bars: [SortingBar],
-        params: SortingParams
-    ) async -> [SortingBar] {
-        // Perform all mutations on the MainActor
-        return await MainActor.run {
-            var barsCopy = bars
-            
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                let temp = barsCopy[index1]
-                barsCopy[index1] = barsCopy[index2]
-                barsCopy[index2] = temp
-                params.updateBars(barsCopy)
-            }
-            
-            if params.audioManager.isAudioEnabled {
-                params.audioManager.playTone(forValue: barsCopy[index1].value)
-            }
-            
-            return barsCopy
-        }
-    }
-    
-    /// Process a sorting step and apply visualization
+    /// Returns the bars after the step, or nil when the sort should stop (cancelled or completed).
     private static func processSortingStep(
-        step: SortingStep<Int>,
-        bars: inout [SortingBar],
-        params: SortingParams,
-        scaledDelay: UInt64
-    ) async -> Bool {
-        // Check for task cancellation
-        if Task.isCancelled {
-            return false
-        }
-        
+        _ step: SortingStep<Int>,
+        bars: [SortingBar],
+        params: SortingParams
+    ) async -> [SortingBar]? {
+        guard !Task.isCancelled else { return nil }
+
         switch step {
         case .compare(let index1, let index2):
-            // Highlight bars being compared
-            let updatedBars = await highlightBarsForComparison(
-                indexes: [index1, index2],
-                bars: bars,
-                params: params
-            )
-            
+            let highlighted = await setState(.comparing, at: [index1, index2], in: bars, duration: Durations.standardDuration, params: params)
+            await playTone(forValue: highlighted[index1].value, params: params)
+
             // Split the step's pause around the second bar's tone, so sound doesn't slow comparisons down
             if params.audioManager.isAudioEnabled && index1 != index2 {
-                let firstHalf = scaledDelay / 2
+                let firstHalf = params.stepDelay / 2
                 await params.pause(firstHalf)
-                await MainActor.run {
-                    params.audioManager.playTone(forValue: updatedBars[index2].value)
-                }
-                await params.pause(scaledDelay - firstHalf)
+                await playTone(forValue: highlighted[index2].value, params: params)
+                await params.pause(params.stepDelay - firstHalf)
             } else {
-                await params.pause(scaledDelay)
+                await params.pause(params.stepDelay)
             }
-            
-            // Reset to unsorted state after comparison
-            if index1 != index2 { // Skip resetting for pivot self-comparison
-                let resetBars = await resetBarsToUnsorted(
-                    indexes: [index1, index2],
-                    bars: updatedBars,
-                    params: params
-                )
-                bars = resetBars
-            } else {
-                bars = updatedBars
-            }
-            
-            return true
-            
+
+            // A bar compared with itself (Quick Sort's pivot) stays highlighted until a later compare clears it
+            guard index1 != index2 else { return highlighted }
+            return await setState(.unsorted, at: [index1, index2], in: highlighted, duration: Durations.standardDuration, params: params)
+
         case .swap(let index1, let index2):
-            // Check if this is a direct update (self-swap) used by merge sort
-            if index1 == index2 {
-                // This is a direct update, not a swap
-                // Simply update the UI without swap animation
-                let updatedBars = await MainActor.run { () -> [SortingBar] in
-                    let barsCopy = bars
-                    // Use a simpler animation for direct updates
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        params.updateBars(barsCopy)
-                    }
-                    
-                    if params.audioManager.isAudioEnabled {
-                        params.audioManager.playTone(forValue: barsCopy[index1].value)
-                    }
-                    
-                    return barsCopy
-                }
-                
-                bars = updatedBars
-            } else {
-                // This is a regular swap
-                let updatedBars = await swapBars(
-                    index1: index1,
-                    index2: index2,
-                    bars: bars,
-                    params: params
-                )
-                bars = updatedBars
-            }
-            
-            // Delay for visualization after swap
-            await params.pause(scaledDelay)
-            
-            return true
-            
+            let swapped = await swapBars(index1, index2, in: bars, params: params)
+            await params.pause(params.stepDelay)
+            return swapped
+
         case .merge(let index, let newValue):
-            // This is a special case for merge sort
-            // Step 1: Mark the bar as being merged
-            let mergingBars = await MainActor.run { () -> [SortingBar] in
-                var barsCopy = bars
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    barsCopy[index].state = .merging
-                    params.updateBars(barsCopy)
-                }
-                return barsCopy
-            }
-            
-            // Short delay for visual effect
-            await params.pause(scaledDelay / 3)
-            
-            // Step 2: Update the bar value with a smooth animation
-            let updatedValueBars = await MainActor.run { () -> [SortingBar] in
-                var barsCopy = mergingBars
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
-                    barsCopy[index].value = newValue
-                    params.updateBars(barsCopy)
-                }
-                
-                if params.audioManager.isAudioEnabled {
-                    params.audioManager.playTone(forValue: barsCopy[index].value)
-                }
-                
-                return barsCopy
-            }
-            
-            // Another short delay
-            await params.pause(scaledDelay / 2)
-            
-            // Step 3: Reset the bar state to unsorted after merging
-            let finalBars = await resetBarsToUnsorted(
-                indexes: [index],
-                bars: updatedValueBars,
-                params: params
-            )
-            bars = finalBars
-            
-            return true
-            
+            let merging = await setState(.merging, at: [index], in: bars, duration: Durations.shortDuration, params: params)
+            await params.pause(params.stepDelay / 3)
+            let written = await setValue(newValue, at: index, in: merging, params: params)
+            await params.pause(params.stepDelay / 2)
+            return await setState(.unsorted, at: [index], in: written, duration: Durations.standardDuration, params: params)
+
         case .bucket(let index, let bucketIndex):
-            // For radix sort: highlight the bar and indicate which bucket it's going to
-            let updatedBars = await MainActor.run { () -> [SortingBar] in
-                var barsCopy = bars
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    barsCopy[index].state = .comparing
-                    params.updateBars(barsCopy)
-                }
-                
-                if params.audioManager.isAudioEnabled {
-                    // Play a tone related to the bucket index (0-9)
-                    let bucketTone = 100 + (bucketIndex * 10)
-                    params.audioManager.playTone(forValue: bucketTone)
-                }
-                
-                return barsCopy
-            }
-            
-            // Delay for visualization
-            await params.pause(scaledDelay)
-            
-            // Reset the bar state to unsorted
-            let resetBars = await resetBarsToUnsorted(
-                indexes: [index],
-                bars: updatedBars,
-                params: params
-            )
-            bars = resetBars
-            
-            return true
-            
+            let highlighted = await setState(.comparing, at: [index], in: bars, duration: Durations.standardDuration, params: params)
+            let bucketTone = AppConstants.Audio.bucketToneBase + bucketIndex * AppConstants.Audio.bucketToneStep
+            await playTone(forValue: bucketTone, params: params)
+            await params.pause(params.stepDelay)
+            return await setState(.unsorted, at: [index], in: highlighted, duration: Durations.standardDuration, params: params)
+
         case .markSorted(let index):
-            // Mark the element as sorted
-            let updatedBars = await markBarsAsSorted(
-                indexes: [index],
-                bars: bars,
-                params: params
-            )
-            bars = updatedBars
-            
-            return true
-            
+            let sorted = await setState(.sorted, at: [index], in: bars, duration: Durations.sortedMarkDuration, params: params)
+            await playTone(forValue: AppConstants.Audio.sortedToneValue, params: params)
+            return sorted
+
         case .completed:
-            // Mark all remaining elements as sorted and show completion animation
-            await MainActor.run {
-                bars = markAllAsSorted(bars: bars, params: params)
-            }
-            
-            return false
+            await markAllAsSorted(bars, params: params)
+            return nil
         }
     }
-} 
+
+    @MainActor
+    private static func setState(
+        _ state: BarState,
+        at indexes: [Int],
+        in bars: [SortingBar],
+        duration: Double,
+        params: SortingParams
+    ) -> [SortingBar] {
+        var updated = bars
+        for index in indexes {
+            updated[index].state = state
+        }
+        withAnimation(.easeInOut(duration: duration)) {
+            params.updateBars(updated)
+        }
+        return updated
+    }
+
+    /// `.swap(i, i)` only republishes the bars and plays the bar's tone.
+    @MainActor
+    private static func swapBars(
+        _ index1: Int,
+        _ index2: Int,
+        in bars: [SortingBar],
+        params: SortingParams
+    ) -> [SortingBar] {
+        var updated = bars
+        let animation: Animation
+        if index1 == index2 {
+            animation = .easeInOut(duration: Durations.shortDuration)
+        } else {
+            updated.swapAt(index1, index2)
+            animation = .spring(response: Durations.standardDuration, dampingFraction: Durations.swapDamping)
+        }
+        withAnimation(animation) {
+            params.updateBars(updated)
+        }
+        params.audioManager.playTone(forValue: updated[index1].value)
+        return updated
+    }
+
+    @MainActor
+    private static func setValue(
+        _ value: Int,
+        at index: Int,
+        in bars: [SortingBar],
+        params: SortingParams
+    ) -> [SortingBar] {
+        var updated = bars
+        updated[index].value = value
+        withAnimation(.spring(response: Durations.standardDuration, dampingFraction: Durations.mergeDamping)) {
+            params.updateBars(updated)
+        }
+        params.audioManager.playTone(forValue: value)
+        return updated
+    }
+
+    @MainActor
+    private static func markAllAsSorted(_ bars: [SortingBar], params: SortingParams) {
+        let hadUnsortedBars = bars.contains { $0.state != .sorted }
+        let sorted = bars.map { bar in
+            var copy = bar
+            copy.state = .sorted
+            return copy
+        }
+        withAnimation(.easeInOut(duration: Durations.completionDuration)) {
+            params.updateBars(sorted)
+        }
+        if hadUnsortedBars {
+            params.audioManager.playTone(forValue: AppConstants.Audio.sortedToneValue)
+        }
+    }
+
+    @MainActor
+    private static func playTone(forValue value: Int, params: SortingParams) {
+        params.audioManager.playTone(forValue: value)
+    }
+}
