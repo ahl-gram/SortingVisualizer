@@ -1,16 +1,14 @@
 import Testing
 @testable import SortingVisualizerApp
 
-/// Timing-based: a sort of already-sorted bars finishes quickly, then the completion sweep
-/// lights one bar per step delay. These tests tap Stop while that sweep is running.
+/// A sort of already-sorted bars finishes quickly, then the completion sweep lights one bar per
+/// step delay. These tests stop the sort while that sweep runs, then wait for its task to end,
+/// so whatever the stopped task could still do has happened. No test sleeps for a fixed time.
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .timeLimit(.minutes(1)))
 struct SortingViewModelTests {
     private static let barCount = 20
     private static let speed = AppConstants.Animation.maxAnimationSpeed
-    private static let stepDelay = Duration.nanoseconds(Int(Double(AppConstants.Animation.baseDelay) / speed))
-    /// Longer than a whole sweep: one delay per bar, plus its two-delay closing pause, doubled.
-    private static let longerThanASweep = stepDelay * (barCount + 2) * 2
     private static let pollInterval = Duration.milliseconds(5)
     private static let waitLimit = Duration.seconds(10)
 
@@ -37,20 +35,22 @@ struct SortingViewModelTests {
 
     @Test func stopDuringTheCompletionSweepLeavesTheBarsUnsorted() async throws {
         let viewModel = try await viewModelInCompletionSweep()
+        let sweep = try #require(viewModel.sortingTask)
 
         viewModel.stopSorting()
-        try await Task.sleep(for: Self.longerThanASweep)
+        await sweep.value
 
         #expect(viewModel.bars.allSatisfy { $0.state == .unsorted })
     }
 
     @Test func aStoppedSweepDoesNotEndTheNextSort() async throws {
         let viewModel = try await viewModelInCompletionSweep()
+        let sweep = try #require(viewModel.sortingTask)
 
         viewModel.stopSorting()
         viewModel.bars = Self.bars(values: (1...Self.barCount).reversed())
         viewModel.startSorting(animationSpeed: AppConstants.Animation.minAnimationSpeed)
-        try await Task.sleep(for: Self.longerThanASweep)
+        await sweep.value
 
         #expect(viewModel.isSorting)
         viewModel.stopSorting()
@@ -59,10 +59,11 @@ struct SortingViewModelTests {
     @Test func shrinkingTheArrayAfterStoppingTheSweepDoesNotCrash() async throws {
         let viewModel = try await viewModelInCompletionSweep()
         let smallerSize = Self.barCount / 4
+        let sweep = try #require(viewModel.sortingTask)
 
         viewModel.stopSorting()
         viewModel.randomizeArray(size: smallerSize)
-        try await Task.sleep(for: Self.longerThanASweep)
+        await sweep.value
 
         #expect(viewModel.bars.count == smallerSize)
     }

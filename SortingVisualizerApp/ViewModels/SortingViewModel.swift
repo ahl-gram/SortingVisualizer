@@ -32,7 +32,7 @@ class SortingViewModel: ObservableObject {
     var isHoldingBeforeNextStep: Bool { gate.isHolding }
     
     // MARK: - Private properties
-    private var sortingTask: Task<Void, Never>?
+    private(set) var sortingTask: Task<Void, Never>?
     /// The array the current or last sort started from.
     private var input: [SortingBar] = []
     private var lastSortFinished = false
