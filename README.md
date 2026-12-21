@@ -11,10 +11,10 @@ A SwiftUI-based iOS application built with Cursor that provides an interactive a
   - Insertion Sort (O(n²))
   - Heap Sort (O(n log n))
   - Radix Sort (O(nk))
-  - Time Sort (hybrid algorithm, O(n log n))
+  - Tim Sort (simplified Timsort hybrid, O(n log n))
   - Bucket Sort (O(n+k))
   - Selection Sort (O(n²))
-  - Shell Sort (O(n (log n)²))
+  - Shell Sort (O(n²) worst case with halving gaps)
   - Cube Sort (O(n log n))
   - Bogo Sort (O(n!))
 

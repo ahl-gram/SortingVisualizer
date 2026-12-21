@@ -16,7 +16,6 @@ enum BubbleSort {
         
         // Check for empty or single-element array
         if n <= 1 {
-            // user sortingstep.swift
             _ = await onStep(SortingStep.completed, arr)
             return arr
         }

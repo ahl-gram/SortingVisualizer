@@ -2,7 +2,7 @@ import Foundation
 import AVFoundation
 
 class AudioManager {
-    private var audioEngine: AVAudioEngine
+    private(set) var audioEngine: AVAudioEngine
     private var tonePlayer: AVAudioPlayerNode
     private var mixer: AVAudioMixerNode
     private(set) var isAudioEnabled: Bool = AppConstants.DefaultValues.isAudioEnabled
@@ -22,6 +22,13 @@ class AudioManager {
         audioEngine.attach(tonePlayer)
         audioEngine.connect(tonePlayer, to: mixer, format: outputFormat)
         
+        // Ambient mixes with other apps' audio and respects the silent switch
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.ambient)
+        } catch {
+            print("Could not set audio session category: \(error.localizedDescription)")
+        }
+        
         do {
             try audioEngine.start()
         } catch {
@@ -31,15 +38,14 @@ class AudioManager {
     }
     
     func playTone(forValue value: Int) {
-        guard isAudioEnabled else { return }
+        guard isAudioEnabled, startEngineIfStopped() else { return }
         
         // Calculate frequency based on the bar's height/value
         // Higher values produce higher pitches
         let normalizedValue = Float(value) / maxValue
         let frequency = baseFrequency + (normalizedValue * (AppConstants.Audio.maxFrequency - baseFrequency)) // Range from Bflat 3 to Bflat 5
         
-        // Create a short tone
-        let buffer = createToneBuffer(frequency: frequency, duration: duration)
+        guard let buffer = createToneBuffer(frequency: frequency, duration: duration) else { return }
         
         // Play the tone
         tonePlayer.scheduleBuffer(buffer, at: nil, options: .interrupts, completionHandler: nil)
@@ -49,12 +55,13 @@ class AudioManager {
         }
     }
     
-    private func createToneBuffer(frequency: Float, duration: Float) -> AVAudioPCMBuffer {
+    private func createToneBuffer(frequency: Float, duration: Float) -> AVAudioPCMBuffer? {
         let sampleRate = Float(outputFormat.sampleRate)
         let frameCount = AVAudioFrameCount(duration * sampleRate)
         
         // Use the same format as the mixer's output
-        let buffer = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: frameCount)!
+        guard frameCount > 0,
+              let buffer = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: frameCount) else { return nil }
         buffer.frameLength = frameCount
         
         let omega = 2.0 * Float.pi * frequency / sampleRate
@@ -83,6 +90,18 @@ class AudioManager {
         }
         
         return buffer
+    }
+    
+    /// The system stops the engine on interruptions (calls, Siri) and route changes.
+    private func startEngineIfStopped() -> Bool {
+        guard !audioEngine.isRunning else { return true }
+        do {
+            try audioEngine.start()
+            return true
+        } catch {
+            print("Could not restart audio engine: \(error.localizedDescription)")
+            return false
+        }
     }
     
     func setAudioEnabled(_ enabled: Bool) {

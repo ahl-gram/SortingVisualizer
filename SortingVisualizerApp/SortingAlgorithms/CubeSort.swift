@@ -1,11 +1,11 @@
 import Foundation
 
 
-/// An simplified implementation of CubeSort, using a variation of a bottom-up merge sort.
+/// A simplified implementation of CubeSort, using a variation of a bottom-up merge sort.
 /// It works by sorting small "cubes" of data first, then merging them.
 enum CubeSort {
     /// The size of the initial chunks to be sorted.
-    private static let CUBE_SIZE = 16
+    private static let cubeSize = 16
 
     /// Sorts an array using the CubeSort algorithm.
     /// - Parameters:
@@ -27,14 +27,14 @@ enum CubeSort {
             return arr
         }
 
-        // Phase 1: Sort each "cube" of size CUBE_SIZE using insertion sort.
-        for i in stride(from: 0, to: n, by: CUBE_SIZE) {
-            let end = min(i + CUBE_SIZE - 1, n - 1)
+        // Phase 1: Sort each "cube" of size cubeSize using insertion sort.
+        for i in stride(from: 0, to: n, by: cubeSize) {
+            let end = min(i + cubeSize - 1, n - 1)
             guard await insertionSort(array: &arr, start: i, end: end, onStep: onStep) else { return arr }
         }
 
         // Phase 2: Iteratively merge the sorted cubes.
-        var size = CUBE_SIZE
+        var size = cubeSize
         while size < n {
             for start in stride(from: 0, to: n - size, by: 2 * size) {
                 let mid = start + size - 1
