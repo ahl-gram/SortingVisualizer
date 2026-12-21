@@ -51,7 +51,7 @@ enum SelectionSort {
         }
         
         // Mark the last element as sorted
-        _ = await onStep(SortingStep.markSorted(n-1), arr)
+        guard await onStep(.markSorted(n-1), arr) else { return arr }
         
         // Report completion
         _ = await onStep(SortingStep.completed, arr)

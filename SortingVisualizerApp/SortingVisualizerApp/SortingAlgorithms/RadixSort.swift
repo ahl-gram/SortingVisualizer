@@ -30,13 +30,13 @@ enum RadixSort {
         // Instead of passing digit number, pass the actual power of 10
         var exp: T = 1
         while maxNum / exp > 0 {
-                await countingSortByDigit(array: &arr, exp: exp, onStep: onStep)
+            guard await countingSortByDigit(array: &arr, exp: exp, onStep: onStep) else { return arr }
             exp *= 10
         }
         
         // Mark all elements as sorted at the end
         for i in 0..<n {
-            _ = await onStep(SortingStep.markSorted(i), arr)
+            guard await onStep(.markSorted(i), arr) else { return arr }
         }
         
         // Report completion
@@ -45,12 +45,12 @@ enum RadixSort {
         return arr
     }
     
-    /// Counting sort for a specific digit (used by Radix sort)
+    /// Counting sort for a specific digit (used by Radix sort). Returns false if told to stop.
     private static func countingSortByDigit<T: BinaryInteger>(
         array: inout [T],
         exp: T,
         onStep: SortingStepType.StepCallback<T>
-    ) async {
+    ) async -> Bool {
         let n = array.count
         var output = Array(repeating: T.zero, count: n)
         var count = Array(repeating: 0, count: 10)
@@ -61,7 +61,7 @@ enum RadixSort {
             count[index] += 1
             
             // Report bucket assignment
-            _ = await onStep(SortingStep.bucket(i, index), array)
+            guard await onStep(.bucket(i, index), array) else { return false }
         }
         
         // Change count[i] so that count[i] now contains the position of this digit in output[]
@@ -77,15 +77,16 @@ enum RadixSort {
             count[index] -= 1
             
             // Report element movement
-            _ = await onStep(SortingStep.merge(outputIndex, array[i]), array)
+            guard await onStep(.merge(outputIndex, array[i]), array) else { return false }
         }
         
         // Copy the output array back to the input array
         for i in 0..<n {
             if array[i] != output[i] {
                 array[i] = output[i]
-                _ = await onStep(SortingStep.merge(i, output[i]), array)
+                guard await onStep(.merge(i, output[i]), array) else { return false }
             }
         }
+        return true
     }
 }

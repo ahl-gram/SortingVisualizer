@@ -26,7 +26,7 @@ enum TimeSort {
         }
         
         // For larger arrays, use merge sort with insertion sort for small subarrays
-        let result = await timeSortHelper(array: arr, start: 0, end: n - 1, onStep: onStep)
+        guard let result = await timeSortHelper(array: arr, start: 0, end: n - 1, onStep: onStep) else { return arr }
         
         // Report completion
         _ = await onStep(SortingStep.completed, result)
@@ -40,19 +40,19 @@ enum TimeSort {
     ///   - start: Start index
     ///   - end: End index
     ///   - onStep: Callback that's called for each step in the algorithm
-    /// - Returns: Sorted array
+    /// - Returns: Sorted array, or nil if told to stop
     private static func timeSortHelper<T: Comparable>(
         array: [T],
         start: Int,
         end: Int,
         onStep: SortingStepType.StepCallback<T>
-    ) async -> [T] {
+    ) async -> [T]? {
         var arr = array
         
         // Base case: if the subarray is small enough, use insertion sort
         if end - start + 1 < 16 {
-            var subArray = Array(arr[start...end])
-            subArray = await insertionSortSubarray(array: subArray, onStep: { step, updated in
+            let subArray = Array(arr[start...end])
+            guard let sortedSubArray = await insertionSortSubarray(array: subArray, onStep: { step, updated in
                 // Map the steps to the correct indices in the original array
                 let mappedStep: SortingStep<T>
                 switch step {
@@ -77,10 +77,10 @@ enum TimeSort {
                 }
                 
                 return await onStep(mappedStep, tempArr)
-            })
+            }) else { return nil }
             
             // Update the original array with the sorted subarray
-            for (i, val) in subArray.enumerated() {
+            for (i, val) in sortedSubArray.enumerated() {
                 arr[start + i] = val
             }
             
@@ -91,25 +91,25 @@ enum TimeSort {
         let mid = start + (end - start) / 2
         
         // Sort left half
-        arr = await timeSortHelper(array: arr, start: start, end: mid, onStep: onStep)
+        guard let leftSorted = await timeSortHelper(array: arr, start: start, end: mid, onStep: onStep) else { return nil }
         
         // Sort right half
-        arr = await timeSortHelper(array: arr, start: mid + 1, end: end, onStep: onStep)
+        guard var bothSorted = await timeSortHelper(array: leftSorted, start: mid + 1, end: end, onStep: onStep) else { return nil }
         
         // Merge the sorted halves
-        await MergeSort.merge(array: &arr, start: start, mid: mid, end: end, onStep: onStep)
-        return arr
+        guard await MergeSort.merge(array: &bothSorted, start: start, mid: mid, end: end, onStep: onStep) else { return nil }
+        return bothSorted
     }
     
     /// Helper function for Time Sort to perform insertion sort on a subarray
     /// - Parameters:
     ///   - array: Subarray to sort
     ///   - onStep: Callback that's called for each step in the algorithm
-    /// - Returns: Sorted subarray
+    /// - Returns: Sorted subarray, or nil if told to stop
     private static func insertionSortSubarray<T: Comparable>(
         array: [T],
         onStep: SortingStepType.StepCallback<T>
-    ) async -> [T] {
+    ) async -> [T]? {
         var arr = array
         let n = arr.count
         
@@ -119,13 +119,11 @@ enum TimeSort {
             
             // Compare elements and shift as needed
             while j >= 0 {
-                let shouldContinue = await onStep(SortingStep.compare(j, i), arr)
-                if !shouldContinue { return arr }
+                guard await onStep(.compare(j, i), arr) else { return nil }
                 
                 if arr[j] > key {
                     arr[j + 1] = arr[j]
-                    let shouldContinue = await onStep(SortingStep.swap(j, j + 1), arr)
-                    if !shouldContinue { return arr }
+                    guard await onStep(.swap(j, j + 1), arr) else { return nil }
                     j -= 1
                 } else {
                     break
@@ -133,8 +131,7 @@ enum TimeSort {
             }
             
             arr[j + 1] = key
-            let shouldContinue = await onStep(SortingStep.markSorted(i), arr)
-            if !shouldContinue { return arr }
+            guard await onStep(.markSorted(i), arr) else { return nil }
         }
         
         return arr
