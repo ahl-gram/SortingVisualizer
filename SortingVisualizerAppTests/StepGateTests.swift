@@ -113,6 +113,20 @@ struct StepGateTests {
         #expect(!holdingAfterResume)
         #expect(!gate.isHolding)
     }
+
+    @Test func pausingAgainAfterResumeIsNotHoldingUntilTheSortAsks() {
+        var gate = StepGate()
+        gate.pause()
+        _ = gate.take(1)
+        gate.resume()
+
+        gate.pause()
+        let holdingBeforeAsking = gate.isHolding
+        _ = gate.take(1)
+
+        #expect(!holdingBeforeAsking)
+        #expect(gate.isHolding)
+    }
 }
 
 private extension StepGate {
