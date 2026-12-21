@@ -14,6 +14,15 @@ struct SortingViewModelTests {
     private static let pollInterval = Duration.milliseconds(5)
     private static let waitLimit = Duration.seconds(10)
 
+    @Test func anUninterruptedSortEndsAfterItsSweep() async throws {
+        let viewModel = try await viewModelInCompletionSweep()
+
+        let ended = await waitUntil { !viewModel.isSorting }
+
+        #expect(ended)
+        #expect(viewModel.bars.allSatisfy { $0.state == .sorted })
+    }
+
     @Test func stopDuringTheCompletionSweepLeavesTheBarsUnsorted() async throws {
         let viewModel = try await viewModelInCompletionSweep()
 

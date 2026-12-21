@@ -17,8 +17,7 @@ enum SortingAnimator {
         bars: [SortingBar],
         animationSpeed: Double,
         audioManager: AudioManager,
-        updateBars: @escaping ([SortingBar]) -> Void,
-        onComplete: @escaping () -> Void
+        updateBars: @escaping ([SortingBar]) -> Void
     ) async {
         var localBars = bars
         
@@ -44,7 +43,6 @@ enum SortingAnimator {
                 step: step,
                 bars: &localBars,
                 params: params,
-                onComplete: onComplete,
                 scaledDelay: scaledDelay
             )
         }
@@ -195,7 +193,6 @@ enum SortingAnimator {
         step: SortingStep<Int>,
         bars: inout [SortingBar],
         params: SortingParams,
-        onComplete: @escaping () -> Void,
         scaledDelay: UInt64
     ) async -> Bool {
         // Check for task cancellation
@@ -354,7 +351,6 @@ enum SortingAnimator {
             // Mark all remaining elements as sorted and show completion animation
             await MainActor.run {
                 bars = markAllAsSorted(bars: bars, params: params)
-                onComplete()
             }
             
             return false

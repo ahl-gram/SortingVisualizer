@@ -79,27 +79,21 @@ class SortingViewModel: ObservableObject {
         isSorting = true
 
         // Start a new sorting task based on selected algorithm
-        sortingTask = Task {
-            // Use the generic sorting algorithm method
+        // The completion sweep runs inside this task so stopSorting() cancels it too.
+        sortingTask = Task { @MainActor [weak self, selectedAlgorithm, bars, audioManager] in
             await SortingAnimator.runSortingAlgorithm(
                 type: selectedAlgorithm,
                 bars: bars,
                 animationSpeed: animationSpeed,
                 audioManager: audioManager,
-                updateBars: { [weak self] updatedBars in
+                updateBars: { updatedBars in
                     self?.bars = updatedBars
-                },
-                onComplete: { [weak self] in
-                    guard let self = self else { return }
-                    // Run the completion animation before marking sort as done
-                    Task {
-                        await self.playCompletionAnimation(animationSpeed: animationSpeed)
-                        await MainActor.run {
-                            self.isSorting = false
-                        }
-                    }
                 }
             )
+            guard !Task.isCancelled else { return }
+            await self?.playCompletionAnimation(animationSpeed: animationSpeed)
+            guard !Task.isCancelled else { return }
+            self?.isSorting = false
         }
     }
     
@@ -117,13 +111,12 @@ class SortingViewModel: ObservableObject {
     }
     
     /// Highlights bars in order from shortest to tallest with a sequential animation
+    @MainActor
     private func playCompletionAnimation(animationSpeed: Double) async {
         // First, reset all bars to "sorted" state
-        await MainActor.run {
-            withAnimation(.easeInOut(duration: 0.3)) {
-                for i in 0..<bars.count {
-                    bars[i].state = .sorted
-                }
+        withAnimation(.easeInOut(duration: 0.3)) {
+            for i in 0..<bars.count {
+                bars[i].state = .sorted
             }
         }
         
@@ -140,26 +133,26 @@ class SortingViewModel: ObservableObject {
         
         // Highlight each bar in sequence from shortest to tallest
         for index in sortedIndices {
+            // Stop may have replaced the bars while this task slept
+            guard !Task.isCancelled else { return }
+
             // Set bar to comparing state (which will show as green highlight)
-            await MainActor.run {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    bars[index].state = .completed
-                }
-                
-                // Play tone based on bar height
-                if audioManager.isAudioEnabled {
-                    audioManager.playTone(forValue: bars[index].value)
-                }
+            withAnimation(.easeInOut(duration: 0.2)) {
+                bars[index].state = .completed
+            }
+            
+            // Play tone based on bar height
+            if audioManager.isAudioEnabled {
+                audioManager.playTone(forValue: bars[index].value)
             }
             
             // Wait before highlighting the next bar
             try? await Task.sleep(nanoseconds: baseDelay)
+            guard !Task.isCancelled else { return }
             
             // Set back to sorted state
-            await MainActor.run {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    bars[index].state = .sorted
-                }
+            withAnimation(.easeInOut(duration: 0.2)) {
+                bars[index].state = .sorted
             }
         }
         
