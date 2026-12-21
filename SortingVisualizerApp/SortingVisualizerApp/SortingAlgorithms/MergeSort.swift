@@ -20,12 +20,12 @@ enum MergeSort {
         }
         
         // Start recursive merge sort
-        await mergeSortHelper(
+        guard await mergeSortHelper(
             array: &arr,
             start: 0,
             end: arr.count - 1,
             onStep: onStep
-        )
+        ) else { return arr }
         
         // Report completion
         _ = await onStep(SortingStep.completed, arr)
@@ -33,41 +33,41 @@ enum MergeSort {
         return arr
     }
     
-    /// Helper function for merge sort
+    /// Helper function for merge sort. Returns false if told to stop.
     private static func mergeSortHelper<T: Comparable>(
         array: inout [T],
         start: Int,
         end: Int,
         onStep: SortingStepType.StepCallback<T>
-    ) async {
+    ) async -> Bool {
         // Base case: if the array segment has 1 or fewer elements, it's already sorted
         if start >= end {
             if start == end {
                 // Mark the single element as sorted
-                _ = await onStep(SortingStep.markSorted(start), array)
+                return await onStep(.markSorted(start), array)
             }
-            return
+            return true
         }
         
         // Find the middle point
         let mid = start + (end - start) / 2
         
         // Sort first and second halves
-        await mergeSortHelper(array: &array, start: start, end: mid, onStep: onStep)
-        await mergeSortHelper(array: &array, start: mid + 1, end: end, onStep: onStep)
+        guard await mergeSortHelper(array: &array, start: start, end: mid, onStep: onStep),
+              await mergeSortHelper(array: &array, start: mid + 1, end: end, onStep: onStep) else { return false }
         
         // Merge the sorted halves
-        await merge(array: &array, start: start, mid: mid, end: end, onStep: onStep)
+        return await merge(array: &array, start: start, mid: mid, end: end, onStep: onStep)
     }
     
-    /// Merge function for merge sort
+    /// Merge function for merge sort (also used by Time Sort). Returns false if told to stop.
     static func merge<T: Comparable>(
         array: inout [T],
         start: Int,
         mid: Int,
         end: Int,
         onStep: SortingStepType.StepCallback<T>
-    ) async {
+    ) async -> Bool {
         // Create temporary arrays for the two halves
         let leftSize = mid - start + 1
         let rightSize = end - mid
@@ -83,8 +83,7 @@ enum MergeSort {
         // Merge the temporary arrays back into the main array
         while i < leftSize && j < rightSize {
             // Compare elements from both arrays
-            let shouldContinue = await onStep(.compare(start + i, mid + 1 + j), array)
-            if !shouldContinue { return }
+            guard await onStep(.compare(start + i, mid + 1 + j), array) else { return false }
             
             if leftArray[i] <= rightArray[j] {
                 // If the current element in the left array is smaller
@@ -94,7 +93,7 @@ enum MergeSort {
                     array[k] = leftArray[i]
                     
                     // Report as a merge operation with the new value
-                    _ = await onStep(SortingStep.merge(k, leftArray[i]), array)
+                    guard await onStep(.merge(k, leftArray[i]), array) else { return false }
                 }
                 i += 1
             } else {
@@ -104,7 +103,7 @@ enum MergeSort {
                     array[k] = rightArray[j]
                     
                     // Report as a merge operation with the new value
-                    _ = await onStep(SortingStep.merge(k, rightArray[j]), array)
+                    guard await onStep(.merge(k, rightArray[j]), array) else { return false }
                 }
                 j += 1
             }
@@ -115,7 +114,7 @@ enum MergeSort {
         while i < leftSize {
             if array[k] != leftArray[i] {
                 array[k] = leftArray[i]
-                _ = await onStep(SortingStep.merge(k, leftArray[i]), array)
+                guard await onStep(.merge(k, leftArray[i]), array) else { return false }
             }
             i += 1
             k += 1
@@ -125,7 +124,7 @@ enum MergeSort {
         while j < rightSize {
             if array[k] != rightArray[j] {
                 array[k] = rightArray[j]
-                _ = await onStep(SortingStep.merge(k, rightArray[j]), array)
+                guard await onStep(.merge(k, rightArray[j]), array) else { return false }
             }
             j += 1
             k += 1
@@ -133,7 +132,8 @@ enum MergeSort {
         
         // Mark all elements in this merged segment as sorted
         for index in start...end {
-            _ = await onStep(SortingStep.markSorted(index), array)
+            guard await onStep(.markSorted(index), array) else { return false }
         }
+        return true
     }   
 }

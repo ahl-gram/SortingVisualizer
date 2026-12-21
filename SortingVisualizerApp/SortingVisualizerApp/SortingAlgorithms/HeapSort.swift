@@ -22,7 +22,7 @@ enum HeapSort {
         
         // Build heap (rearrange array)
         for i in stride(from: n / 2 - 1, through: 0, by: -1) {
-            await heapify(array: &arr, n: n, i: i, onStep: onStep)
+            guard await heapify(array: &arr, n: n, i: i, onStep: onStep) else { return arr }
         }
         
         // Extract elements from heap one by one
@@ -31,13 +31,13 @@ enum HeapSort {
             arr.swapAt(0, i)
             
             // Report swap
-            _ = await onStep(.swap(0, i), arr)
+            guard await onStep(.swap(0, i), arr) else { return arr }
             
             // Mark element as sorted
-            _ = await onStep(.markSorted(i), arr)
+            guard await onStep(.markSorted(i), arr) else { return arr }
             
             // Call max heapify on the reduced heap
-            await heapify(array: &arr, n: i, i: 0, onStep: onStep)
+            guard await heapify(array: &arr, n: i, i: 0, onStep: onStep) else { return arr }
         }
         
         // Report completion
@@ -52,7 +52,7 @@ enum HeapSort {
         n: Int,
         i: Int,
         onStep: SortingStepType.StepCallback<T>
-    ) async {
+    ) async -> Bool {
         var largest = i     // Initialize largest as root
         let left = 2 * i + 1    // Left child
         let right = 2 * i + 2   // Right child
@@ -60,7 +60,7 @@ enum HeapSort {
         // If left child is larger than root
         if left < n {
             // Report comparison
-            _ = await onStep(SortingStep.compare(left, largest), array)
+            guard await onStep(.compare(left, largest), array) else { return false }
             
             if array[left] > array[largest] {
                 largest = left
@@ -70,7 +70,7 @@ enum HeapSort {
         // If right child is larger than the current largest
         if right < n {
             // Report comparison
-            _ = await onStep(SortingStep.compare(right, largest), array)
+            guard await onStep(.compare(right, largest), array) else { return false }
             
             if array[right] > array[largest] {
                 largest = right
@@ -83,10 +83,11 @@ enum HeapSort {
             array.swapAt(i, largest)
             
             // Report swap
-            _ = await onStep(SortingStep.swap(i, largest), array)
+            guard await onStep(.swap(i, largest), array) else { return false }
             
             // Recursively heapify the affected sub-tree
-            await heapify(array: &array, n: n, i: largest, onStep: onStep)
+            return await heapify(array: &array, n: n, i: largest, onStep: onStep)
         }
+        return true
     }
 }

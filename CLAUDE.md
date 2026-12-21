@@ -25,13 +25,13 @@ xcodebuild -project SortingVisualizerApp/SortingVisualizerApp.xcodeproj -scheme 
 
 1. **Algorithms** (`SortingAlgorithms/*.swift`): each is an `enum` with a pure generic `static func sort(array:onStep:) async -> [T]` that emits `SortingStep` values (`Models/SortingStep.swift`). No UI imports.
 2. **`Utils/SortingAnimator.swift`** turns each step into bar state changes, animations, delays, and tones.
-3. **`ViewModels/SortingViewModel.swift`** owns `bars`, the sorting `Task`, and the `AudioManager`, and plays the post-sort completion sweep. `ContentView` / `ControlPanelLayout` are the UI.
+3. **`ViewModels/SortingViewModel.swift`** owns `bars`, the `AudioManager`, and one sorting `Task` that runs the algorithm and then the completion sweep, so `stopSorting()` cancels both. The sweep must check `Task.isCancelled` after every sleep (`try? await Task.sleep` swallows cancellation), because Stop can replace `bars` mid-sweep. `ContentView` / `ControlPanelLayout` are the UI.
 
 `SortingAlgorithmType.swift` is the registry: enum case, display name, description, and the `getSortingFunction` switch.
 
 ## The step contract (where the bugs hide)
 
-- `onStep` returning `false` means cancelled: the algorithm should return. Several algorithms ignore it (`_ = await onStep(...)`). That works only because the animator no-ops once the `Task` is cancelled.
+- `onStep` returning `false` means Stop was tapped: the algorithm must return without another call. Check every `onStep` result except the final `.completed`, and have recursive helpers return `false`/`nil` so their callers stop too.
 - Emit `.completed` **exactly once**, including on the `n <= 1` early return. It triggers `markAllAsSorted` and the completion sweep.
 - **The animator ignores the array passed to the callback** (`{ step, _ in ... }`) and rebuilds the picture from steps alone. Any value write that is not a swap must be reported as `.merge(index, newValue)`, or the bars drift out of sync with the real array.
 - `.swap(i, i)` only republishes the bars and plays a tone. It writes no value.
@@ -49,7 +49,9 @@ xcodebuild -project SortingVisualizerApp/SortingVisualizerApp.xcodeproj -scheme 
 `SortingVisualizerAppTests/SortingAlgorithmTests.swift` runs every `SortingAlgorithmType` case through `getSortingFunction` on seeded inputs (`TestInputs.swift`) and checks the contract above: sorted output, `.completed` once and last, indices in bounds, and steps that replay (swaps and merges only, as `SortingAnimator` draws them) to the returned array. A new enum case is covered automatically. Bogo Sort only gets arrays of 4 or fewer elements.
 
 - A trap inside an algorithm crashes the whole test process, and Xcode blames every test running at that moment. Find the real culprit in the simulator crash report (`~/Library/Logs/DiagnosticReports/SortingVisualizerApp-*.ips`).
-- Not covered yet: cancellation (`onStep` returning `false`), `SortingAnimator`, `SortingViewModel`.
+- `StopSignalTests` stops each run at every step in turn and checks no call follows.
+- `SortingViewModelTests` are timing-based (top speed, 20 already-sorted bars, about 1 s each) and cover Stop during the completion sweep.
+- Not covered yet: `SortingAnimator` on its own.
 
 ## Release
 

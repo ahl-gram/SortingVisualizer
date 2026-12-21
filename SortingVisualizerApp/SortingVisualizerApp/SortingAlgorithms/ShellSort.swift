@@ -40,7 +40,7 @@ enum ShellSort {
                         arr[j] = arr[j-gap]
                         
                         // Report swap
-                        _ = await onStep(SortingStep.swap(j-gap, j), arr)
+                        guard await onStep(.swap(j-gap, j), arr) else { return arr }
                         
                         j -= gap
                     } else {
@@ -52,7 +52,7 @@ enum ShellSort {
                 arr[j] = temp
                 
                 // Mark the element as sorted
-                _ = await onStep(SortingStep.markSorted(j), arr)
+                guard await onStep(.markSorted(j), arr) else { return arr }
             }
             
             gap /= 2
@@ -60,7 +60,7 @@ enum ShellSort {
         
         // Mark remaining elements as sorted
         for i in 0..<n {
-            _ = await onStep(SortingStep.markSorted(i), arr)
+            guard await onStep(.markSorted(i), arr) else { return arr }
         }
         
         // Report completion

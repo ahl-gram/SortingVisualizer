@@ -6,8 +6,9 @@ struct SortRun {
     let output: [Int]
     let steps: [SortingStep<Int>]
 
-    static func record(_ algorithm: SortingAlgorithmType, on input: [Int]) async -> SortRun {
-        let recorder = StepRecorder()
+    /// `stoppingAt`: the callback returns `false` on that call (1-based), as it does when the user taps Stop.
+    static func record(_ algorithm: SortingAlgorithmType, on input: [Int], stoppingAt stopCall: Int? = nil) async -> SortRun {
+        let recorder = StepRecorder(stopCall: stopCall)
         let sort = SortingAlgorithmType.getSortingFunction(for: algorithm)
         let output = await sort(input) { step, _ in recorder.append(step) }
         return SortRun(input: input, output: output, steps: recorder.steps)
@@ -35,11 +36,16 @@ struct SortRun {
 }
 
 private final class StepRecorder {
+    private let stopCall: Int?
     private(set) var steps: [SortingStep<Int>] = []
+
+    init(stopCall: Int?) {
+        self.stopCall = stopCall
+    }
 
     func append(_ step: SortingStep<Int>) -> Bool {
         steps.append(step)
-        return true
+        return steps.count != stopCall
     }
 }
 

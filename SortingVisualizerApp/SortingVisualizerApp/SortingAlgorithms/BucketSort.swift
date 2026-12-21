@@ -41,7 +41,7 @@ enum BucketSort {
             let bucketIndex = min(bucketCount - 1, Int((value - minValue) / T(range)))
             
             // Report bucket assignment
-            _ = await onStep(SortingStep.bucket(i, bucketIndex), arr)
+            guard await onStep(.bucket(i, bucketIndex), arr) else { return arr }
             
             buckets[bucketIndex].append(value)
         }
@@ -58,10 +58,10 @@ enum BucketSort {
                 arr[index] = value
                 
                 // Report merge operation
-                _ = await onStep(SortingStep.merge(index, value), arr)
+                guard await onStep(.merge(index, value), arr) else { return arr }
                 
                 // Mark as sorted
-                _ = await onStep(SortingStep.markSorted(index), arr)
+                guard await onStep(.markSorted(index), arr) else { return arr }
                 
                 index += 1
             }

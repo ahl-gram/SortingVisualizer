@@ -21,7 +21,7 @@ enum InsertionSort {
         }
         
         // First element is already "sorted"
-        _ = await onStep(SortingStep.markSorted(0), arr)
+        guard await onStep(.markSorted(0), arr) else { return arr }
         
         // Start from the second element
         for i in 1..<n {
@@ -40,7 +40,7 @@ enum InsertionSort {
                     arr[j + 1] = arr[j]
                     
                     // Report swap
-                    _ = await onStep(SortingStep.swap(j, j + 1), arr)
+                    guard await onStep(.swap(j, j + 1), arr) else { return arr }
                     
                     j -= 1
                 } else {
@@ -53,7 +53,7 @@ enum InsertionSort {
             arr[j + 1] = key
             
             // Mark the element as sorted
-            _ = await onStep(SortingStep.markSorted(i), arr)
+            guard await onStep(.markSorted(i), arr) else { return arr }
         }
         
         // Report completion

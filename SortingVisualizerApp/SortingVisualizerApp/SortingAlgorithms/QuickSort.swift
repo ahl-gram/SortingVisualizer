@@ -20,12 +20,12 @@ enum QuickSort {
         }
         
         // Start recursive quicksort
-        await quickSortHelper(
+        guard await quickSortHelper(
             array: &arr,
             low: 0,
             high: arr.count - 1,
             onStep: onStep
-        )
+        ) else { return arr }
         
         // Report completion
         _ = await onStep(SortingStep.completed, arr)
@@ -33,62 +33,62 @@ enum QuickSort {
         return arr
     }
     
-    /// Helper function for quicksort
+    /// Helper function for quicksort. Returns false if told to stop.
     private static func quickSortHelper<T: Comparable>(
         array: inout [T],
         low: Int,
         high: Int,
         onStep: SortingStepType.StepCallback<T>
-    ) async {
+    ) async -> Bool {
         if low >= high {
             // Base case: segment is already sorted
-            _ = await onStep(SortingStep.markSorted(low), array)
-            return
+            return await onStep(.markSorted(low), array)
         }
         
         // Partition and get pivot index
-        let pivotIndex = await partition(
+        guard let pivotIndex = await partition(
             array: &array,
             low: low,
             high: high,
             onStep: onStep
-        )
+        ) else { return false }
         
         // Mark pivot as sorted
-        _ = await onStep(SortingStep.markSorted(pivotIndex), array)
+        guard await onStep(.markSorted(pivotIndex), array) else { return false }
         
         // Sort subarrays
         if pivotIndex > low {
-            await quickSortHelper(
+            guard await quickSortHelper(
                 array: &array,
                 low: low,
                 high: pivotIndex - 1,
                 onStep: onStep
-            )
+            ) else { return false }
         }
         
         if pivotIndex < high {
-            await quickSortHelper(
+            guard await quickSortHelper(
                 array: &array,
                 low: pivotIndex + 1,
                 high: high,
                 onStep: onStep
-            )
+            ) else { return false }
         }
+        return true
     }
     
-    /// Partition function for quicksort
+    /// Partition function for quicksort. Returns nil if told to stop.
     private static func partition<T: Comparable>(
         array: inout [T],
         low: Int,
         high: Int,
         onStep: SortingStepType.StepCallback<T>
-    ) async -> Int {
+    ) async -> Int? {
         // Use rightmost element as pivot
         let pivot = array[high]
         
         // Report pivot selection
-        _ = await onStep(.compare(high, high), array)
+        guard await onStep(.compare(high, high), array) else { return nil }
         
         // Index of smaller element
         var i = low - 1
@@ -96,8 +96,7 @@ enum QuickSort {
         // Compare each element with pivot
         for j in low..<high {
             // Report comparison
-            let shouldContinue = await onStep(SortingStep.compare(j, high), array)
-            if !shouldContinue { return i + 1 } // Allow cancellation
+            guard await onStep(.compare(j, high), array) else { return nil }
             
             // If current element <= pivot
             if array[j] < pivot {
@@ -108,7 +107,7 @@ enum QuickSort {
                 array.swapAt(i, j)
                 
                 // Report swap
-                _ = await onStep(SortingStep.swap(i, j), array)
+                guard await onStep(.swap(i, j), array) else { return nil }
             }
         }
         
@@ -117,7 +116,7 @@ enum QuickSort {
         array.swapAt(i, high)
         
         // Report final swap
-        _ = await onStep(SortingStep.swap(i, high), array)
+        guard await onStep(.swap(i, high), array) else { return nil }
         
         return i
     }

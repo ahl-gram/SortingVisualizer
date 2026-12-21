@@ -21,9 +21,9 @@ enum BogoSort {
     ) async -> [T] {
         var arr = array
 
-        while await !isSorted(array: arr, onStep: onStep) {
-            // If sorting was cancelled during the check, exit.
-            if Task.isCancelled { return arr }
+        while true {
+            guard let sorted = await isSorted(array: arr, onStep: onStep) else { return arr }
+            if sorted { break }
 
             // Shuffle the array using the Fisher-Yates algorithm to visualize swaps.
             for i in (1..<arr.count).reversed() {
@@ -39,27 +39,23 @@ enum BogoSort {
 
         // Once sorted, mark all elements as sorted and complete.
         for i in 0..<arr.count {
-            _ = await onStep(.markSorted(i), arr)
+            guard await onStep(.markSorted(i), arr) else { return arr }
         }
         _ = await onStep(.completed, arr)
 
         return arr
     }
 
-    /// Checks if the array is sorted.
-    /// This function also reports comparison steps to the visualizer.
+    /// Checks if the array is sorted, reporting each comparison. Returns nil if told to stop.
     private static func isSorted<T: Comparable>(
         array: [T],
         onStep: SortingStepType.StepCallback<T>
-    ) async -> Bool {
+    ) async -> Bool? {
         guard array.count > 1 else { return true }
 
         for i in 0..<(array.count - 1) {
             // Report the comparison to the visualizer.
-            if await !onStep(.compare(i, i + 1), array) {
-                // If the visualization is cancelled, we should stop.
-                return false // Returning false will stop the main loop.
-            }
+            guard await onStep(.compare(i, i + 1), array) else { return nil }
 
             if array[i] > array[i + 1] {
                 // Found an unsorted pair.

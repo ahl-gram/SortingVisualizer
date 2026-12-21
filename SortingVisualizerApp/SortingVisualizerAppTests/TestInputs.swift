@@ -5,9 +5,16 @@ enum TestInputs {
     private static let sweepSizes = 0...100
     private static let shapeSizes = [2, 15, 16, 17, 32, 33, 100]
     private static let bogoSizes = 0...4
+    private static let stopSizes = [17, 33]
 
     static func inputs(for algorithm: SortingAlgorithmType) -> [[Int]] {
         algorithm == .bogo ? bogoInputs : standardInputs
+    }
+
+    /// Fewer inputs than `inputs(for:)`: a stop test reruns the sort once per step.
+    /// 17 and 33 cover Cube Sort's and Time Sort's chunk-merging paths.
+    static func stopInputs(for algorithm: SortingAlgorithmType) -> [[Int]] {
+        algorithm == .bogo ? [random(count: bogoSizes.upperBound)] : stopSizes.map(random)
     }
 
     private static let standardInputs: [[Int]] =
