@@ -9,6 +9,7 @@ enum SortingAnimator {
         let animationSpeed: Double
         let audioManager: AudioManager
         let updateBars: ([SortingBar]) -> Void
+        let pause: (UInt64) async -> Void
     }
 
      /// Generic method to run any sorting algorithm
@@ -17,7 +18,8 @@ enum SortingAnimator {
         bars: [SortingBar],
         animationSpeed: Double,
         audioManager: AudioManager,
-        updateBars: @escaping ([SortingBar]) -> Void
+        updateBars: @escaping ([SortingBar]) -> Void,
+        pause: @escaping (UInt64) async -> Void = { try? await Task.sleep(nanoseconds: $0) }
     ) async {
         var localBars = bars
         
@@ -25,7 +27,8 @@ enum SortingAnimator {
         let params = SortingParams(
             animationSpeed: animationSpeed,
             audioManager: audioManager,
-            updateBars: updateBars
+            updateBars: updateBars,
+            pause: pause
         )
         
         // Calculate delay once
@@ -83,7 +86,7 @@ enum SortingAnimator {
         
         // If there's a second bar, play its tone after a small delay
         if indexes.count > 1 && params.audioManager.isAudioEnabled {
-            try? await Task.sleep(nanoseconds: calculateDelay(animationSpeed: params.animationSpeed))
+            await params.pause(calculateDelay(animationSpeed: params.animationSpeed))
             
             await MainActor.run {
                 params.audioManager.playTone(forValue: updatedBars[indexes[1]].value)
@@ -210,7 +213,7 @@ enum SortingAnimator {
             )
             
             // Delay for visualization
-            try? await Task.sleep(nanoseconds: scaledDelay)
+            await params.pause(scaledDelay)
             
             // Reset to unsorted state after comparison
             if index1 != index2 { // Skip resetting for pivot self-comparison
@@ -258,7 +261,7 @@ enum SortingAnimator {
             }
             
             // Delay for visualization after swap
-            try? await Task.sleep(nanoseconds: scaledDelay)
+            await params.pause(scaledDelay)
             
             return true
             
@@ -275,7 +278,7 @@ enum SortingAnimator {
             }
             
             // Short delay for visual effect
-            try? await Task.sleep(nanoseconds: scaledDelay / 3)
+            await params.pause(scaledDelay / 3)
             
             // Step 2: Update the bar value with a smooth animation
             let updatedValueBars = await MainActor.run { () -> [SortingBar] in
@@ -293,7 +296,7 @@ enum SortingAnimator {
             }
             
             // Another short delay
-            try? await Task.sleep(nanoseconds: scaledDelay / 2)
+            await params.pause(scaledDelay / 2)
             
             // Step 3: Reset the bar state to unsorted after merging
             let finalBars = await resetBarsToUnsorted(
@@ -324,7 +327,7 @@ enum SortingAnimator {
             }
             
             // Delay for visualization
-            try? await Task.sleep(nanoseconds: scaledDelay)
+            await params.pause(scaledDelay)
             
             // Reset the bar state to unsorted
             let resetBars = await resetBarsToUnsorted(

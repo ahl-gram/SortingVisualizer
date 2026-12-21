@@ -2,7 +2,7 @@ import Foundation
 import AVFoundation
 
 class AudioManager {
-    private var audioEngine: AVAudioEngine
+    private(set) var audioEngine: AVAudioEngine
     private var tonePlayer: AVAudioPlayerNode
     private var mixer: AVAudioMixerNode
     private(set) var isAudioEnabled: Bool = AppConstants.DefaultValues.isAudioEnabled

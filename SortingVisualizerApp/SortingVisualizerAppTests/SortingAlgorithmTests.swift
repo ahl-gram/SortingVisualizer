@@ -27,6 +27,13 @@ struct SortingAlgorithmTests {
         }
     }
 
+    @Test func heapSortNeverSwapsABarWithItself() async {
+        for input in TestInputs.inputs(for: .heap) {
+            let run = await SortRun.record(.heap, on: input)
+            #expect(!run.steps.contains { $0.isSelfSwap }, "input: \(input)")
+        }
+    }
+
     @Test(arguments: SortingAlgorithmType.allCases)
     func replayingTheStepsGivesTheReturnedArray(_ algorithm: SortingAlgorithmType) async throws {
         for input in TestInputs.inputs(for: algorithm) {

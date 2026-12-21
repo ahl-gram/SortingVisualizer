@@ -51,6 +51,16 @@ struct SortingAnimatorTests {
         }
     }
 
+    /// Bogo Sort is left out: its shuffles are random, so two runs do different work.
+    @Test(arguments: SortingAlgorithmType.allCases.filter { $0 != .bogo })
+    func soundDoesNotChangeHowLongStepsPause(_ algorithm: SortingAlgorithmType) async {
+        let input = TestInputs.stopInput(for: algorithm)
+        let speed = AppConstants.Animation.maxAnimationSpeed
+        let soundOff = await AnimatorRun.record(algorithm, on: input, animationSpeed: speed, soundOn: false)
+        let soundOn = await AnimatorRun.record(algorithm, on: input, animationSpeed: speed, soundOn: true)
+        #expect(soundOn.requestedPause == soundOff.requestedPause)
+    }
+
     @Test(arguments: SortingAlgorithmType.allCases)
     func stopsUpdatingRightAfterCancel(_ algorithm: SortingAlgorithmType) async {
         let input = TestInputs.stopInput(for: algorithm)

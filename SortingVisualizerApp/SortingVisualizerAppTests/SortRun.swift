@@ -54,6 +54,10 @@ extension SortingStep {
         if case .completed = self { true } else { false }
     }
 
+    var isSelfSwap: Bool {
+        if case .swap(let i, let j) = self { i == j } else { false }
+    }
+
     var arrayIndices: [Int] {
         switch self {
         case .compare(let i, let j), .swap(let i, let j): [i, j]

@@ -14,6 +14,18 @@ struct SortingViewModelTests {
     private static let pollInterval = Duration.milliseconds(5)
     private static let waitLimit = Duration.seconds(10)
 
+    @Test(arguments: [2, 10, 25, 99, 100])
+    func uniformDistributionSpansTheWholeRangeWithoutRepeats(size: Int) {
+        let viewModel = SortingViewModel()
+
+        viewModel.randomizeArray(size: size, isUniformDistribution: true)
+
+        let values = viewModel.bars.map(\.value)
+        #expect(values.min() == AppConstants.BarGeneration.minHeight)
+        #expect(values.max() == AppConstants.BarGeneration.maxHeight)
+        #expect(Set(values).count == size)
+    }
+
     @Test func anUninterruptedSortEndsAfterItsSweep() async throws {
         let viewModel = try await viewModelInCompletionSweep()
 
