@@ -6,6 +6,9 @@ struct StepGate {
     private var grantedSteps = 0
     private var lastStepWasRefused = false
 
+    /// Step is driving the sort: it took a granted step, or has one waiting.
+    var isBeingStepped: Bool { lastStepWasGranted || (isPaused && grantedSteps > 0) }
+
     /// The sort has asked for its next step and been refused, with no step granted: nothing moves until Step or Start.
     var isHolding: Bool { isPaused && grantedSteps == 0 && lastStepWasRefused }
 
@@ -26,9 +29,14 @@ struct StepGate {
     }
 
     /// Whether the next step may run now. Uses up a granted step when paused.
-    mutating func takeStep() -> Bool {
+    /// A bookkeeping step goes through with the step Step granted around it, without using one up.
+    mutating func takeStep(isBookkeeping: Bool = false) -> Bool {
         guard isPaused else {
             lastStepWasGranted = false
+            lastStepWasRefused = false
+            return true
+        }
+        if isBookkeeping && (grantedSteps > 0 || lastStepWasGranted) {
             lastStepWasRefused = false
             return true
         }

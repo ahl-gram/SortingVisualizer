@@ -10,11 +10,11 @@ rest. The order of work lives in GitHub issues, not here; each feature names its
   play its tone, then hold. Step works while paused. Before a sort starts, Step starts it and holds
   after the first operation, as the original does. It shares the existing button row. The pause and
   resume code already holds a sort between steps, so Step doesn't need recorded playback.
-  - **Proposed (as built in #43):** marking a bar sorted and the final "completed" step each take a
-    Step tap too, because they are steps in the step contract. So a tap during Bubble Sort sometimes
-    only turns a bar cyan.
-  - **Proposed (as built in #43):** stepping onto the last step plays the completion sweep and
-    finishes, rather than holding before it.
+  - **Ruled (2026-12-21):** every tap lands on a comparison, a swap or a write. Marking a bar sorted
+    and the final "completed" step are bookkeeping: they go through with the tap around them instead
+    of taking a tap of their own.
+  - **Ruled (2026-12-21):** stepping onto the end of the sort plays the completion sweep right away
+    and finishes, rather than holding before it.
   - **Provisional:** the button sits between Randomize and Start/Pause, until it has been tapped on a
     device.
 - **Pause (#37). Ruled (2026-12-21).** The button labeled Stop is renamed Pause, because that is what

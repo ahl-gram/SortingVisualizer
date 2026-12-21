@@ -14,6 +14,7 @@ enum SortingAnimator {
     }
 
     /// `currentSpeed` is awaited before every step: it holds a paused sort and gives the speed to go on at.
+    /// It is given the step, because Step passes over bookkeeping steps.
     /// `pause` is replaceable so tests can total the pauses instead of sleeping through them.
     static func runSortingAlgorithm(
         type: SortingAlgorithmType,
@@ -21,7 +22,7 @@ enum SortingAnimator {
         animationSpeed: Double,
         audioManager: AudioManager,
         updateBars: @escaping ([SortingBar]) -> Void,
-        currentSpeed: (() async -> Double)? = nil,
+        currentSpeed: ((SortingStep<Int>) async -> Double)? = nil,
         pause: @escaping (UInt64) async -> Void = { try? await Task.sleep(nanoseconds: $0) }
     ) async {
         func makeParams(atSpeed speed: Double) -> SortingParams {
@@ -40,7 +41,7 @@ enum SortingAnimator {
 
         _ = await sortFunction(bars.map(\.value)) { step, _ in
             if let currentSpeed {
-                let newSpeed = await currentSpeed()
+                let newSpeed = await currentSpeed(step)
                 if newSpeed != speed {
                     speed = newSpeed
                     params = makeParams(atSpeed: speed)

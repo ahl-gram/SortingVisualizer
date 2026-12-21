@@ -119,7 +119,7 @@ class SortingViewModel: ObservableObject {
                     guard !Task.isCancelled else { return }
                     self?.bars = updatedBars
                 },
-                currentSpeed: { await self?.speedOnceRunning() ?? animationSpeed }
+                currentSpeed: { step in await self?.speedOnceRunning(isBookkeeping: step.isBookkeeping) ?? animationSpeed }
             )
             guard !Task.isCancelled else { return }
             self?.playSweepIfSteppedToTheEnd()
@@ -154,8 +154,8 @@ class SortingViewModel: ObservableObject {
     }
     
     /// Waits while the sort is paused, unless Step lets one step through, then returns the speed to run at.
-    private func speedOnceRunning() async -> Double {
-        while !gate.takeStep() && !Task.isCancelled {
+    private func speedOnceRunning(isBookkeeping: Bool = false) async -> Double {
+        while !gate.takeStep(isBookkeeping: isBookkeeping) && !Task.isCancelled {
             try? await Task.sleep(nanoseconds: AppConstants.Animation.pausePollInterval)
         }
         return animationSpeed
@@ -163,7 +163,7 @@ class SortingViewModel: ObservableObject {
 
     /// Stepping onto the sort's last step plays the completion sweep, rather than holding before it.
     private func playSweepIfSteppedToTheEnd() {
-        guard gate.isPaused, gate.lastStepWasGranted else { return }
+        guard gate.isPaused, gate.isBeingStepped else { return }
         gate.resume()
         isSorting = true
     }

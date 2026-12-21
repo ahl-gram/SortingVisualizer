@@ -127,10 +127,71 @@ struct StepGateTests {
         #expect(!holdingBeforeAsking)
         #expect(gate.isHolding)
     }
+
+    @Test func bookkeepingAfterAGrantedStepGoesThroughWithoutATap() {
+        var gate = StepGate()
+        gate.pause()
+        gate.grantStep()
+
+        let operation = gate.take(1)
+        let bookkeeping = gate.take(2, bookkeeping: true)
+        let nextOperation = gate.take(1)
+
+        #expect(operation == [true])
+        #expect(bookkeeping == [true, true])
+        #expect(nextOperation == [false])
+        #expect(gate.isHolding)
+    }
+
+    @Test func bookkeepingBeforeAGrantedStepDoesNotUseItUp() {
+        var gate = StepGate()
+        gate.pause()
+        gate.grantStep()
+
+        let bookkeeping = gate.take(1, bookkeeping: true)
+        let operation = gate.take(1)
+        let nextOperation = gate.take(1)
+
+        #expect(bookkeeping == [true])
+        #expect(operation == [true])
+        #expect(nextOperation == [false])
+    }
+
+    @Test func aStepThatOnlyFinishesAPausedSortStillCountsAsStepping() {
+        var gate = StepGate()
+        _ = gate.take(1)
+        gate.pause()
+        gate.grantStep()
+
+        let finished = gate.take(1, bookkeeping: true)
+
+        #expect(finished == [true])
+        #expect(gate.isBeingStepped)
+    }
+
+    @Test func aSortPausedByPauseIsNotBeingStepped() {
+        var gate = StepGate()
+        _ = gate.take(1)
+        gate.pause()
+        _ = gate.take(1)
+
+        #expect(!gate.isBeingStepped)
+    }
+
+    @Test func bookkeepingWaitsInASortPausedByPause() {
+        var gate = StepGate()
+        _ = gate.take(1)
+        gate.pause()
+
+        let bookkeeping = gate.take(1, bookkeeping: true)
+
+        #expect(bookkeeping == [false])
+        #expect(gate.isHolding)
+    }
 }
 
 private extension StepGate {
-    mutating func take(_ count: Int) -> [Bool] {
-        (0..<count).map { _ in takeStep() }
+    mutating func take(_ count: Int, bookkeeping: Bool = false) -> [Bool] {
+        (0..<count).map { _ in takeStep(isBookkeeping: bookkeeping) }
     }
 }

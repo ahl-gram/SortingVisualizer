@@ -51,6 +51,31 @@ struct StepTests {
         viewModel.stopSorting()
     }
 
+    @Test func everyStepLandsOnAComparisonASwapOrAWrite() async throws {
+        let viewModel = Self.bubbleSort(values: (1...6).reversed())
+        let history = BarsHistory()
+        let subscription = viewModel.$bars.dropFirst().sink { history.snapshots.append($0) }
+        defer { subscription.cancel() }
+        var taps = 0
+
+        repeat {
+            let updatesBefore = history.snapshots.count
+            let valuesBefore = viewModel.bars.map(\.value)
+            viewModel.stepSorting(animationSpeed: Self.speed)
+            taps += 1
+            let settled = await waitUntil { viewModel.isHoldingBeforeNextStep || !viewModel.isPaused }
+            try #require(settled, "tap \(taps) never finished")
+
+            let updates = history.snapshots.dropFirst(updatesBefore)
+            let compared = updates.contains { $0.contains { $0.state == .comparing || $0.state == .merging } }
+            let moved = viewModel.bars.map(\.value) != valuesBefore
+            #expect(compared || moved, "tap \(taps) showed no comparison, swap or write")
+        } while viewModel.isPaused && taps < 50
+
+        #expect(taps < 50, "stepping never reached the end of the sort")
+        viewModel.stopSorting()
+    }
+
     @Test func steppingThroughToTheEndPlaysTheSweepAndFinishes() async throws {
         let viewModel = Self.bubbleSort(values: [10, 20, 30])
         var steps = 0
