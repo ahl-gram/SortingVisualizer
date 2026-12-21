@@ -1,10 +1,5 @@
-A fixes-and-polish update:
+A small update:
 
-- Fixed a crash in Cube Sort at some array sizes.
-- Stop now stops right away, including during the end-of-sort sweep.
-- Sorting runs at the same speed with sound on or off.
-- Opening the app no longer stops music playing in another app.
-- Sound comes back after a phone call or a headphone change.
-- Uniform Distribution bars now reach full height.
-- "Time Sort" is now correctly named Tim Sort.
-- VoiceOver reads each bar's value.
+- Bug fixes and stability improvements.
+- Smoother sound and playback controls.
+- Accessibility improvements.
