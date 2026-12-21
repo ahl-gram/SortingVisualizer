@@ -69,6 +69,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 - `SortingViewModelTests` are timing-based (top speed, 20 already-sorted bars, about 1 s each) and cover `stopSorting()` during the completion sweep.
 - `SortingAnimatorTests` also check that sound doesn't change how long steps pause (Bogo Sort excluded: its runs are random). They run each algorithm through `runSortingAlgorithm` at zero delay and check every published bars array: no bar added or lost, swaps move bars rather than values, at most 2 bars `.comparing` and 1 `.merging` at once, and at most 2 updates after a cancel. The cancel is made from inside an update, so nothing depends on timing.
 - `ToneLengthTests` check every tone ends before the next can start, at every speed, and a short tone must still fade in and out (`AudioManagerTests`). A tone cut off mid-wave clicks, so `playTone` never cuts one: `ToneQueueTests` cover how a tone waits for the one playing, and how a burst (steps with no pause, like Quick Sort's pivots) drops all but two.
+- **Tests make no sound.** A test that plays tones uses `AudioManager.muted()` (`MutedAudio.swift`): the same code at zero volume, because the simulator plays through the Mac's speakers.
 - `AudioManagerTests` check the session category is `.ambient` and that a tone restarts an engine the system stopped. What those are for (other apps' music keeps playing; sound survives a phone call) only shows on a real device.
 - `AboutViewTests` pin the About text built from `AppConstants` to its wording.
 

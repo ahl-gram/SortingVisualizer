@@ -12,12 +12,22 @@ struct AudioManagerTests {
     }
 
     @Test func playingAToneRestartsAnEngineTheSystemStopped() {
-        let audio = AudioManager()
+        let audio = AudioManager.muted()
         audio.setAudioEnabled(true)
         audio.audioEngine.stop()
 
         audio.playTone(forValue: AppConstants.BarGeneration.minHeight, duration: AppConstants.Audio.toneDuration)
 
+        #expect(audio.audioEngine.isRunning)
+    }
+
+    @Test func aMutedManagerStillPlaysItsTones() {
+        let audio = AudioManager.muted()
+        audio.setAudioEnabled(true)
+
+        audio.playTone(forValue: AppConstants.BarGeneration.minHeight, duration: AppConstants.Audio.toneDuration)
+
+        #expect(audio.audioEngine.mainMixerNode.outputVolume == 0)
         #expect(audio.audioEngine.isRunning)
     }
 
