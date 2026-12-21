@@ -1,6 +1,6 @@
 # Sorting Visualizer
 
-A SwiftUI-based iOS application built with Cursor that provides an interactive and educational visualization of various sorting algorithms with real-time animation and audio feedback.
+A SwiftUI-based iOS application that provides an interactive and educational visualization of various sorting algorithms with real-time animation and audio feedback.
 
 ## Features
 
@@ -80,6 +80,5 @@ This project is licensed under the [MIT](https://choosealicense.com/licenses/mit
 
 ## Acknowledgments
 
-- Created as part of a SwiftUI learning project
 - Inspired by [The Sound of Sorting](https://panthema.net/2013/sound-of-sorting/) by Timo Bingmann, whose demo program and videos brought these algorithms to life with sound
 - Designed to make learning about sorting algorithms engaging and interactive 
