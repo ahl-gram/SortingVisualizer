@@ -1,5 +1,8 @@
-A small update:
+New in 1.2.0:
 
-- Bug fixes and stability improvements.
-- Smoother sound and playback controls.
-- Accessibility improvements.
+- Step: run a sort one operation at a time. Tap Step to start a sort, or to move a paused one along.
+- Pause and Resume: the Stop button is now Pause, and Resume carries on from where the sort was.
+- Change the speed while a sort is running.
+- Counters show how many comparisons and array accesses a sort has made.
+- Compare algorithms on the same array: after a sort finishes, Start replays it, and picking another algorithm sorts that same array.
+- New icons for the size and speed sliders.
