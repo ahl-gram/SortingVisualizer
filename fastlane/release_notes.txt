@@ -6,3 +6,4 @@ New in 1.2.0:
 - Counters show how many comparisons and array accesses a sort has made.
 - Compare algorithms on the same array: after a sort finishes, Start replays it, and picking another algorithm sorts that same array.
 - New icons for the size and speed sliders.
+- Also smoother sound, accessibility improvements and bug fixes.
