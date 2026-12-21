@@ -46,4 +46,7 @@ good on the phone.
 does, in place of today's one-at-a-time queue. This reopens the click-free tone work, so build it
 with failing tests first and keep the click-free contract above.
 
-**Proposed (#21):** a Sound Sustain control (how long each tone lasts), as the original has.
+## Sound Sustain (#21)
+
+**Ruled (2026-12-21):** the app gets a Sound Sustain control for how long each tone lasts, as the
+original has. Its range, its default and where it sits on screen are not ruled yet.
