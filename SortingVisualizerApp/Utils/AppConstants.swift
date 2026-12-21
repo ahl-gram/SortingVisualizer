@@ -30,6 +30,9 @@ enum AppConstants {
         /// Spring damping when a merge changes a bar's height
         static let mergeDamping: Double = 0.6
         
+        /// How often a paused sort checks whether Start has resumed it (nanoseconds)
+        static let pausePollInterval: UInt64 = 20_000_000
+
         /// Slowest speed: one step every baseDelay
         static let minAnimationSpeed: Double = 1.0
         

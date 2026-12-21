@@ -10,6 +10,7 @@ struct ControlPanelLayout: View {
     var onStartSorting: () -> Void
     var onStopSorting: () -> Void
     var isSorting: Bool
+    var isPaused: Bool
     
     private func hapticRandomize() {
         HapticManager.shared.mediumImpact()
@@ -110,12 +111,12 @@ struct ControlPanelLayout: View {
                                 .accessibilityLabel("Stop Button")
                             } else {
                                 Button(action: hapticStartSorting) {
-                                    Text("Start")
+                                    Text(isPaused ? "Resume" : "Start")
                                         .padding(.vertical, 8)
                                         .frame(maxWidth: .infinity)
                                 }
                                 .buttonStyle(.glassProminent)
-                                .accessibilityLabel("Start Button")
+                                .accessibilityLabel(isPaused ? "Resume Button" : "Start Button")
                             }
                         }
                     }
@@ -200,7 +201,8 @@ struct ControlPanelPreviewWrapper: View {
             onRandomize: {},
             onStartSorting: {},
             onStopSorting: {},
-            isSorting: false
+            isSorting: false,
+            isPaused: false
         )
         .frame(width: width, height: height)
         .padding()
