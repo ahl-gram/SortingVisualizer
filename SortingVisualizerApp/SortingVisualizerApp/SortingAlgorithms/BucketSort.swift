@@ -3,7 +3,7 @@ import Foundation
 
 /// Pure bucket sort algorithm that reports steps through a callback
 /// - Parameters:
-///   - array: Array to sort (values should be in range 0...100)
+///   - array: Array to sort
 ///   - onStep: Callback that's called for each step in the algorithm
 /// - Returns: Sorted array
 enum BucketSort {
@@ -26,7 +26,7 @@ enum BucketSort {
             return arr
         }
         
-        // Determine the number of buckets (use approximate square root of array size)
+        // At least 10 buckets, or about √n for larger arrays
         let bucketCount = max(10, Int(sqrt(Double(n))))
         
         // Calculate the range of each bucket
@@ -48,7 +48,7 @@ enum BucketSort {
         
         // Sort each bucket (using insertion sort for efficiency with small arrays)
         for b in 0..<bucketCount {
-            buckets[b] = await insertionSortForBucket(array: buckets[b], bucketIndex: b, onStep: onStep)
+            buckets[b] = insertionSortForBucket(array: buckets[b])
         }
         
         // Combine the buckets back into the original array
@@ -73,12 +73,8 @@ enum BucketSort {
         return arr
     }
     
-    /// Helper function to sort buckets using insertion sort
-    private static func insertionSortForBucket<T: Comparable>(
-        array: [T],
-        bucketIndex: Int,
-        onStep: SortingStepType.StepCallback<T>
-    ) async -> [T] {
+    /// Sorts one bucket with insertion sort. Not visualized: its steps would be too granular to follow.
+    private static func insertionSortForBucket<T: Comparable>(array: [T]) -> [T] {
         var arr = array
         let n = arr.count
         
@@ -91,8 +87,6 @@ enum BucketSort {
             var j = i - 1
             
             while j >= 0 && arr[j] > key {
-                // We don't report the individual steps for bucket sorting
-                // as it would be too granular and confusing in the visualization
                 arr[j + 1] = arr[j]
                 j -= 1
             }

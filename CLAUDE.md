@@ -35,7 +35,7 @@ xcodebuild -project SortingVisualizerApp/SortingVisualizerApp.xcodeproj -scheme 
 - Emit `.completed` **exactly once**, including on the `n <= 1` early return. It triggers `markAllAsSorted` and the completion sweep.
 - **The animator ignores the array passed to the callback** (`{ step, _ in ... }`) and rebuilds the picture from steps alone. Any value write that is not a swap must be reported as `.merge(index, newValue)`, or the bars drift out of sync with the real array.
 - `.swap(i, i)` only republishes the bars and plays a tone. It writes no value.
-- `.bucket(index, bucketIndex)` highlights a bar during distribution (radix, bucket, time sort).
+- `.bucket(index, bucketIndex)` highlights a bar during distribution (radix and bucket sort).
 - `.compare(i, i)` leaves the bar highlighted instead of resetting it (QuickSort uses it to mark the pivot). Only a later compare that includes that bar clears it, so use it only when one is guaranteed to follow. Cube Sort once lit whole chunks this way.
 
 ## Adding an algorithm

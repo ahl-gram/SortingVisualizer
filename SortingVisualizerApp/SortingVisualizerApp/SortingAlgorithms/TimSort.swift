@@ -1,12 +1,14 @@
 import Foundation
 
 
-/// Time Sort implementation - a hybrid algorithm combining insertion sort for small arrays and merge sort for larger ones
+/// A simplified Timsort: insertion sort for runs shorter than `insertionSortThreshold`, merge sort above that
 /// - Parameters:
 ///   - array: Array to sort
 ///   - onStep: Callback that's called for each step in the algorithm
 /// - Returns: Sorted array
-enum TimeSort {
+enum TimSort {
+    private static let insertionSortThreshold = 16
+
     static func sort<T: Comparable>(
         array: [T],
         onStep: SortingStepType.StepCallback<T>
@@ -20,13 +22,12 @@ enum TimeSort {
             return arr
         }
         
-        // Use insertion sort for small arrays (less than 16 elements)
-        if n < 16 {
+        if n < insertionSortThreshold {
             return await InsertionSort.sort(array: arr, onStep: onStep)
         }
         
         // For larger arrays, use merge sort with insertion sort for small subarrays
-        guard let result = await timeSortHelper(array: arr, start: 0, end: n - 1, onStep: onStep) else { return arr }
+        guard let result = await timSortHelper(array: arr, start: 0, end: n - 1, onStep: onStep) else { return arr }
         
         // Report completion
         _ = await onStep(SortingStep.completed, result)
@@ -34,14 +35,14 @@ enum TimeSort {
         return result
     }
     
-    /// Helper function for Time Sort
+    /// Helper function for Tim Sort
     /// - Parameters:
     ///   - array: Array to sort
     ///   - start: Start index
     ///   - end: End index
     ///   - onStep: Callback that's called for each step in the algorithm
     /// - Returns: Sorted array, or nil if told to stop
-    private static func timeSortHelper<T: Comparable>(
+    private static func timSortHelper<T: Comparable>(
         array: [T],
         start: Int,
         end: Int,
@@ -50,7 +51,7 @@ enum TimeSort {
         var arr = array
         
         // Base case: if the subarray is small enough, use insertion sort
-        if end - start + 1 < 16 {
+        if end - start + 1 < insertionSortThreshold {
             let subArray = Array(arr[start...end])
             guard let sortedSubArray = await insertionSortSubarray(array: subArray, onStep: { step, updated in
                 // Map the steps to the correct indices in the original array
@@ -72,7 +73,7 @@ enum TimeSort {
                 
                 // Update the original array with the subarray changes
                 var tempArr = arr
-                for (i, val) in subArray.enumerated() {
+                for (i, val) in updated.enumerated() {
                     tempArr[start + i] = val
                 }
                 
@@ -91,17 +92,17 @@ enum TimeSort {
         let mid = start + (end - start) / 2
         
         // Sort left half
-        guard let leftSorted = await timeSortHelper(array: arr, start: start, end: mid, onStep: onStep) else { return nil }
+        guard let leftSorted = await timSortHelper(array: arr, start: start, end: mid, onStep: onStep) else { return nil }
         
         // Sort right half
-        guard var bothSorted = await timeSortHelper(array: leftSorted, start: mid + 1, end: end, onStep: onStep) else { return nil }
+        guard var bothSorted = await timSortHelper(array: leftSorted, start: mid + 1, end: end, onStep: onStep) else { return nil }
         
         // Merge the sorted halves
         guard await MergeSort.merge(array: &bothSorted, start: start, mid: mid, end: end, onStep: onStep) else { return nil }
         return bothSorted
     }
     
-    /// Helper function for Time Sort to perform insertion sort on a subarray
+    /// Helper function for Tim Sort to perform insertion sort on a subarray
     /// - Parameters:
     ///   - array: Subarray to sort
     ///   - onStep: Callback that's called for each step in the algorithm

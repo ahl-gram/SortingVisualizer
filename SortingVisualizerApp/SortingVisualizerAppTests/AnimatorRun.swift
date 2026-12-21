@@ -44,8 +44,10 @@ struct AnimatorRun {
         snapshots.last ?? initialBars
     }
 
+    /// Keeps the first bar for a repeated ID rather than trapping, so a bug that duplicates
+    /// a bar fails the tests instead of crashing the whole test run.
     func values(byID bars: [SortingBar]) -> [UUID: Int] {
-        Dictionary(uniqueKeysWithValues: bars.map { ($0.id, $0.value) })
+        Dictionary(bars.map { ($0.id, $0.value) }, uniquingKeysWith: { first, _ in first })
     }
 }
 

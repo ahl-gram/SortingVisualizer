@@ -60,7 +60,7 @@ enum MergeSort {
         return await merge(array: &array, start: start, mid: mid, end: end, onStep: onStep)
     }
     
-    /// Merge function for merge sort (also used by Time Sort). Returns false if told to stop.
+    /// Merge function for merge sort (also used by Tim Sort). Returns false if told to stop.
     static func merge<T: Comparable>(
         array: inout [T],
         start: Int,

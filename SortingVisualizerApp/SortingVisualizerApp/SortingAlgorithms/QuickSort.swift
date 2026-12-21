@@ -98,7 +98,7 @@ enum QuickSort {
             // Report comparison
             guard await onStep(.compare(j, high), array) else { return nil }
             
-            // If current element <= pivot
+            // If current element < pivot
             if array[j] < pivot {
                 // Increment index of smaller element
                 i += 1
