@@ -23,6 +23,7 @@ class SortingViewModel: ObservableObject {
     
     // MARK: - Private properties
     private var sortingTask: Task<Void, Never>?
+    private var animationSpeed: Double = AppConstants.Animation.minAnimationSpeed
     private let audioManager = AudioManager()
     
     // MARK: - Public methods
@@ -71,11 +72,16 @@ class SortingViewModel: ObservableObject {
         }
     }
     
+    /// Resumes a paused sort at this speed, or starts a new one.
     func startSorting(animationSpeed: Double) {
-        // Cancel any existing sorting task
+        self.animationSpeed = animationSpeed
+        if isPaused {
+            isPaused = false
+            isSorting = true
+            return
+        }
+
         stopSorting()
-        
-        // Set sorting flag
         isSorting = true
 
         // Start a new sorting task based on selected algorithm
@@ -87,24 +93,34 @@ class SortingViewModel: ObservableObject {
                 animationSpeed: animationSpeed,
                 audioManager: audioManager,
                 updateBars: { updatedBars in
+                    // A cancelled sort still finishes its step: don't let it overwrite Stop or Randomize
+                    guard !Task.isCancelled else { return }
                     self?.bars = updatedBars
-                }
+                },
+                currentSpeed: { await self?.speedOnceRunning() ?? animationSpeed }
             )
             guard !Task.isCancelled else { return }
-            await self?.playCompletionAnimation(animationSpeed: animationSpeed)
+            await self?.playCompletionAnimation()
             guard !Task.isCancelled else { return }
             self?.isSorting = false
+            self?.isPaused = false
+            self?.sortingTask = nil
         }
     }
     
+    /// Holds the sort before its next step, keeping the bars as they are, until Start resumes it.
     func pauseSorting() {
-        stopSorting()
+        guard isSorting, sortingTask != nil else { return }
+        isSorting = false
+        isPaused = true
     }
 
+    /// Discards the sort, running or paused.
     func stopSorting() {
         sortingTask?.cancel()
         sortingTask = nil
         isSorting = false
+        isPaused = false
 
         // Reset all bars to unsorted state (immutable)
         bars = bars.map { bar in
@@ -114,8 +130,16 @@ class SortingViewModel: ObservableObject {
         }
     }
     
+    /// Waits while the sort is paused, then returns the speed to run at.
+    private func speedOnceRunning() async -> Double {
+        while isPaused && !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: AppConstants.Animation.pausePollInterval)
+        }
+        return animationSpeed
+    }
+
     /// Highlights bars in order from shortest to tallest with a sequential animation
-    private func playCompletionAnimation(animationSpeed: Double) async {
+    private func playCompletionAnimation() async {
         // First, reset all bars to "sorted" state
         withAnimation(.easeInOut(duration: AppConstants.Animation.standardDuration)) {
             for i in 0..<bars.count {
@@ -123,14 +147,13 @@ class SortingViewModel: ObservableObject {
             }
         }
         
-        // Calculate the base delay - faster animation for higher speeds
-        let baseDelay = UInt64(Double(AppConstants.Animation.baseDelay) / animationSpeed) // nanoseconds
-        
-        let toneDuration = AudioManager.toneDuration(fitting: baseDelay)
         let sortedIndices = bars.indices.sorted { bars[$0].value < bars[$1].value }
         
         // Highlight each bar in sequence from shortest to tallest
         for index in sortedIndices {
+            let baseDelay = SortingAnimator.stepDelay(forSpeed: await speedOnceRunning())
+            let toneDuration = AudioManager.toneDuration(fitting: baseDelay)
+
             // Stop may have replaced the bars while this task slept
             guard !Task.isCancelled else { return }
 
@@ -151,7 +174,7 @@ class SortingViewModel: ObservableObject {
         }
         
         // Final pause to appreciate the completed sort
-        try? await Task.sleep(nanoseconds: baseDelay * 2)
+        try? await Task.sleep(nanoseconds: SortingAnimator.stepDelay(forSpeed: await speedOnceRunning()) * 2)
     }
     
     deinit {

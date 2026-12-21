@@ -119,9 +119,10 @@ struct ContentView: View {
                             viewModel.startSorting(animationSpeed: animationSpeed)
                         },
                         onStopSorting: {
-                            viewModel.stopSorting()
+                            viewModel.pauseSorting()
                         },
-                        isSorting: viewModel.isSorting
+                        isSorting: viewModel.isSorting,
+                        isPaused: viewModel.isPaused
                     )
                     .padding(.horizontal, 5)
                     .padding(.bottom, 5)

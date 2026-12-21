@@ -15,6 +15,8 @@ struct PauseResumeTests {
 
     @Test func pausingKeepsTheBarsWhereTheSortLeftThem() async throws {
         let viewModel = try await viewModelPausedAfterFirstPass()
+        // Pausing holds the sort before its next step, so let the step in flight finish
+        try await Task.sleep(for: Self.stepDelay * 3)
         let pausedBars = Self.picture(viewModel.bars)
 
         try await Task.sleep(for: Self.stepDelay * 8)
