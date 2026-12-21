@@ -90,7 +90,7 @@ struct ControlPanelLayout: View {
                                 .accessibilityLabel("Algorithm Description")
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .frame(height: 100)
+                        .frame(maxHeight: .infinity)
                         .accessibilityLabel("Scrollable Algorithm Description")
                         
                         // Randomize, Step and Start/Pause Buttons
