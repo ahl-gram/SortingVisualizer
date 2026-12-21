@@ -8,8 +8,6 @@ class AudioManager {
     private(set) var isAudioEnabled: Bool = AppConstants.DefaultValues.isAudioEnabled
     private var outputFormat: AVAudioFormat
     private var toneQueue = ToneQueue()
-    private let baseFrequency: Float = AppConstants.Audio.baseFrequency // Bflat 3 note
-    private let maxValue: Float = Float(AppConstants.Audio.maxBarValue) // Maximum possible value
     
     init() {
         audioEngine = AVAudioEngine()
@@ -34,13 +32,8 @@ class AudioManager {
     func playTone(forValue value: Int, duration: Float) {
         guard isAudioEnabled, startEngineIfStopped() else { return }
         
-        // Calculate frequency based on the bar's height/value
-        // Higher values produce higher pitches
-        let normalizedValue = Float(value) / maxValue
-        let frequency = baseFrequency + (normalizedValue * (AppConstants.Audio.maxFrequency - baseFrequency)) // Range from Bflat 3 to Bflat 5
-        
         guard toneQueue.admit(duration: TimeInterval(duration), at: ProcessInfo.processInfo.systemUptime),
-              let buffer = createToneBuffer(frequency: frequency, duration: duration) else { return }
+              let buffer = createToneBuffer(frequency: Self.frequency(forValue: value), duration: duration) else { return }
         
         // Queued after the tone playing, never cutting it off: a cut-off tone snaps
         tonePlayer.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
@@ -87,6 +80,13 @@ class AudioManager {
         return buffer
     }
     
+    /// A taller bar plays a higher tone.
+    static func frequency(forValue value: Int) -> Float {
+        let minHeight = AppConstants.BarGeneration.minHeight
+        let height = Float(value - minHeight) / Float(AppConstants.BarGeneration.maxHeight - minHeight)
+        return AppConstants.Audio.baseFrequency + height * (AppConstants.Audio.maxFrequency - AppConstants.Audio.baseFrequency)
+    }
+
     /// How long a tone can last and still end before the next one, `gap` nanoseconds later, cuts it off.
     static func toneDuration(fitting gap: UInt64) -> Float {
         let gapSeconds = Float(gap) / Float(NSEC_PER_SEC)

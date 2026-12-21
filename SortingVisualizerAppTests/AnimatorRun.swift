@@ -17,11 +17,11 @@ struct AnimatorRun {
         on values: [Int],
         cancellingAt cancelUpdate: Int? = nil,
         animationSpeed: Double = noDelaySpeed,
-        soundOn: Bool = false
+        soundOn: Bool = false,
+        audioManager: AudioManager = .muted()
     ) async -> AnimatorRun {
         let bars = values.map { SortingBar(value: $0) }
         let recorder = SnapshotRecorder()
-        let audioManager = AudioManager.muted()
         audioManager.setAudioEnabled(soundOn)
         let task = Task {
             await SortingAnimator.runSortingAlgorithm(

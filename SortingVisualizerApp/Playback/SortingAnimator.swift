@@ -103,17 +103,14 @@ enum SortingAnimator {
             await params.pause(params.stepDelay / 2)
             return await setState(.unsorted, at: [index], in: written, duration: Durations.standardDuration, params: params)
 
-        case .bucket(let index, let bucketIndex):
+        case .bucket(let index, _):
             let highlighted = await setState(.comparing, at: [index], in: bars, duration: Durations.standardDuration, params: params)
-            let bucketTone = AppConstants.Audio.bucketToneBase + bucketIndex * AppConstants.Audio.bucketToneStep
-            await playTone(forValue: bucketTone, params: params)
+            await playTone(forValue: highlighted[index].value, params: params)
             await params.pause(params.stepDelay)
             return await setState(.unsorted, at: [index], in: highlighted, duration: Durations.standardDuration, params: params)
 
         case .markSorted(let index):
-            let sorted = await setState(.sorted, at: [index], in: bars, duration: Durations.sortedMarkDuration, params: params)
-            await playTone(forValue: AppConstants.Audio.sortedToneValue, params: params)
-            return sorted
+            return await setState(.sorted, at: [index], in: bars, duration: Durations.sortedMarkDuration, params: params)
 
         case .completed:
             await markAllAsSorted(bars, params: params)
@@ -139,7 +136,7 @@ enum SortingAnimator {
         return updated
     }
 
-    /// `.swap(i, i)` only republishes the bars and plays the bar's tone.
+    /// `.swap(i, i)` only republishes the bars.
     @MainActor
     private static func swapBars(
         _ index1: Int,
@@ -158,7 +155,6 @@ enum SortingAnimator {
         withAnimation(animation) {
             params.updateBars(updated)
         }
-        params.audioManager.playTone(forValue: updated[index1].value, duration: params.toneDuration)
         return updated
     }
 
@@ -180,7 +176,6 @@ enum SortingAnimator {
 
     @MainActor
     private static func markAllAsSorted(_ bars: [SortingBar], params: SortingParams) {
-        let hadUnsortedBars = bars.contains { $0.state != .sorted }
         let sorted = bars.map { bar in
             var copy = bar
             copy.state = .sorted
@@ -188,9 +183,6 @@ enum SortingAnimator {
         }
         withAnimation(.easeInOut(duration: Durations.completionDuration)) {
             params.updateBars(sorted)
-        }
-        if hadUnsortedBars {
-            params.audioManager.playTone(forValue: AppConstants.Audio.sortedToneValue, duration: params.toneDuration)
         }
     }
 
