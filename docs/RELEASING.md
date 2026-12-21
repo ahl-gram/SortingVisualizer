@@ -1,17 +1,6 @@
 # Releasing Sorting Visualizer
 
-## Version and build numbers
-
-**The version** (`MARKETING_VERSION`, what users see) follows these rules:
-- **Patch** (1.1.**1**): fixes only, with nothing new for users to notice.
-- **Minor** (1.**2**.0): a feature users can see, such as Step, counters or new algorithms.
-- **Major** (**2**.0): a relaunch, kept for a change big enough to promote.
-
-**Each version has a GitHub milestone** named for it (for example `1.2.0`), holding the issues it ships. Write What's New from the milestone's closed issues, by hand. Close the milestone when the version is released.
-
-**The build number** (`CURRENT_PROJECT_VERSION`) is never committed. `fastlane beta` works out the next number, passes it to the archive, and tags the commit it built `build-N`. The number in the project file stays at whatever it was, so a build you run from Xcode shows an old build number in About. Builds from TestFlight and the App Store show the right one.
-
-**Tags:** `build-N` marks the commit of every TestFlight build from build 13 on, and of build 11 (1.1.0). Build 12 and builds before 11 have no tag. `vX.Y.Z` marks the build that was released for that version. Both are pushed to GitHub.
+How the version and build numbers go up, and what the tags and milestones mean, is decided in `specs/versioning.md`. This file is how to carry it out.
 
 ## Steps
 
@@ -19,7 +8,7 @@ Run lanes from the repo root in a normal Terminal (`fastlane <lane>`). Claude's 
 
 | # | Step | Who |
 |---|---|---|
-| 1 | Bump `MARKETING_VERSION` on the **SortingVisualizerApp target** (Xcode → target → General → Version) by the rules above, to the version of the milestone. Commit it. | Manual |
+| 1 | Bump `MARKETING_VERSION` on the **SortingVisualizerApp target** (Xcode → target → General → Version) by the rules in `specs/versioning.md`, to the version of the milestone. Commit it. | Manual |
 | 2 | Write this version's What's New in `fastlane/release_notes.txt` (en-US, plain text, max 4000 bytes), from the milestone's closed issues. Commit it. | Manual |
 | 3 | `fastlane verify_auth`: read-only check of the API key. Shows the next build number. | Automated |
 | 4 | `fastlane beta`: pre-flight checks, archives with the next build number, checks the archive carries that number, exports, uploads to TestFlight with the release notes as the changelog, then tags the commit `build-N` and pushes the tag. It changes no file and makes no commit. Run it on `main` for a build you might ship. | Automated |

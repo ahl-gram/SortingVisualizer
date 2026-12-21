@@ -43,7 +43,11 @@ drawer while a sort runs, and come back with a tap.
 brightness, shape or a colorblind-safe palette as well. For VoiceOver, give a summary of the sort
 (for example "Comparing positions 4 and 9, 37% sorted") instead of a label for every bar.
 
-## Details (#33)
+## Details
 
-**Proposed:** SF Symbols instead of the emoji slider labels (📶 ⏩), to match Liquid Glass. The
-algorithm description can move into a popover instead of a small scrolling box.
+**Ruled (2026-12-21), #33:** SF Symbols instead of the emoji slider labels (📶 ⏩), to match Liquid
+Glass. **Provisional:** `chart.bar` for array size and `hare` for speed, approved on screen before
+merging.
+
+**Proposed (#38):** the algorithm description moves into a popover instead of a small scrolling
+box.

@@ -45,6 +45,7 @@ kept beside the new one: git keeps the history.
 | Design decisions: direction, look, sound, features | `specs/` |
 | How the code works: the pipeline, the step contract, build, test and release | `CLAUDE.md` and `docs/RELEASING.md` |
 | Exact values and behaviors | the tests that pin them |
+| How versions and builds are numbered and tagged | `specs/versioning.md` |
 | What is planned and in what order | GitHub issues: `core` for a gap to the recognizable core, `needs ruling` for a proposal |
 | Private facts (devices, accounts) | the auto-memory, which otherwise holds only pointers into the repo |
 

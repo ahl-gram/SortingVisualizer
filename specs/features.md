@@ -6,14 +6,20 @@ rest. The order of work lives in GitHub issues, not here; each feature names its
 
 ## From the core
 
-- **Step (#18). Ruled (2026-12-21), core.** Run one operation, then hold. The pause and resume code
-  already holds a sort between steps, so Step doesn't need recorded playback.
+- **Step (#18). Ruled (2026-12-21), core.** Run one operation (a comparison, a swap or a write),
+  play its tone, then hold. Step works while paused. Before a sort starts, Step starts it and holds
+  after the first operation, as the original does. It shares the existing button row. The pause and
+  resume code already holds a sort between steps, so Step doesn't need recorded playback.
+- **Pause (#37). Ruled (2026-12-21).** The button labeled Stop is renamed Pause, because that is what
+  it does: the sort holds, and the button becomes Resume.
 - **The original's algorithms (#19). Ruled (2026-12-21), core.** Grow toward the original's set: confirm
   its full list from its source repository (`specs/the-original.md`). Each algorithm is written from
   its description, never ported (`specs/product-direction.md`, Credit and licensing). How to add one
   is in `CLAUDE.md`.
-- **Changing speed during a sort (#23). Proposed.** The speed slider is disabled while sorting, but the
-  animator already reads the speed before every step.
+- **Changing speed during a sort (#23). Ruled (2026-12-21).** The speed slider stays enabled during
+  a sort, and a new speed applies from the next step. The animator already reads the speed before
+  every step. The size slider and the distribution toggle stay locked, because each makes a new
+  array.
 
 ## For downloads
 
@@ -25,10 +31,16 @@ rest. The order of work lives in GitHub issues, not here; each feature names its
 
 ## Counters (#22)
 
-**Proposed:** show comparisons and array accesses as the sort runs, as the original does, and later
-the number of inversions and runs. The original counts every access by wrapping its array type. This
-app sees only the steps each algorithm reports, so its access count is an estimate from those
-steps.
+**Ruled (2026-12-21):** count **comparisons** and **array accesses** as the sort runs, as the
+original does. The original counts every access by wrapping its array type. This app sees only the
+steps each algorithm reports, so array accesses are estimated from them: a comparison is 2 reads, a
+swap 2 reads and 2 writes, and a write 1. The About screen says so.
+
+The counts sit in a thin line in a top corner over the bars, not in the control panel, so the panel
+doesn't grow and the counts show in screenshots and recordings. They reset when a sort starts, keep
+counting through pause and resume, and stay on screen after the sort finishes.
+
+**Proposed:** the number of inversions and runs, as the original's later versions show.
 
 ## Recorded playback (#26)
 
@@ -40,9 +52,11 @@ and pause, resume and cancel move from the sorting task into playback.
 
 ## Input
 
-- **Replay the same input (#24). Proposed.** Today, picking an algorithm reshuffles the array
-  (`ContentView`'s `onChange(of: selectedAlgorithm)`), so two algorithms can't be compared on the
-  same input. Stop reshuffling there, and add a button to replay the last input.
+- **Replay the same input (#24). Ruled (2026-12-21).** Picking another algorithm restores the last
+  shuffled array instead of shuffling a new one (today `ContentView`'s
+  `onChange(of: selectedAlgorithm)` reshuffles), so two algorithms can be compared on the same input.
+  After a finished sort, Start replays the same input, and Randomize makes a new one. There is no
+  Replay button.
 - **More input shapes (#25). Proposed, needs a ruling.** Nearly sorted, reversed, few unique values,
   sawtooth. These show the differences between algorithms (insertion sort wins on nearly sorted
   data), but the original's author saw "not much point in the input types".
