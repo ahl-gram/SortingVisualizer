@@ -71,4 +71,4 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 
 ## Release
 
-fastlane lanes ported from VibeExchange: `fastlane beta` uploads to TestFlight with the next build number and commits the bump; `fastlane release build:N` submits a tested build for review (manual release). Steps, checks and gotchas: `docs/RELEASING.md`. Build-number bumps are their own commits.
+fastlane lanes ported from VibeExchange: `fastlane beta` uploads to TestFlight with the next build number and tags the commit `build-N` (no commit); `fastlane release build:N` submits a tested build for review (manual release). Steps, checks and gotchas: `docs/RELEASING.md`. `fastlane tag_release` tags the released version `vX.Y.Z`. Version rules and milestones are in `docs/RELEASING.md`.
