@@ -20,6 +20,7 @@ enum SortingAnimator {
         animationSpeed: Double,
         audioManager: AudioManager,
         updateBars: @escaping ([SortingBar]) -> Void,
+        currentSpeed: (() async -> Double)? = nil,
         pause: @escaping (UInt64) async -> Void = { try? await Task.sleep(nanoseconds: $0) }
     ) async {
         let params = SortingParams(

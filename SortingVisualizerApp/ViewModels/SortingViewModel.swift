@@ -12,6 +12,8 @@ import SwiftUI
 class SortingViewModel: ObservableObject {
     @Published var bars: [SortingBar] = []
     @Published var isSorting: Bool = false
+    /// A sort was paused by Stop: Start resumes it, Randomize discards it.
+    @Published private(set) var isPaused: Bool = false
     @Published var isAudioEnabled: Bool = AppConstants.DefaultValues.isAudioEnabled {
         didSet {
             audioManager.setAudioEnabled(isAudioEnabled)
@@ -95,6 +97,10 @@ class SortingViewModel: ObservableObject {
         }
     }
     
+    func pauseSorting() {
+        stopSorting()
+    }
+
     func stopSorting() {
         sortingTask?.cancel()
         sortingTask = nil
