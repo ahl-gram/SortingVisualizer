@@ -1,6 +1,8 @@
-New in 1.3.0: a new sound.
+New in 2.0: a new look and new sounds.
 
-- Tones now blend together as a sort speeds up.
-- Choose short, medium or long tones, or turn sound off.
-- Sound is now on when the app opens. The silent switch still mutes it.
-- Layout and readability improvements, and bug fixes.
+- Three themes, each with its own sound: Rainbow (marimba), Neon (8-bit) and Classic.
+- Fireworks when a sort finishes, in Rainbow and Neon.
+- More room for the bars: the controls shrink to a slim strip while a sort runs.
+- Your settings are remembered.
+- Six more algorithms, and a new Cube Sort.
+- Smoother motion and bug fixes.
