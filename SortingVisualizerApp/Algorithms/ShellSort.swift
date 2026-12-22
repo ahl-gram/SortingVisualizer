@@ -50,15 +50,12 @@ enum ShellSort {
                 
                 // Put temp in its correct location
                 arr[j] = temp
-                
-                // Mark the element as sorted
-                guard await onStep(.markSorted(j), arr) else { return arr }
             }
             
             gap /= 2
         }
         
-        // Mark remaining elements as sorted
+        // Mark all elements as sorted at the end
         for i in 0..<n {
             guard await onStep(.markSorted(i), arr) else { return arr }
         }

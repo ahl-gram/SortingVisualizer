@@ -49,6 +49,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 - `onStep` returning `false` means the sort was cancelled (`stopSorting()`, as Randomize does): the algorithm must return without another call. Check every `onStep` result except the final `.completed`, and have recursive helpers return `false`/`nil` so their callers stop too.
 - Emit `.completed` **exactly once**, including on the `n <= 1` early return. It triggers `markAllAsSorted` and the completion sweep.
 - **The animator ignores the array passed to the callback** (`{ step, _ in ... }`) and rebuilds the picture from steps alone. Any value write that is not a swap must be reported as `.merge(index, newValue)`, or the bars drift out of sync with the real array.
+- `.markSorted(i)` turns a bar blue, which means it is in its final place (`specs/look-and-feel.md`). Emit it only once no later step compares, moves or writes that bar, because any of those turns it white again. A sort that can't tell until the end emits none: `.completed` turns every bar blue.
 - `.swap(i, i)` only republishes the bars. It writes no value.
 - `.bucket(index, bucketIndex)` highlights a bar during distribution (radix and bucket sort).
 - `.compare(i, j)` highlights and sounds the bars at those positions now. A sort that swaps a bar left as it compares must report the bar's current position, not where it started.
@@ -62,7 +63,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 
 ## Tests
 
-`SortingVisualizerAppTests/SortingAlgorithmTests.swift` runs every `SortingAlgorithmType` case through `getSortingFunction` on seeded inputs (`TestInputs.swift`) and checks the contract above: sorted output, `.completed` once and last, indices in bounds, and steps that replay (swaps and merges only, as `SortingAnimator` draws them) to the returned array. Insertion, Shell, Gnome, Tim and Cube Sort must also keep comparing the bar they are placing. A new enum case is covered automatically. Bogo Sort only gets arrays of 4 or fewer elements.
+`SortingVisualizerAppTests/SortingAlgorithmTests.swift` runs every `SortingAlgorithmType` case through `getSortingFunction` on seeded inputs (`TestInputs.swift`) and checks the contract above: sorted output, `.completed` once and last, indices in bounds, bars marked sorted only in their final place and left alone afterwards, and steps that replay (swaps and merges only, as `SortingAnimator` draws them) to the returned array. Insertion, Shell, Gnome, Tim and Cube Sort must also keep comparing the bar they are placing. A new enum case is covered automatically. Bogo Sort only gets arrays of 4 or fewer elements.
 
 - A trap inside an algorithm crashes the whole test process, and Xcode blames every test running at that moment. Find the real culprit in the simulator crash report (`~/Library/Logs/DiagnosticReports/SortingVisualizerApp-*.ips`).
 - `StopSignalTests` stops each run at every step in turn and checks no call follows.

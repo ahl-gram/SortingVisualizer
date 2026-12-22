@@ -20,9 +20,6 @@ enum InsertionSort {
             return arr
         }
         
-        // First element is already "sorted"
-        guard await onStep(.markSorted(0), arr) else { return arr }
-        
         // Start from the second element
         for i in 1..<n {
             // Store the current element to insert it in the correct position
@@ -51,9 +48,6 @@ enum InsertionSort {
             
             // Place key at its correct position
             arr[j + 1] = key
-            
-            // Mark the element as sorted
-            guard await onStep(.markSorted(i), arr) else { return arr }
         }
         
         // Report completion

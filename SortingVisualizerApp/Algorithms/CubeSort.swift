@@ -39,7 +39,7 @@ enum CubeSort {
             for start in stride(from: 0, to: n - size, by: 2 * size) {
                 let mid = start + size - 1
                 let end = min(start + 2 * size - 1, n - 1)
-                guard await merge(array: &arr, start: start, mid: mid, end: end, onStep: onStep) else { return arr }
+                guard await MergeSort.merge(array: &arr, start: start, mid: mid, end: end, onStep: onStep) else { return arr }
             }
             size *= 2
         }
@@ -73,63 +73,6 @@ enum CubeSort {
                 array[j + 1] = key
                 guard await onStep(.swap(j + 1, j + 1), array) else { return false }
             }
-        }
-        return true
-    }
-
-    /// Merges two sorted subarrays into a single sorted subarray. Returns false if told to stop.
-    private static func merge<T: Comparable>(
-        array: inout [T],
-        start: Int,
-        mid: Int,
-        end: Int,
-        onStep: SortingStepType.StepCallback<T>
-    ) async -> Bool {
-        let leftArray = Array(array[start...mid])
-        let rightArray = Array(array[(mid + 1)...end])
-
-        var i = 0, j = 0
-        var k = start
-
-        while i < leftArray.count && j < rightArray.count {
-            guard await onStep(.compare(start + i, mid + 1 + j), array) else { return false }
-
-            if leftArray[i] <= rightArray[j] {
-                if array[k] != leftArray[i] {
-                    array[k] = leftArray[i]
-                    guard await onStep(.merge(k, leftArray[i]), array) else { return false }
-                }
-                i += 1
-            } else {
-                if array[k] != rightArray[j] {
-                    array[k] = rightArray[j]
-                    guard await onStep(.merge(k, rightArray[j]), array) else { return false }
-                }
-                j += 1
-            }
-            k += 1
-        }
-
-        while i < leftArray.count {
-            if array[k] != leftArray[i] {
-                array[k] = leftArray[i]
-                guard await onStep(.merge(k, leftArray[i]), array) else { return false }
-            }
-            i += 1
-            k += 1
-        }
-
-        while j < rightArray.count {
-            if array[k] != rightArray[j] {
-                array[k] = rightArray[j]
-                guard await onStep(.merge(k, rightArray[j]), array) else { return false }
-            }
-            j += 1
-            k += 1
-        }
-        
-        for index in start...end {
-            guard await onStep(.markSorted(index), array) else { return false }
         }
         return true
     }

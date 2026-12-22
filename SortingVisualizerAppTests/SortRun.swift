@@ -64,11 +64,24 @@ struct SortRun {
         }
     }
 
-    /// Comparisons made right after a swap moved a bar left that don't include that bar.
+    /// Bars a later step compared, moved or wrote after they were marked sorted.
+    var markedBarsUsedAgain: [Int] {
+        var marked: Set<Int> = []
+        return steps.flatMap { step -> [Int] in
+            if case .markSorted(let i) = step {
+                marked.insert(i)
+                return []
+            }
+            return step.arrayIndices.filter(marked.contains)
+        }
+    }
+
+    /// Comparisons made right after a swap moved a bar left that still use the position it left.
+    /// One that reaches further right is the next bar's first.
     var comparisonsMissingTheMovedBar: [SortingStep<Int>] {
         zip(steps, steps.dropFirst()).compactMap { previous, next in
             guard case .swap(let i, let j) = previous, i != j, case .compare(let a, let b) = next else { return nil }
-            return [a, b].contains(min(i, j)) ? nil : next
+            return max(a, b) == max(i, j) && min(a, b) != min(i, j) ? next : nil
         }
     }
 
