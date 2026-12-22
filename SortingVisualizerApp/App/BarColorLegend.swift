@@ -39,7 +39,7 @@ extension BarState {
 
     var meaning: String {
         switch self {
-        case .unsorted: "Waiting. Nothing is happening to it, and it may still move."
+        case .unsorted: "Still being sorted. Bars are also white while they swap places."
         case .comparing: "Being compared with another bar, or placed in a bucket."
         case .merging: "Getting a new value. Some sorts write values instead of swapping bars."
         case .sorted: "In its final place. Some sorts can't tell until the end."

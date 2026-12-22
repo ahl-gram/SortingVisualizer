@@ -17,7 +17,7 @@ struct AboutViewTests {
 
     @Test func explainsEveryBarColor() {
         #expect(BarState.allCases.map { "\($0.colorName): \($0.meaning)" } == [
-            "White: Waiting. Nothing is happening to it, and it may still move.",
+            "White: Still being sorted. Bars are also white while they swap places.",
             "Green: Being compared with another bar, or placed in a bucket.",
             "Purple: Getting a new value. Some sorts write values instead of swapping bars.",
             "Blue: In its final place. Some sorts can't tell until the end.",

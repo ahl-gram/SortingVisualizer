@@ -49,7 +49,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 - `onStep` returning `false` means the sort was cancelled (`stopSorting()`, as Randomize does): the algorithm must return without another call. Check every `onStep` result except the final `.completed`, and have recursive helpers return `false`/`nil` so their callers stop too.
 - Emit `.completed` **exactly once**, including on the `n <= 1` early return. It triggers `markAllAsSorted` and the completion sweep.
 - **The animator ignores the array passed to the callback** (`{ step, _ in ... }`) and rebuilds the picture from steps alone. Any value write that is not a swap must be reported as `.merge(index, newValue)`, or the bars drift out of sync with the real array.
-- `.markSorted(i)` turns a bar blue, which means it is in its final place (`specs/look-and-feel.md`). Emit it only once no later step compares, moves or writes that bar, because any of those turns it white again. A sort that can't tell until the end emits none: `.completed` turns every bar blue.
+- `.markSorted(i)` turns a bar blue, which means it is in its final place (`specs/look-and-feel.md`). Emit it only once no later step compares, moves or writes that bar, because any of those turns it white again. A sort that can't tell until the end marks them all then, or emits none: `.completed` turns every bar blue.
 - `.swap(i, i)` only republishes the bars. It writes no value.
 - `.bucket(index, bucketIndex)` highlights a bar during distribution (radix and bucket sort).
 - `.compare(i, j)` highlights and sounds the bars at those positions now. A sort that swaps a bar left as it compares must report the bar's current position, not where it started.
