@@ -41,6 +41,8 @@ struct ThemeTests {
 
             #expect(abs(HSB(waiting.trailing).hue - HSB(final.trailing).hue) < 0.01)
             #expect(HSB(final.trailing).brightness > HSB(waiting.trailing).brightness)
+            #expect(waiting.whiteness == 0)
+            #expect(final.whiteness == 0)
             #expect(waiting.glowRadius == 0)
             #expect(final.glowRadius > 0)
         }
@@ -51,9 +53,7 @@ struct ThemeTests {
         for height in Self.heights {
             let style = Theme.rainbow.barStyle(for: state, value: height)
 
-            #expect(HSB(style.leading).saturation < 0.01)
-            #expect(HSB(style.trailing).saturation < 0.01)
-            #expect(HSB(style.trailing).brightness > 0.99)
+            #expect(style.whiteness == 1)
         }
     }
 
@@ -151,23 +151,8 @@ struct ThemeTests {
     @Test(arguments: Theme.allCases)
     func statesThatShareALineLookTheSame(_ theme: Theme) {
         for line in theme.colorKey {
-            let looks = line.states.map { theme.barStyle(for: $0, value: 250).trailing }
-            #expect(looks.allSatisfy { $0 == looks[0] }, "\(line.colorName)")
+            let looks = line.states.map { theme.barStyle(for: $0, value: 250) }
+            #expect(looks.allSatisfy { $0.whiteness == 1 } || looks.allSatisfy { $0 == looks[0] }, "\(line.colorName)")
         }
-    }
-}
-
-/// A color's hue, saturation and brightness, each from 0 to 1.
-private struct HSB {
-    let hue: Double
-    let saturation: Double
-    let brightness: Double
-
-    init(_ color: Color) {
-        var (hue, saturation, brightness, alpha) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
-        UIColor(color).getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
-        self.hue = Double(hue)
-        self.saturation = Double(saturation)
-        self.brightness = Double(brightness)
     }
 }
