@@ -82,8 +82,8 @@ sweep (`specs/the-original.md`).
 ## Room for the bars (#31)
 
 **Ruled (2026-12-22): 2.0 gives the bars more of the screen by tucking the controls away while a sort
-runs.** The bars are the product. Today the title row and the control panel take more than half the height in
-landscape.
+runs.** The bars are the product. In landscape, the title row and the control panel take more than half the
+height.
 
 **Ruled (2026-12-22): a slim strip takes their place**, one thin row under the bars with Pause, the speed slider
 (#23) and the theme button. In the mock-up the bars went from 129 to 332 points high on a screen of 402. Two

@@ -31,6 +31,7 @@ A SwiftUI-based iOS application that provides an interactive and educational vis
   - Turn sound off, or choose short, medium or long tones
   - Choose between uniform and non-uniform data distribution
   - Start, pause, step, resume, and randomize arrays at any time
+  - While a sort runs, the controls shrink to a slim strip and the bars get most of the screen
 
 - **Real-time Visualization**:
   - Live counters show the comparisons and array accesses a sort has made
@@ -76,7 +77,7 @@ A SwiftUI-based iOS application that provides an interactive and educational vis
 5. Choose the sound and distribution type you want
 6. Press "Randomize" to generate a new random array
 7. Press "Start" to begin the visualization
-8. Press "Pause" at any time to hold the sort where it is, and "Resume" to carry on from there
+8. While a sort runs, a slim strip under the bars has "Pause" and the speed. Pausing holds the sort where it is and brings the other controls back, and "Resume" carries on from there
 9. Press "Step" to run one operation at a time, either from a paused sort or to start a new one
 10. After a sort finishes, press "Start" to replay it on the same array, or pick another algorithm to sort that same array with it
 

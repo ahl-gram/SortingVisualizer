@@ -24,6 +24,9 @@ enum AppConstants {
         /// Marking a single bar as sorted
         static let sortedMarkDuration: Double = 0.5
         
+        /// The controls making way for the slim strip when a sort starts, and coming back
+        static let controlsDuration: Double = 0.5
+        
         /// Spring damping when two bars swap places
         static let swapDamping: Double = 0.7
         

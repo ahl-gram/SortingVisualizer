@@ -55,6 +55,13 @@ struct CountersTests {
         viewModel.stopSorting()
     }
 
+    @Test func theSortsNameStandsInFrontOfTheCountsWhenItIsGiven() {
+        let counts = [SortingStep<Int>.compare(0, 1), .swap(0, 1)].reduce(OperationCounts()) { $0.adding($1) }
+
+        #expect(CountersView(counts: counts).text == "1 comparisons · 6 array accesses")
+        #expect(CountersView(counts: counts, algorithmName: "Quick Sort").text == "Quick Sort · 1 comparisons · 6 array accesses")
+    }
+
     private static func bubbleSort() -> SortingViewModel {
         let viewModel = SortingViewModel(audioManager: .muted())
         viewModel.selectedAlgorithm = .bubble

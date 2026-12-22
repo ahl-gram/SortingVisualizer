@@ -8,9 +8,7 @@ struct ControlPanelLayout: View {
     @Binding var selectedAlgorithm: SortingAlgorithmType
     var onRandomize: () -> Void
     var onStartSorting: () -> Void
-    var onPauseSorting: () -> Void
     var onStepSorting: () -> Void
-    var isSorting: Bool
     var isPaused: Bool
     
     private func hapticRandomize() {
@@ -23,11 +21,6 @@ struct ControlPanelLayout: View {
         onStartSorting()
     }
     
-    private func hapticPauseSorting() {
-        HapticManager.shared.mediumImpact()
-        onPauseSorting()
-    }
-
     private func hapticStepSorting() {
         HapticManager.shared.buttonTap()
         onStepSorting()
@@ -43,7 +36,6 @@ struct ControlPanelLayout: View {
                         // Algorithm Picker - Dropdown style
                         HStack {
                             Text("Algorithm:")
-                                .opacity(isSorting ? 0.5 : 1)
                             Spacer()
                             
                             // Create a custom picker display to show selected algorithm in blue
@@ -76,8 +68,6 @@ struct ControlPanelLayout: View {
                             }
                             // The menu opens upward, and iOS would flip it to Z to A
                             .menuOrder(.fixed)
-                            .disabled(isSorting)
-                            .opacity(isSorting ? 0.5 : 1)
                             .accessibilityLabel("Algorithm Selector")
                         }
                         .padding(.bottom, 2)
@@ -95,7 +85,7 @@ struct ControlPanelLayout: View {
                         .frame(maxHeight: .infinity)
                         .accessibilityLabel("Scrollable Algorithm Description")
                         
-                        // Randomize, Step and Start/Pause Buttons
+                        // Randomize, Step and Start Buttons. Pause is in the slim strip, which takes over while a sort runs.
                         HStack(spacing: 10) {
                             // Randomize Button
                             Button(action: hapticRandomize) {
@@ -103,8 +93,7 @@ struct ControlPanelLayout: View {
                                     .padding(.vertical, 8)
                                     .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(DimmingGlassButtonStyle())
-                            .disabled(isSorting)
+                            .buttonStyle(PanelButtonStyle())
                             .accessibilityLabel("Randomize Button")
 
                             Button(action: hapticStepSorting) {
@@ -112,29 +101,16 @@ struct ControlPanelLayout: View {
                                     .padding(.vertical, 8)
                                     .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(DimmingGlassButtonStyle())
-                            .disabled(isSorting)
+                            .buttonStyle(PanelButtonStyle())
                             .accessibilityLabel("Step Button")
 
-                            // Start/Pause Sorting Button
-                            if isSorting {
-                                Button(action: hapticPauseSorting) {
-                                    Text("Pause")
-                                        .padding(.vertical, 8)
-                                        .frame(maxWidth: .infinity)
-                                }
-                                .buttonStyle(.glass)
-                                .tint(.red)
-                                .accessibilityLabel("Pause Button")
-                            } else {
-                                Button(action: hapticStartSorting) {
-                                    Text(isPaused ? "Resume" : "Start")
-                                        .padding(.vertical, 8)
-                                        .frame(maxWidth: .infinity)
-                                }
-                                .buttonStyle(.glassProminent)
-                                .accessibilityLabel(isPaused ? "Resume Button" : "Start Button")
+                            Button(action: hapticStartSorting) {
+                                Text(isPaused ? "Resume" : "Start")
+                                    .padding(.vertical, 8)
+                                    .frame(maxWidth: .infinity)
                             }
+                            .buttonStyle(.glassProminent)
+                            .accessibilityLabel(isPaused ? "Resume Button" : "Start Button")
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -146,14 +122,10 @@ struct ControlPanelLayout: View {
                             Image(systemName: "chart.bar.fill")
                                 .frame(width: 28)
                                 .accessibilityHidden(true)
-                                .opacity(isSorting ? 0.5 : 1)
                             Slider(value: $arraySize, in: AppConstants.BarGeneration.arraySizeRange, step: 1)
                                 .accessibilityLabel("Array Size Slider")
-                                .disabled(isSorting)
-                                .opacity(isSorting ? 0.5 : 1)
                             Text("\(Int(arraySize))")
                                 .frame(width: 40, alignment: .trailing)
-                                .opacity(isSorting ? 0.5 : 1)
                         }
                         .padding(.bottom, geometry.size.height/16)
                         
@@ -188,9 +160,7 @@ struct ControlPanelLayout: View {
                         Toggle(isOn: $isUniformDistribution) {
                             Text("Uniform Distribution")
                                 .padding(.trailing, 15)
-                                .opacity(isSorting ? 0.5 : 1)
                         }
-                        .disabled(isSorting)
                         .accessibilityLabel("Distribution Toggle")
                     }
                     .frame(maxWidth: .infinity)
@@ -224,9 +194,7 @@ struct ControlPanelPreviewWrapper: View {
             selectedAlgorithm: $selectedAlgorithm,
             onRandomize: {},
             onStartSorting: {},
-            onPauseSorting: {},
             onStepSorting: {},
-            isSorting: false,
             isPaused: false
         )
         .frame(width: width, height: height)
