@@ -22,6 +22,27 @@ struct SortRun {
         steps.filter { !$0.arrayIndices.allSatisfy(input.indices.contains) }
     }
 
+    /// The bars marked sorted, in order.
+    var markedSorted: [Int] {
+        steps.compactMap { step in
+            if case .markSorted(let i) = step { i } else { nil }
+        }
+    }
+
+    /// Bars marked sorted before they held the value they end up with.
+    var barsMarkedTooEarly: [Int] {
+        var bars = input
+        return steps.compactMap { step in
+            switch step {
+            case .swap(let i, let j): bars.swapAt(i, j)
+            case .merge(let i, let value): bars[i] = value
+            case .markSorted(let i): return bars[i] == output[i] ? nil : i
+            case .compare, .bucket, .completed: break
+            }
+            return nil
+        }
+    }
+
     /// Comparisons made right after a swap moved a bar left that don't include that bar.
     var comparisonsMissingTheMovedBar: [SortingStep<Int>] {
         zip(steps, steps.dropFirst()).compactMap { previous, next in

@@ -1,6 +1,6 @@
 # Sorting Visualizer
 
-SwiftUI iOS hobby app that animates 12 sorting algorithms as bars, with optional tones and haptics. No dependencies, no persistence, no network. Bundle ID `com.route12b.SortingVisualizerApp`.
+SwiftUI iOS hobby app that animates 13 sorting algorithms as bars, with optional tones and haptics. No dependencies, no persistence, no network. Bundle ID `com.route12b.SortingVisualizerApp`.
 
 ## Specs
 
@@ -58,7 +58,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 
 1. New file in `Algorithms/` following the contract above.
 2. `SortingAlgorithmType`: add the case, its `description`, and its `getSortingFunction` mapping. The tests pick up the new case automatically. The picker sorts by name, so the order of cases doesn't matter.
-3. Add it to the list in `README.md`. The About page counts the cases itself, so `AboutViewTests` will fail on purpose: update the expected "12" there.
+3. Add it to the list in `README.md`. The About page counts the cases itself, so `AboutViewTests` will fail on purpose: update the expected count there.
 
 ## Tests
 

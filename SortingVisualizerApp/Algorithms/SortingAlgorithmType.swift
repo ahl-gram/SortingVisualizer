@@ -21,6 +21,7 @@ enum SortingAlgorithmType: String, CaseIterable, Identifiable {
     case shell = "Shell Sort"
     case cube = "Cube Sort"
     case bogo = "Bogo Sort"
+    case cocktailShaker = "Cocktail Shaker Sort"
 
     var id: String { self.rawValue }
     
@@ -50,6 +51,8 @@ enum SortingAlgorithmType: String, CaseIterable, Identifiable {
             return "A simplified version of Cube Sort that works by dividing an array into small 'cubes', sorting each 'cube', and then merging the 'cubes' back together. Average time complexity: O(n log n)"
         case .bogo:
             return "A highly inefficient sorting algorithm used for educational or humorous purposes. It works by repeatedly shuffling the array until it happens to be sorted. Average time complexity: O(n!)"
+        case .cocktailShaker:
+            return "A bubble sort that works in both directions. One pass carries the largest element to the end, and the next carries the smallest to the start, so the sorted part grows from both ends. Average time complexity: O(n²)"
         }
     }
 
@@ -80,6 +83,8 @@ enum SortingAlgorithmType: String, CaseIterable, Identifiable {
             return CubeSort.sort
         case .bogo:
             return BogoSort.sort
+        case .cocktailShaker:
+            return CocktailShakerSort.sort
         }
     }
 }
