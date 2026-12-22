@@ -6,6 +6,7 @@ struct BarsView: View {
     let counts: OperationCounts
     /// Shown with the counts while the algorithm menu is hidden.
     var algorithmName: String?
+    let theme: Theme
     let safeAreaInsets: EdgeInsets
 
     var body: some View {
@@ -18,7 +19,8 @@ struct BarsView: View {
                         value: bar.value,
                         height: layout.height(forValue: bar.value),
                         state: bar.state,
-                        width: layout.barWidth
+                        width: layout.barWidth,
+                        theme: theme
                     )
                 }
             }
@@ -47,6 +49,7 @@ struct BarsView: View {
         bars: (1...25).map { SortingBar(value: $0 * 20) },
         counts: OperationCounts(),
         algorithmName: "Quick Sort",
+        theme: .rainbow,
         safeAreaInsets: EdgeInsets()
     )
 }

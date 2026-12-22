@@ -3,6 +3,7 @@ import SwiftUI
 /// Takes the control panel's place while a sort runs, so the bars get most of the screen (`specs/look-and-feel.md`).
 struct SlimStrip: View {
     @Binding var animationSpeed: Double
+    @Binding var theme: Theme
     var onPauseSorting: () -> Void
 
     var body: some View {
@@ -25,6 +26,8 @@ struct SlimStrip: View {
             Text("\(Int(animationSpeed))x")
                 .monospacedDigit()
                 .frame(width: 40, alignment: .trailing)
+
+            ThemeButton(theme: $theme)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
@@ -35,5 +38,5 @@ struct SlimStrip: View {
 }
 
 #Preview("Landscape", traits: .landscapeLeft) {
-    SlimStrip(animationSpeed: .constant(12), onPauseSorting: {})
+    SlimStrip(animationSpeed: .constant(12), theme: .constant(.rainbow), onPauseSorting: {})
 }

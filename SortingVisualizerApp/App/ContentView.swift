@@ -28,7 +28,7 @@ struct ContentView: View {
 
             VStack(spacing: 0) {
                 if !showsStrip {
-                    TitleBar(onShowAbout: {
+                    TitleBar(theme: $viewModel.theme, onShowAbout: {
                         withAnimation(.spring()) {
                             showAboutView = true
                             HapticManager.shared.buttonTap()
@@ -44,7 +44,7 @@ struct ContentView: View {
                 bars
 
                 if showsStrip {
-                    SlimStrip(animationSpeed: $animationSpeed, onPauseSorting: viewModel.pauseSorting)
+                    SlimStrip(animationSpeed: $animationSpeed, theme: $viewModel.theme, onPauseSorting: viewModel.pauseSorting)
                         .padding(.top, 4)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
@@ -73,7 +73,7 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $showAboutView) {
-            AboutView(isPresented: $showAboutView)
+            AboutView(isPresented: $showAboutView, theme: viewModel.theme)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
                 .presentationContentInteraction(.scrolls)
@@ -92,6 +92,7 @@ struct ContentView: View {
                 bars: viewModel.bars,
                 counts: viewModel.counts,
                 algorithmName: showsStrip ? viewModel.selectedAlgorithm.rawValue : nil,
+                theme: viewModel.theme,
                 safeAreaInsets: safeAreaInsets
             )
         }

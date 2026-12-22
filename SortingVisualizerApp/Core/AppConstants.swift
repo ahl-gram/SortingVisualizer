@@ -100,6 +100,9 @@ enum AppConstants {
         /// Default distribution type (uniform or not)
         static let isUniformDistribution: Bool = false
 
+        /// Theme when the app opens
+        static let theme: Theme = .rainbow
+
         /// Sound when the app opens
         static let sound: SoundSetting = .medium
     }

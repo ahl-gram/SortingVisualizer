@@ -36,6 +36,7 @@ A SwiftUI-based iOS application that provides an interactive and educational vis
 - **Real-time Visualization**:
   - Live counters show the comparisons and array accesses a sort has made
   - Color-coded bars show the sorting process in action
+  - Three themes, each with its own look and sound: Rainbow, Neon and Classic
   - See comparisons, swaps, and sorted elements with distinct visual feedback
   - Watch how each algorithm approaches the sorting problem differently
 
