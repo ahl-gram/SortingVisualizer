@@ -102,4 +102,4 @@ plays a sort without naming it.
 ## Current constraints
 
 `CLAUDE.md` describes the app as iPhone only and landscape only. iPad, Mac and portrait would each change
-that, so each needs a ruling first. It also says the app has no persistence, which is true until #94 is built.
+that, so each needs a ruling first. The app saves its settings (#94) and nothing else.

@@ -105,5 +105,8 @@ enum AppConstants {
 
         /// Sound when the app opens
         static let sound: SoundSetting = .medium
+
+        /// Algorithm when the app opens
+        static let algorithm: SortingAlgorithmType = .bubble
     }
 } 
