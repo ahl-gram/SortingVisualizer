@@ -106,9 +106,7 @@ struct ContentView: View {
                         }
                     }
                     
-                    Spacer(minLength: 10)
-                    
-                    // Control panel
+                    // Control panel, touching the bars so they stand on it
                     ControlPanelLayout(
                         arraySize: $arraySize,
                         animationSpeed: $animationSpeed,
