@@ -7,7 +7,7 @@ struct DimmingGlassButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 4)
             .padding(.vertical, 7)
             .contentShape(.capsule)
             .glassEffect(.regular.interactive(isEnabled), in: .capsule)
