@@ -1,9 +1,6 @@
 New in 1.3.0: a new sound.
 
-- At high speed the tones now overlap and blend together, instead of playing one at a time.
-- Choose how long each tone lasts: Short, Medium or Long. Off is there too.
-- Sound is now on when the app opens. It still respects the silent switch and plays alongside your music.
-- A wider range of notes, so tall and short bars are easier to tell apart by ear.
-- Radix Sort and Bucket Sort now play each bar at its own pitch.
-- The bars now stand on the control panel, with a little more room.
-- Fixed: the algorithm menu is back in alphabetical order, disabled buttons are readable in light mode, and the Randomize label fits on iPhone SE.
+- Tones now blend together as a sort speeds up.
+- Choose short, medium or long tones, or turn sound off.
+- Sound is now on when the app opens. The silent switch still mutes it.
+- Layout and readability improvements, and bug fixes.
