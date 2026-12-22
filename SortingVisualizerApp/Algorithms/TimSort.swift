@@ -120,7 +120,7 @@ enum TimSort {
             
             // Compare elements and shift as needed
             while j >= 0 {
-                guard await onStep(.compare(j, i), arr) else { return nil }
+                guard await onStep(.compare(j, j + 1), arr) else { return nil }
                 
                 if arr[j] > key {
                     arr[j + 1] = arr[j]

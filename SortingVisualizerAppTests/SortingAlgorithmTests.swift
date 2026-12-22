@@ -34,6 +34,15 @@ struct SortingAlgorithmTests {
         }
     }
 
+    /// These sorts swap one bar left until it is in place, so every comparison on the way is of that bar.
+    @Test(arguments: [SortingAlgorithmType.insertion, .shell, .tim, .cube])
+    func comparesTheBarBeingPlaced(_ algorithm: SortingAlgorithmType) async {
+        for input in TestInputs.inputs(for: algorithm) {
+            let run = await SortRun.record(algorithm, on: input)
+            #expect(run.comparisonsMissingTheMovedBar.isEmpty, "input: \(input)")
+        }
+    }
+
     @Test(arguments: SortingAlgorithmType.allCases)
     func replayingTheStepsGivesTheReturnedArray(_ algorithm: SortingAlgorithmType) async throws {
         for input in TestInputs.inputs(for: algorithm) {

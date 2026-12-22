@@ -51,6 +51,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 - **The animator ignores the array passed to the callback** (`{ step, _ in ... }`) and rebuilds the picture from steps alone. Any value write that is not a swap must be reported as `.merge(index, newValue)`, or the bars drift out of sync with the real array.
 - `.swap(i, i)` only republishes the bars. It writes no value.
 - `.bucket(index, bucketIndex)` highlights a bar during distribution (radix and bucket sort).
+- `.compare(i, j)` highlights and sounds the bars at those positions now. A sort that swaps a bar left as it compares must report the bar's current position, not where it started.
 - `.compare(i, i)` leaves the bar highlighted instead of resetting it (QuickSort uses it to mark the pivot). Only a later compare that includes that bar clears it, so use it only when one is guaranteed to follow. Cube Sort once lit whole chunks this way.
 
 ## Adding an algorithm
@@ -61,7 +62,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 
 ## Tests
 
-`SortingVisualizerAppTests/SortingAlgorithmTests.swift` runs every `SortingAlgorithmType` case through `getSortingFunction` on seeded inputs (`TestInputs.swift`) and checks the contract above: sorted output, `.completed` once and last, indices in bounds, and steps that replay (swaps and merges only, as `SortingAnimator` draws them) to the returned array. A new enum case is covered automatically. Bogo Sort only gets arrays of 4 or fewer elements.
+`SortingVisualizerAppTests/SortingAlgorithmTests.swift` runs every `SortingAlgorithmType` case through `getSortingFunction` on seeded inputs (`TestInputs.swift`) and checks the contract above: sorted output, `.completed` once and last, indices in bounds, and steps that replay (swaps and merges only, as `SortingAnimator` draws them) to the returned array. Insertion, Shell, Tim and Cube Sort must also keep comparing the bar they are placing. A new enum case is covered automatically. Bogo Sort only gets arrays of 4 or fewer elements.
 
 - A trap inside an algorithm crashes the whole test process, and Xcode blames every test running at that moment. Find the real culprit in the simulator crash report (`~/Library/Logs/DiagnosticReports/SortingVisualizerApp-*.ips`).
 - `StopSignalTests` stops each run at every step in turn and checks no call follows.
