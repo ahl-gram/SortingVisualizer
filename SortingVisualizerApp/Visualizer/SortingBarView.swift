@@ -17,11 +17,12 @@ struct SortingBarView: View {
     var body: some View {
         let style = theme.barStyle(for: state, value: value)
         let fade = theme.fadeDuration(to: state)
+        // Classic's fades and moves have always taken the same time, and every theme moves like Classic
+        let moveDuration = Theme.classic.fadeDuration(to: state)
 
         Rectangle()
             .fill(LinearGradient(colors: [style.leading, style.trailing], startPoint: .leading, endPoint: .trailing))
             .overlay(Color.white.opacity(style.whiteness))
-            .frame(width: width, height: height)
             .shadow(color: style.glow, radius: style.glowRadius)
             .overlay(
                 Rectangle()
@@ -29,6 +30,10 @@ struct SortingBarView: View {
             )
             .animation(fade > 0 ? .easeInOut(duration: fade) : nil, value: state)
             .animation(.easeInOut(duration: AppConstants.Animation.standardDuration), value: theme)
+            // Keeps the color's timing off the bar's place and height, which would jump when the color doesn't fade
+            .geometryGroup()
+            .frame(width: width, height: height)
+            .animation(.easeInOut(duration: moveDuration), value: state)
             .accessibilityLabel("Value \(value), \(state.accessibilityDescription)")
     }
 }
