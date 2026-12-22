@@ -1,4 +1,5 @@
 import Foundation
+@testable import SortingVisualizerApp
 
 /// What the sound tests measure in a stretch of samples.
 extension [Float] {
@@ -19,5 +20,12 @@ extension [Float] {
             return (sum.0 + Double(sample.element) * cos(angle), sum.1 + Double(sample.element) * sin(angle))
         }
         return Float(2 * (re * re + im * im).squareRoot() / Double(count))
+    }
+}
+
+extension ToneMixer {
+    /// At 48 kHz.
+    mutating func render(seconds: Float) -> [Float] {
+        (0..<Int((seconds * 48_000).rounded())).map { _ in nextSample() }
     }
 }

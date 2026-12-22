@@ -7,6 +7,7 @@ class AudioManager {
     /// Shared with the audio thread, which draws samples from it.
     private let mixer: OSAllocatedUnfairLock<ToneMixer>
     private(set) var sound: SoundSetting = .off
+    private(set) var instrument: Instrument = .sine
 
     var isAudioEnabled: Bool { sound != .off }
 
@@ -35,7 +36,7 @@ class AudioManager {
     func playTone(forValue value: Int) {
         guard isAudioEnabled, startEngineIfStopped() else { return }
         mixer.withLock {
-            $0.start(frequency: Self.frequency(forValue: value), duration: sound.toneDuration)
+            $0.start(frequency: Self.frequency(forValue: value), instrument: instrument, shape: instrument.shape(for: sound))
         }
     }
 
@@ -52,6 +53,11 @@ class AudioManager {
         if sound == .off {
             mixer.withLock { $0.fadeOut() }
         }
+    }
+
+    /// Tones already playing keep their own instrument.
+    func setInstrument(_ instrument: Instrument) {
+        self.instrument = instrument
     }
 
     func cleanup() {

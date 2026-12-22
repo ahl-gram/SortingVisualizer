@@ -1,21 +1,36 @@
 import Foundation
 
 /// Mixes the tones playing now, sample by sample. Each tone fades in and out, and the more that play
-/// the quieter each gets, so together they never pass `AppConstants.Audio.volume` and never click.
+/// the quieter each gets, so together they never pass their instrument's volume and never click.
 struct ToneMixer {
     private struct Tone {
-        let radiansPerFrame: Float
-        let fadeFrames: Int
-        var length: Int
+        let instrument: Instrument
+        let wave: Waveform
+        let cyclesPerFrame: Double
+        let secondsPerFrame: Float
+        let attackFrames: Float
+        let releaseFrames: Float
+        /// How many frames a ringing tone takes to fall to about a third of its loudness.
+        let decayFrames: Float?
+        let length: Int
         var frame = 0
+        /// Set once the tone has been told to stop early.
+        var cut: (start: Int, frames: Int)?
 
-        /// 0 at both ends, 1 once faded in. A tone cut short still fades from wherever it is.
+        var isOver: Bool {
+            frame >= length || cut.map { frame >= $0.start + $0.frames } ?? false
+        }
+
+        /// 0 at both ends. A tone cut short still fades from wherever it is.
         var envelope: Float {
-            min(1, Float(min(frame, length - frame)) / Float(fadeFrames))
+            var level = min(1, Float(frame) / attackFrames, Float(length - frame) / releaseFrames)
+            if let decayFrames { level *= exp(-Float(frame) / decayFrames) }
+            if let cut { level *= max(0, 1 - Float(frame - cut.start) / Float(cut.frames)) }
+            return level
         }
 
         var sample: Float {
-            envelope * sin(radiansPerFrame * Float(frame))
+            wave.sample(cycles: cyclesPerFrame * Double(frame), seconds: secondsPerFrame * Float(frame))
         }
     }
 
@@ -24,27 +39,34 @@ struct ToneMixer {
 
     init(sampleRate: Double) {
         self.sampleRate = sampleRate
-        // The audio thread must not wait on memory, so make room for every tone now
+        // The audio thread must not wait on memory or long sums, so make room for every tone and work out the waves now
         tones.reserveCapacity(AppConstants.Audio.maxTones)
+        SquareWave.prepare()
     }
 
     var toneCount: Int { tones.count }
 
-    /// `duration` in seconds. Dropped if `maxTones` are already playing.
-    mutating func start(frequency: Float, duration: Float) {
-        let length = Int(Double(duration) * sampleRate)
+    /// Dropped if `maxTones` are already playing.
+    mutating func start(frequency: Float, instrument: Instrument = .sine, shape: ToneShape) {
+        let length = frames(shape.length)
         guard length > 0, tones.count < AppConstants.Audio.maxTones else { return }
         tones.append(Tone(
-            radiansPerFrame: 2 * .pi * frequency / Float(sampleRate),
-            fadeFrames: max(1, min(maxFadeFrames, length / 4)),
+            instrument: instrument,
+            wave: instrument.waveform(frequency: frequency),
+            cyclesPerFrame: Double(frequency) / sampleRate,
+            secondsPerFrame: Float(1 / sampleRate),
+            attackFrames: Float(max(1, frames(shape.attack))),
+            releaseFrames: Float(max(1, frames(shape.release))),
+            decayFrames: shape.decay.map { Float(max(1, frames($0))) },
             length: length
         ))
     }
 
     /// Ends every tone within the longest fade.
     mutating func fadeOut() {
-        for index in tones.indices {
-            tones[index].length = min(tones[index].length, tones[index].frame + tones[index].fadeFrames)
+        let fade = frames(AppConstants.Audio.maxFadeDuration)
+        for index in tones.indices where tones[index].cut == nil {
+            tones[index].cut = (tones[index].frame, fade)
         }
     }
 
@@ -53,16 +75,17 @@ struct ToneMixer {
         var total: Float = 0
         var playing: Float = 0
         for index in tones.indices {
-            total += tones[index].sample
-            playing += tones[index].envelope
+            let envelope = tones[index].envelope
+            total += tones[index].instrument.volume * envelope * tones[index].sample
+            playing += envelope
             tones[index].frame += 1
         }
-        tones.removeAll { $0.frame >= $0.length }
+        tones.removeAll(where: \.isOver)
         // Counting a tone by its fade makes the volume glide as tones come and go
-        return AppConstants.Audio.volume * total / max(1, playing)
+        return total / max(1, playing)
     }
 
-    private var maxFadeFrames: Int {
-        Int(Double(AppConstants.Audio.maxFadeDuration) * sampleRate)
+    private func frames(_ seconds: Float) -> Int {
+        Int(Double(seconds) * sampleRate)
     }
 }
