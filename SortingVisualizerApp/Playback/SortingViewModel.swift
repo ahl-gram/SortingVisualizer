@@ -16,22 +16,28 @@ class SortingViewModel: ObservableObject {
     @Published private(set) var isPaused: Bool = false
     /// What the current or last sort has done so far. Reset when a sort starts, kept after it finishes.
     @Published private(set) var counts = OperationCounts()
-    @Published var sound: SoundSetting = AppConstants.DefaultValues.sound {
+    @Published var settings: SavedSettings {
         didSet {
-            audioManager.setSound(sound)
+            guard settings != oldValue else { return }
+            store?.save(settings)
+            applySound()
+            if settings.algorithm != oldValue.algorithm { restoreInput() }
         }
+    }
+
+    var sound: SoundSetting {
+        get { settings.sound }
+        set { settings.sound = newValue }
     }
     /// Changes the look at once, and the sound from the next tone. A running sort carries on.
-    @Published var theme: Theme = AppConstants.DefaultValues.theme {
-        didSet {
-            audioManager.setInstrument(theme.instrument)
-        }
+    var theme: Theme {
+        get { settings.theme }
+        set { settings.theme = newValue }
     }
     /// Picking another algorithm puts back the array the last sort started from, so both sort the same input.
-    @Published var selectedAlgorithm: SortingAlgorithmType = .bubble {
-        didSet {
-            if selectedAlgorithm != oldValue { restoreInput() }
-        }
+    var selectedAlgorithm: SortingAlgorithmType {
+        get { settings.algorithm }
+        set { settings.algorithm = newValue }
     }
 
     /// The sort is paused at its next step with no step granted, so its bars won't change until Step or Start.
@@ -49,11 +55,19 @@ class SortingViewModel: ObservableObject {
     }
     private var animationSpeed: Double = AppConstants.Animation.minAnimationSpeed
     private let audioManager: AudioManager
+    private let store: SettingsStore?
 
-    init(audioManager: AudioManager = AudioManager()) {
+    /// Without a store, nothing is remembered.
+    init(audioManager: AudioManager = AudioManager(), store: SettingsStore? = nil) {
         self.audioManager = audioManager
-        audioManager.setSound(sound)
-        audioManager.setInstrument(theme.instrument)
+        self.store = store
+        settings = store?.load() ?? SavedSettings()
+        applySound()
+    }
+
+    private func applySound() {
+        audioManager.setSound(settings.sound)
+        audioManager.setInstrument(settings.theme.instrument)
     }
     
     // MARK: - Public methods

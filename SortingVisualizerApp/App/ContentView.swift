@@ -8,10 +8,7 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var arraySize: Double = AppConstants.DefaultValues.arraySize
-    @State private var animationSpeed: Double = AppConstants.DefaultValues.animationSpeed
-    @State private var isUniformDistribution: Bool = AppConstants.DefaultValues.isUniformDistribution
-    @StateObject private var viewModel = SortingViewModel()
+    @StateObject private var viewModel = SortingViewModel(store: SettingsStore(defaults: .standard))
     @State private var safeAreaInsets: EdgeInsets = EdgeInsets()
     @State private var showAboutView: Bool = false
 
@@ -44,7 +41,7 @@ struct ContentView: View {
                 bars
 
                 if showsStrip {
-                    SlimStrip(animationSpeed: $animationSpeed, theme: $viewModel.theme, onPauseSorting: viewModel.pauseSorting)
+                    SlimStrip(animationSpeed: $viewModel.settings.animationSpeed, theme: $viewModel.theme, onPauseSorting: viewModel.pauseSorting)
                         .padding(.top, 4)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
@@ -57,16 +54,16 @@ struct ContentView: View {
             .persistentSystemOverlays(showsStrip ? .hidden : .automatic)
             .onAppear(perform: randomize)
             // Also runs on appear: skip it then, since onAppear has just made an array of this size
-            .task(id: arraySize) {
-                guard !viewModel.isSorting, viewModel.bars.count != Int(arraySize) else { return }
+            .task(id: viewModel.settings.arraySize) {
+                guard !viewModel.isSorting, viewModel.bars.count != Int(viewModel.settings.arraySize) else { return }
                 try? await Task.sleep(nanoseconds: 100_000_000) // 100ms debounce
                 guard !Task.isCancelled else { return }
                 randomize()
             }
-            .onChange(of: animationSpeed) { _, newSpeed in
+            .onChange(of: viewModel.settings.animationSpeed) { _, newSpeed in
                 viewModel.changeSpeed(to: newSpeed)
             }
-            .onChange(of: isUniformDistribution) {
+            .onChange(of: viewModel.settings.isUniformDistribution) {
                 // Don't update during sorting
                 guard !viewModel.isSorting else { return }
                 randomize()
@@ -101,14 +98,14 @@ struct ContentView: View {
     /// Touches the bars, so they stand on it.
     private var controlPanel: some View {
         ControlPanelLayout(
-            arraySize: $arraySize,
-            animationSpeed: $animationSpeed,
+            arraySize: $viewModel.settings.arraySize,
+            animationSpeed: $viewModel.settings.animationSpeed,
             sound: $viewModel.sound,
-            isUniformDistribution: $isUniformDistribution,
+            isUniformDistribution: $viewModel.settings.isUniformDistribution,
             selectedAlgorithm: $viewModel.selectedAlgorithm,
             onRandomize: randomize,
-            onStartSorting: { viewModel.startSorting(animationSpeed: animationSpeed) },
-            onStepSorting: { viewModel.stepSorting(animationSpeed: animationSpeed) },
+            onStartSorting: { viewModel.startSorting(animationSpeed: viewModel.settings.animationSpeed) },
+            onStepSorting: { viewModel.stepSorting(animationSpeed: viewModel.settings.animationSpeed) },
             isPaused: viewModel.isPaused
         )
         .padding(.horizontal, 5)
@@ -118,7 +115,10 @@ struct ContentView: View {
     }
 
     private func randomize() {
-        viewModel.randomizeArray(size: Int(arraySize), isUniformDistribution: isUniformDistribution)
+        viewModel.randomizeArray(
+            size: Int(viewModel.settings.arraySize),
+            isUniformDistribution: viewModel.settings.isUniformDistribution
+        )
     }
 }
 
