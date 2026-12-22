@@ -27,7 +27,24 @@ Run lanes from the repo root in a normal Terminal (`fastlane <lane>`). Claude's 
 If `beta` fails before the upload, just rerun it: the number is recomputed from App Store Connect every time. If it fails after the upload, at the tag, the build is already on TestFlight: tag it by hand with `git tag build-N && git push origin refs/tags/build-N`.
 
 ## What `release` changes in App Store Connect
-Only en-US **What's New** and the version's **release type** (manual). It also creates or renames the editable version and attaches the build. Name, subtitle, keywords, description, screenshots and App Review info stay hand-maintained. Deliver's metadata upload is deliberately off, because it also deletes App Review attachments.
+Only en-US **What's New** and the version's **release type** (manual). It also creates or renames the editable version and attaches the build. Name, subtitle, keywords, description, promotional text, screenshots, header and App Review info stay hand-maintained. Deliver's metadata upload is deliberately off, because it also deletes App Review attachments.
+
+## Store page images
+Upload these by hand on the version's page before step 6, because `release` submits in the same run. They're landscape and can't have an alpha channel, which simulator screenshots do have.
+
+| Where | Size | Notes |
+|---|---|---|
+| Screenshots: iPhone with Dynamic Island (**medium** display) | 2622 × 1206 | The one App Store Connect required for 1.3.0. |
+| Screenshots: iPhone with Dynamic Island (**large** display) | 2868 × 1320 | Optional. Filled too, so larger iPhones don't get scaled images. |
+| Header | 3840 × 1646, PNG | Optional, shown on iOS 27 and later. Keep the key art inside 1646 × 661 at (1097, 493), because the edges can be cropped. |
+| Search Results | | Left empty, so the screenshots show there. |
+
+- **"File dimensions are invalid"** means the images are the wrong size for that slot. View All Sizes (Media Manager) names each slot; Apple's screenshot specifications page lists its sizes.
+- Old screenshots stay in their slot until they're deleted, so check every slot when replacing a set.
+- The header is reviewed as part of the version, so the App Review page still says "1 Item". fastlane can't see the header: check it on the version's page.
+- **iPhone Duo** screenshots will be required from April 2027 for apps built with the iOS 27.1 SDK or later.
+
+To take screenshots, stage the app in a scratch copy of the repo with its sound off, never in this one. Run it on the iPhone 17 Pro Max simulator in dark mode and capture with `xcrun simctl io <device> screenshot --mask=ignored`, which gives the large size. Scale that down for the medium slot. In light mode the Dynamic Island shows up in some captures and not others.
 
 ## Credentials
 - **App Store Connect:** one **team** API key with the **App Manager** role. Developer can upload but can't submit. The `.p8` lives outside the repo in `~/.appstoreconnect/private_keys/`.
@@ -42,4 +59,5 @@ Only en-US **What's New** and the version's **release type** (manual). It also c
 - **Replacing a version that's in review with a newer one** works (done 2026-12-21, 1.1.1 → 1.2.0). Remove the version from review in App Store Connect (the banner's "remove this version from review" link, or Cancel Submission on the App Review page) and wait for **Developer Rejected**. Then run `release build:N` with the newer build: it renames the rejected version to the new `MARKETING_VERSION` instead of creating a second one. Review starts over. The pulled version is never released, so it gets no `vX.Y.Z` tag. If users skip it, add its changes to `release_notes.txt`.
 - **Build numbers:** next = max(highest uploaded build, live App Store build, local) + 1. TestFlight builds expire after 90 days, but they still count as uploaded. A TestFlight-only lookup would propose a number Apple rejects.
 - **Export compliance:** the app target sets `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` (there's no Info.plist file; Xcode generates it), which matches `USES_NON_EXEMPT_ENCRYPTION` in the Fastfile. Every past build declared false: the app does no networking. If that ever changes, update both together.
+- **precheck's "missing copyright year"** is a warning and doesn't block the submission (1.3.0). To clear it, put the year in the version's Copyright field.
 - `fastlane/README.md` isn't generated (`skip_docs`); this file is the documentation.
