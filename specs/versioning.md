@@ -16,8 +16,9 @@ credit (#35).
 
 **Ruled (2026-12-22):** 1.4.0 adds six of the original's algorithms (#19), listed in `specs/features.md`.
 
-**Proposed:** 2.0 is the relaunch that brings the themes (#20), so the release notes and any promotion
-have one big change to point at.
+**Ruled (2026-12-22):** 2.0 is the relaunch. It brings the themes and their sounds (#20), a bigger finish
+(#30), more room for the bars (#31) and remembered settings (#94), so the release notes and any promotion have
+one big change to point at.
 
 ## Milestones
 

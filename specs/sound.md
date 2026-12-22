@@ -6,11 +6,24 @@ How the code plays a tone, and the tests that pin it, are in `CLAUDE.md`.
 
 ## The tone
 
-**Ruled (2026-12-21): a soft sine wave, not the original's triangle wave with an ADSR envelope.**
-The owner prefers the softer sound. This is a deliberate departure from the original.
+**Ruled (2026-12-21): Classic plays a soft sine wave, not the original's triangle wave with an ADSR
+envelope.** The owner prefers the softer sound. This is a deliberate departure from the original.
+
+**Provisional (2026-12-22), #20: each theme has its own instrument.** Neon sounds like an old 8-bit game, and
+Rainbow like a marimba. In the owner's words: "Instead of playing with the pitch, could we use a different
+waveform? Classic stays with sine. Could we have Neon sound like an old 8-bit? And Rainbow could sound like a
+piano?" Both were chosen from sample clips. Neither has been heard in the app or on an iPhone.
+
+- **Marimba instead of piano:** a generated piano was turned down ("the piano doesn't [sound] very authentic"). Marimba was
+  then picked over recorded piano notes and a music box. Its notes are naturally short, which suits fast sorting,
+  and the app can generate them.
+- **The instruments are equally loud.** The clips were matched for loudness, so the choice was about the sound
+  alone.
 
 Whatever changes in this spec keeps the click-free tones and the audio session that `CLAUDE.md`'s
-Tests section describes (`ToneMixerTests`, `AudioManagerTests`).
+Tests section describes (`ToneMixerTests`, `AudioManagerTests`). `ToneMixerTests` measures a click against
+a sine wave, and the 8-bit and marimba waves are steeper than that by nature, so each instrument needs its own
+limit.
 
 ## What makes a tone (#16)
 
@@ -34,9 +47,8 @@ tones.
 
 **Ruled (2026-12-21), core:** pitch follows value, higher for a taller bar.
 
-**Provisional (2026-12-21), #20:** the **Classic** theme keeps a **smooth, continuous pitch**, like the
-original. The **enhanced themes snap pitch to a musical scale** (for example pentatonic), so every
-run sounds musical.
+**Ruled (2026-12-22), #20: the pitch is smooth and continuous in every theme**, like the original. The owner
+chose instruments over snapping the pitch to a musical scale.
 
 **Ruled (2026-12-22): tones run from 233 Hz to 1,325 Hz.** That is as wide in Hz as the original's
 120–1,212 Hz, but starts higher, because a sine wave has no overtones and low tones may be hard to
@@ -58,6 +70,9 @@ Medium, Long**, as segments in a single row that replaces the Sound Effects swit
 slider. Its symbol is in `specs/look-and-feel.md`.
 
 **Ruled (2026-12-21): the app opens on Medium**, so sound is on from the first sort. The silent switch
-still silences it.
+still silences it. Once settings are remembered (#94), this applies only until someone changes it.
 
 **Ruled (2026-12-22):** the lengths are about 30, 100 and 300 ms, ratified with the pitch range above.
+
+**Proposed, #20:** what Short, Medium and Long mean for the marimba. Its notes rang for 350 ms in the clip the
+owner chose, longer than Long.

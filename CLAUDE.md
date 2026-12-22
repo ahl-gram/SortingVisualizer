@@ -9,7 +9,7 @@ SwiftUI iOS hobby app that animates 18 sorting algorithms as bars, with optional
 | spec | what it holds | read it before |
 |---|---|---|
 | `specs/product-direction.md` | the goal, the two audiences, the recognizable core taken from the original, where the app falls short of that core, credit and licensing | any change to what the app does, looks like or sounds like |
-| `specs/sound.md` | the tone, what makes a tone, pitch and scales, tones running together | any change to audio |
+| `specs/sound.md` | the tone and each theme's instrument, what makes a tone, pitch, tones running together | any change to audio |
 | `specs/look-and-feel.md` | the polished iOS look, SF Symbols as the icon system, themes, the completion moment, screen space, accessibility | any change to an appearance or a motion |
 | `specs/features.md` | each feature and its status, from Step to showcase mode and recorded playback | starting a feature |
 | `specs/versioning.md` | how the version and build numbers go up, milestones, and what the `build-N` and `vX.Y.Z` tags mean | bumping a version, planning a release, or changing a lane |

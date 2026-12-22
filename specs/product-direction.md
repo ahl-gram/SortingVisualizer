@@ -20,7 +20,7 @@ have never seen them and need extra color, sound, or pizzazz to want to stay and
 sorted."
 
 Themes keep both audiences happy (`specs/look-and-feel.md`). A **Classic** theme is a clean nod to
-the original. The enhanced themes add the color, motion and musical sound that newcomers need to
+the original. Rainbow and Neon add the color, motion and sounds of their own that newcomers need to
 stay and watch.
 
 ## The recognizable core

@@ -23,26 +23,39 @@ for speed, one symbol per slider.
 
 ## Bar colors
 
-**Ruled (2026-12-22): a blue bar is in its final place, in every sort.** A sort that can't tell a bar
-is final until the end, such as Insertion Sort, shows no blue until then.
+**Ruled (2026-12-22): a bar is marked finished only in its final place, in every sort and every theme.** A
+sort that can't tell a bar is final until the end, such as Insertion Sort, marks none until then. The mark is
+blue in Classic and Neon, and a glow in Rainbow (Themes, below).
 
 **Ruled (2026-12-22): About explains the bar colors.** In the owner's words: "We should add a section
-in About explaining what the different colors of the bars mean."
+in About explaining what the different colors of the bars mean." The colors differ by theme, so it explains
+the theme in use.
 
 ## Themes (#20)
 
-**Ruled (2026-12-21): there is a Classic theme and there are enhanced themes.** This is how the app
-serves both audiences.
+**Ruled (2026-12-22): three themes, Classic, Rainbow and Neon.** Classic is the nod to the original, and the
+other two add color, glow and motion. This is how the app serves both audiences. How each one sounds is in
+`specs/sound.md`.
 
-- **Classic** is a clean nod to the original: white bars on a dark background, smooth pitch, and
-  minimal effects. **Proposed:** a bar turns red for the step it is read or written, as in the
-  original, softened into a glow so it fits the Liquid Glass look.
-- **Enhanced themes** add color, glow and motion, and their sound snaps to a musical scale.
-  **Proposed examples:** a neon theme, and a rainbow theme where each bar's color comes from its
-  value, so the rainbow comes together as the array sorts.
+| | waiting | compared | given a new value | in its final place |
+|---|---|---|---|---|
+| **Classic** | white | green | purple | blue |
+| **Rainbow** | a color from its height | white flash | white flash | a soft, steady glow in its own color |
+| **Neon** | hot pink, glowing | neon green | neon purple | electric blue |
 
-**Proposed:** an enhanced theme is the default, so a newcomer gets the flair right away, and fans
-pick Classic.
+- **Classic. Ruled (2026-12-22):** it keeps the colors the app already has, with minimal effects. The original's
+  red for every bar touched was offered and turned down. Green and purple tell a comparison from a write.
+- **Rainbow. Provisional (2026-12-22):** the rainbow comes together as the array sorts. Green, purple and blue
+  are part of the rainbow, so what is happening to a bar shows as brightness instead. To check on a device:
+  whether the glow can be seen on 100 thin bars.
+- **Neon. Provisional (2026-12-22):** the colors mean what they mean in Classic. To check on a device: whether
+  purple stands out against pink.
+
+**Provisional (2026-12-22): the app opens in Rainbow** until someone picks another theme, so a newcomer gets the
+flair right away, and fans pick Classic. This includes people who update from an older version.
+
+**Ruled (2026-12-22): the theme button is in the top right corner**, across from the info button. It shows
+`paintpalette` and opens a list of the three themes. It works while a sort runs.
 
 ## The completion moment (#30)
 
@@ -50,15 +63,21 @@ pick Classic.
 owner's words: "we always want that to play at top speed, regardless of what the speed was during the
 sort."
 
-**Proposed:** the end of a sort is where the app goes all out: the sweep, a burst of color, a
-closing chord. Whether and how the original does a final sweep is not on its page; see
+**Ruled (2026-12-22): 2.0 brings a bigger finish**, in each theme's own colors and sound.
+
+**Proposed:** what it looks and sounds like, for example the sweep, a burst of color and a closing chord. The
+owner picks from mock-ups. Whether and how the original does a final sweep is not on its page; see
 `specs/the-original.md`.
 
 ## Room for the bars (#31)
 
-**Proposed:** the bars are the product, so they get most of the screen. Today the title row and
-the control panel take more than half the height in landscape. The controls could collapse into a
-drawer while a sort runs, and come back with a tap.
+**Ruled (2026-12-22): 2.0 gives the bars more of the screen by tucking the controls away while a sort
+runs.** The bars are the product. Today the title row and the control panel take more than half the height in
+landscape.
+
+**Proposed:** what stays on screen, and how the controls come back, for example with a tap. The owner picks from
+mock-ups. Pause, the speed slider (#23) and the theme button all work during a sort, so each must stay within
+reach.
 
 ## Accessibility (#32)
 
