@@ -35,9 +35,10 @@ tones.
 original. The **enhanced themes snap pitch to a musical scale** (for example pentatonic), so every
 run sounds musical.
 
-**Provisional (2026-12-21): tones run from 233 Hz to 1,325 Hz.** That is as wide in Hz as the
-original's 120–1,212 Hz, but starts higher, because a sine wave has no overtones and low tones may be
-hard to hear on an iPhone speaker.
+**Ruled (2026-12-22): tones run from 233 Hz to 1,325 Hz.** That is as wide in Hz as the original's
+120–1,212 Hz, but starts higher, because a sine wave has no overtones and low tones may be hard to
+hear on an iPhone speaker. Ratified after listening to build 17 on an iPhone: "Sound is good on this
+build."
 
 ## Tones running together (#17)
 
@@ -56,5 +57,4 @@ slider. Its symbol is in `specs/look-and-feel.md`.
 **Ruled (2026-12-21): the app opens on Medium**, so sound is on from the first sort. The silent switch
 still silences it.
 
-**Provisional (2026-12-21):** the lengths start at about 30, 100 and 300 ms, to be tuned by ear on a
-device.
+**Ruled (2026-12-22):** the lengths are about 30, 100 and 300 ms, ratified with the pitch range above.
