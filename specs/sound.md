@@ -43,7 +43,7 @@ tones.
 
 **Provisional (2026-12-22), #30:** in Rainbow and Neon, a chord in the theme's own instrument follows the sweep. In the
 mock-up it was C major, its six notes started one after another, and it rang for almost 2 seconds. Classic plays
-no chord. It rings for as long at Short, Medium and Long, and in Neon the 8-bit notes die away too. The owner hasn't
+no chord. The chord rings for as long at Short, Medium and Long, and in Neon the 8-bit notes die away too. The owner hasn't
 heard Neon's yet.
 
 ## Pitch

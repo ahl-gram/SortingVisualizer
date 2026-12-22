@@ -20,6 +20,7 @@ struct SortingBarView: View {
 
         Rectangle()
             .fill(LinearGradient(colors: [style.leading, style.trailing], startPoint: .leading, endPoint: .trailing))
+            .overlay(Color.white.opacity(style.whiteness))
             .frame(width: width, height: height)
             .shadow(color: style.glow, radius: style.glowRadius)
             .overlay(

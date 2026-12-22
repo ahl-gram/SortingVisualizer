@@ -35,15 +35,17 @@ enum RainbowPalette {
     static func barStyle(for state: BarState, value: Int) -> BarStyle {
         let hue = hue(forValue: value)
         let glow = Color(hue: hue, saturation: glowSaturation, brightness: 1)
+        let waiting = Color(hue: hue, saturation: saturation, brightness: waitingBrightness)
+        let final = Color(hue: hue, saturation: saturation, brightness: 1)
         switch state {
         case .unsorted:
-            let color = Color(hue: hue, saturation: saturation, brightness: waitingBrightness)
-            return BarStyle(leading: color, trailing: color)
-        case .comparing, .merging, .completed:
-            return BarStyle(leading: .white, trailing: .white, glow: glow, glowRadius: 6)
+            return BarStyle(leading: waiting, trailing: waiting)
+        case .comparing, .merging:
+            return BarStyle(leading: waiting, trailing: waiting, whiteness: 1, glow: glow, glowRadius: 6)
+        case .completed:
+            return BarStyle(leading: final, trailing: final, whiteness: 1, glow: glow, glowRadius: 6)
         case .sorted:
-            let color = Color(hue: hue, saturation: saturation, brightness: 1)
-            return BarStyle(leading: color, trailing: color, glow: glow, glowRadius: 4)
+            return BarStyle(leading: final, trailing: final, glow: glow, glowRadius: 4)
         }
     }
 }
@@ -55,13 +57,15 @@ enum NeonPalette {
     static let purpleHue = 0.75
     static let blueHue = 0.56
 
+    private static let blue = Color(red: 0.05, green: 0.65, blue: 1)
+
     static func barStyle(for state: BarState) -> BarStyle {
         switch state {
         case .unsorted: tube(Color(red: 1, green: 0.08, blue: 0.55), glowRadius: 3)
         case .comparing: tube(Color(red: 0.25, green: 1, blue: 0.1), glowRadius: 6)
         case .merging: tube(Color(red: 0.6, green: 0.2, blue: 1), glowRadius: 6)
-        case .sorted: tube(Color(red: 0.05, green: 0.65, blue: 1), glowRadius: 4)
-        case .completed: tube(.white, glowRadius: 7)
+        case .sorted: tube(blue, glowRadius: 4)
+        case .completed: BarStyle(leading: blue, trailing: blue, whiteness: 1, glow: .white, glowRadius: 7)
         }
     }
 
