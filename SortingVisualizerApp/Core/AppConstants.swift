@@ -42,11 +42,17 @@ enum AppConstants {
     
     // MARK: - Audio Constants
     enum Audio {
-        /// Longest tone (seconds); faster speeds shorten tones so each ends before the next
+        /// How long a tone lasts (seconds), at every speed: at high speed tones overlap
         static let toneDuration: Float = 0.1
 
-        /// Share of the gap before the next tone that a shortened tone fills, leaving room for timing jitter
-        static let toneGapFraction: Float = 0.8
+        /// How much sound to hand the hardware at a time (seconds)
+        static let bufferDuration: TimeInterval = 0.005
+
+        /// Peak level of all the tones together, out of 1
+        static let volume: Float = 0.5
+
+        /// Most tones that sound at once; more are dropped
+        static let maxTones: Int = 32
 
         /// Longest fade-in and fade-out (seconds); a short tone fades over a quarter of its length each way
         static let maxFadeDuration: Float = 0.01

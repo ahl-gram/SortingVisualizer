@@ -1,4 +1,5 @@
 import AVFoundation
+import Testing
 @testable import SortingVisualizerApp
 
 extension AudioManager {
@@ -13,5 +14,18 @@ extension AudioManager {
             fatalError("Could not take the test's audio engine offline: \(error)")
         }
         return audioManager
+    }
+
+    var sampleRate: Double {
+        audioEngine.manualRenderingFormat.sampleRate
+    }
+
+    /// The next stretch of what a muted manager would have played, from its first channel.
+    func renderedSamples(seconds: Float) throws -> [Float] {
+        let frames = AVAudioFrameCount((Double(seconds) * sampleRate).rounded())
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: audioEngine.manualRenderingFormat, frameCapacity: frames))
+        #expect(try audioEngine.renderOffline(frames, to: buffer) == .success)
+        let channel = try #require(buffer.floatChannelData)[0]
+        return Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
     }
 }

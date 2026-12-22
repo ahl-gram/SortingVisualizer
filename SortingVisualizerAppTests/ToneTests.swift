@@ -52,7 +52,7 @@ struct ToneTests {
 private final class ToneRecorder: AudioManager {
     private(set) var values: [Int] = []
 
-    override func playTone(forValue value: Int, duration: Float) {
+    override func playTone(forValue value: Int) {
         values.append(value)
     }
 }
