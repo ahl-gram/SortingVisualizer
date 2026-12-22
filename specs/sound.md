@@ -20,8 +20,7 @@ value's pitch.
 **Ruled (2026-12-21), core:** **radix and bucket sort** also play a tone when a bar is distributed,
 as in the original, pitched by the bar's value like every other tone, not by its bucket number.
 
-**Provisional (2026-12-22):** Cube Sort plays a tone when a bar is filed into its bucket, for the same
-reason.
+**Proposed (2026-12-22):** Cube Sort also plays a tone when a bar is filed into its bucket.
 
 **Ruled (2026-12-21): a written value also plays a tone**, at its own pitch, so merge and radix sort
 have no silent stretches. This is a deliberate departure from the original, where only comparisons

@@ -54,12 +54,13 @@ enum CubeSort {
         return grown
     }
 
-    /// Where each part starts when parts of these sizes lie end to end. The bar there is the part's floor: its smallest.
+    /// Where each part starts when parts of these sizes lie end to end. The bar there is the part's floor:
+    /// its smallest, except in the first bucket, whose floor is never compared.
     private static func starts(of sizes: [Int], from start: Int) -> [Int] {
         sizes.dropLast().reduce(into: [start]) { $0.append($0[$0.count - 1] + $1) }
     }
 
-    /// Binary search. The first floor is never compared: a bar below every floor belongs there anyway. Returns nil if told to stop.
+    /// Binary search. A bar below every other floor belongs in the first part. Returns nil if told to stop.
     private static func lastFloor<T: Comparable>(
         of floors: [Int],
         notAbove key: Int,
