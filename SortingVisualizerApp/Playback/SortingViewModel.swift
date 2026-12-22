@@ -198,19 +198,18 @@ class SortingViewModel: ObservableObject {
     
     /// Waits for the step to be let through, counts it, and returns the speed to run it at.
     private func admit(_ step: SortingStep<Int>) async -> Double {
-        let speed = await speedOnceRunning(isBookkeeping: step.isBookkeeping)
+        await waitWhilePaused(isBookkeeping: step.isBookkeeping)
         if !Task.isCancelled {
             counts = counts.adding(step)
         }
-        return speed
+        return animationSpeed
     }
 
-    /// Waits while the sort is paused, unless Step lets one step through, then returns the speed to run at.
-    private func speedOnceRunning(isBookkeeping: Bool = false) async -> Double {
+    /// Returns at once unless the sort is paused. Then it waits for Start, or for Step to let one step through.
+    private func waitWhilePaused(isBookkeeping: Bool = false) async {
         while !gate.takeStep(isBookkeeping: isBookkeeping) && !Task.isCancelled {
             try? await Task.sleep(nanoseconds: AppConstants.Animation.pausePollInterval)
         }
-        return animationSpeed
     }
 
     /// Stepping onto the sort's last step plays the completion sweep, rather than holding before it.
@@ -220,7 +219,7 @@ class SortingViewModel: ObservableObject {
         isSorting = true
     }
 
-    /// Highlights bars in order from shortest to tallest with a sequential animation
+    /// Highlights bars in order from shortest to tallest, at top speed whatever speed the sort ran at
     private func playCompletionAnimation() async {
         // First, reset all bars to "sorted" state
         withAnimation(.easeInOut(duration: AppConstants.Animation.standardDuration)) {
@@ -229,11 +228,12 @@ class SortingViewModel: ObservableObject {
             }
         }
         
+        let barDelay = SortingAnimator.stepDelay(forSpeed: AppConstants.Animation.maxAnimationSpeed)
         let sortedIndices = bars.indices.sorted { bars[$0].value < bars[$1].value }
         
         // Highlight each bar in sequence from shortest to tallest
         for index in sortedIndices {
-            let baseDelay = SortingAnimator.stepDelay(forSpeed: await speedOnceRunning())
+            await waitWhilePaused()
 
             // Stop may have replaced the bars while this task slept
             guard !Task.isCancelled else { return }
@@ -245,7 +245,7 @@ class SortingViewModel: ObservableObject {
             audioManager.playTone(forValue: bars[index].value)
             
             // Wait before highlighting the next bar
-            try? await Task.sleep(nanoseconds: baseDelay)
+            try? await Task.sleep(nanoseconds: barDelay)
             guard !Task.isCancelled else { return }
             
             // Set back to sorted state
@@ -255,7 +255,8 @@ class SortingViewModel: ObservableObject {
         }
         
         // Final pause to appreciate the completed sort
-        try? await Task.sleep(nanoseconds: SortingAnimator.stepDelay(forSpeed: await speedOnceRunning()) * 2)
+        await waitWhilePaused()
+        try? await Task.sleep(nanoseconds: barDelay * 2)
     }
     
     deinit {

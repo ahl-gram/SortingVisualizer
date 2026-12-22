@@ -46,6 +46,10 @@ pick Classic.
 
 ## The completion moment (#30)
 
+**Provisional (2026-12-22): the sweep always plays at top speed**, whatever speed the sort ran at. In the
+owner's words: "we always want that to play at top speed, regardless of what the speed was during the
+sort."
+
 **Proposed:** the end of a sort is where the app goes all out: the sweep, a burst of color, a
 closing chord. Whether and how the original does a final sweep is not on its page; see
 `specs/the-original.md`.

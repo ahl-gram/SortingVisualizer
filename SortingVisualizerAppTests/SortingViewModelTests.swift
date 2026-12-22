@@ -33,6 +33,36 @@ struct SortingViewModelTests {
         #expect(viewModel.bars.allSatisfy { $0.state == .sorted })
     }
 
+    /// At the sort's own speed this sweep would take 3 seconds: half a second a bar, then a second at the end.
+    @Test func theSweepRunsAtTopSpeedHoweverSlowTheSortWas() async throws {
+        let viewModel = SortingViewModel(audioManager: .muted())
+        viewModel.selectedAlgorithm = .bubble
+        viewModel.bars = Self.bars(values: 1...4)
+        viewModel.startSorting(animationSpeed: AppConstants.Animation.minAnimationSpeed)
+        let sweepStarted = await waitUntil { viewModel.bars.contains { $0.state == .completed } }
+        try #require(sweepStarted, "completion sweep never started")
+
+        let start = ContinuousClock.now
+        let ended = await waitUntil { !viewModel.isSorting }
+
+        #expect(ended)
+        #expect(ContinuousClock.now - start < .seconds(1.5))
+    }
+
+    @Test func pausingTheSweepHoldsItUntilStartResumesIt() async throws {
+        let viewModel = try await viewModelInCompletionSweep()
+
+        viewModel.pauseSorting()
+        let held = await waitUntil { viewModel.isHoldingBeforeNextStep }
+        try #require(held, "the paused sweep never held")
+        #expect(viewModel.isPaused)
+
+        viewModel.startSorting(animationSpeed: Self.speed)
+        let ended = await waitUntil { !viewModel.isSorting }
+        #expect(ended)
+        #expect(!viewModel.isPaused)
+    }
+
     @Test func stopDuringTheCompletionSweepLeavesTheBarsUnsorted() async throws {
         let viewModel = try await viewModelInCompletionSweep()
         let sweep = try #require(viewModel.sortingTask)
