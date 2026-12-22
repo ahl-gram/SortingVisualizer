@@ -38,7 +38,7 @@ struct ReplayInputTests {
     }
 
     @Test func pickingAnotherAlgorithmDiscardsAPausedSortAndRestoresTheInput() async throws {
-        let viewModel = SortingViewModel()
+        let viewModel = SortingViewModel(audioManager: .muted())
         viewModel.selectedAlgorithm = .bubble
         viewModel.randomizeArray(size: Self.barCount)
         let input = Self.picture(viewModel.bars)
@@ -65,7 +65,7 @@ struct ReplayInputTests {
 
     /// A finished Bubble Sort, and the array it started from as the screen showed it.
     private static func viewModelAfterAFinishedSort() async throws -> (SortingViewModel, [String]) {
-        let viewModel = SortingViewModel()
+        let viewModel = SortingViewModel(audioManager: .muted())
         viewModel.selectedAlgorithm = .bubble
         viewModel.randomizeArray(size: barCount)
         let input = picture(viewModel.bars)

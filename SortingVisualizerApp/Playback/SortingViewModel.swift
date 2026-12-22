@@ -16,9 +16,9 @@ class SortingViewModel: ObservableObject {
     @Published private(set) var isPaused: Bool = false
     /// What the current or last sort has done so far. Reset when a sort starts, kept after it finishes.
     @Published private(set) var counts = OperationCounts()
-    @Published var isAudioEnabled: Bool = AppConstants.DefaultValues.isAudioEnabled {
+    @Published var sound: SoundSetting = AppConstants.DefaultValues.sound {
         didSet {
-            audioManager.setAudioEnabled(isAudioEnabled)
+            audioManager.setSound(sound)
         }
     }
     /// Picking another algorithm puts back the array the last sort started from, so both sort the same input.
@@ -42,7 +42,12 @@ class SortingViewModel: ObservableObject {
         }
     }
     private var animationSpeed: Double = AppConstants.Animation.minAnimationSpeed
-    private let audioManager = AudioManager()
+    private let audioManager: AudioManager
+
+    init(audioManager: AudioManager = AudioManager()) {
+        self.audioManager = audioManager
+        audioManager.setSound(sound)
+    }
     
     // MARK: - Public methods
     func randomizeArray(size: Int, isUniformDistribution: Bool = false) {

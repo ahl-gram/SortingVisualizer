@@ -14,7 +14,7 @@ struct SortingViewModelTests {
 
     @Test(arguments: [2, 10, 25, 99, 100])
     func uniformDistributionSpansTheWholeRangeWithoutRepeats(size: Int) {
-        let viewModel = SortingViewModel()
+        let viewModel = SortingViewModel(audioManager: .muted())
 
         viewModel.randomizeArray(size: size, isUniformDistribution: true)
 
@@ -69,7 +69,7 @@ struct SortingViewModelTests {
     }
 
     private func viewModelInCompletionSweep() async throws -> SortingViewModel {
-        let viewModel = SortingViewModel()
+        let viewModel = SortingViewModel(audioManager: .muted())
         viewModel.selectedAlgorithm = .bubble
         viewModel.bars = Self.bars(values: 1...Self.barCount)
         viewModel.startSorting(animationSpeed: Self.speed)
