@@ -10,7 +10,7 @@ How the code plays a tone, and the tests that pin it, are in `CLAUDE.md`.
 The owner prefers the softer sound. This is a deliberate departure from the original.
 
 Whatever changes in this spec keeps the click-free tones and the audio session that `CLAUDE.md`'s
-Tests section describes (`ToneLengthTests`, `ToneQueueTests`, `AudioManagerTests`).
+Tests section describes (`ToneMixerTests`, `AudioManagerTests`).
 
 ## What makes a tone (#16)
 

@@ -36,7 +36,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 
 ## Architecture: a three-stage pipeline
 
-**Folders** (by feature, under `SortingVisualizerApp/`): `App/` (entry point, `ContentView`, About), `Algorithms/` (the sorts, their registry and `SortingStep`), `Playback/` (view model, animator, step gate, counts, `SortingBar`), `Sound/` (`AudioManager`, `ToneQueue`), `Visualizer/` (bars, counters, control panel), `Core/` (constants, haptics and safe-area insets: only what several folders share).
+**Folders** (by feature, under `SortingVisualizerApp/`): `App/` (entry point, `ContentView`, About), `Algorithms/` (the sorts, their registry and `SortingStep`), `Playback/` (view model, animator, step gate, counts, `SortingBar`), `Sound/` (`AudioManager`, `ToneMixer`), `Visualizer/` (bars, counters, control panel), `Core/` (constants, haptics and safe-area insets: only what several folders share).
 
 1. **Algorithms** (`Algorithms/*.swift`): each is an `enum` with a pure generic `static func sort(array:onStep:) async -> [T]` that emits `SortingStep` values (`Algorithms/SortingStep.swift`). No UI imports.
 2. **`Playback/SortingAnimator.swift`** turns each step into bar state changes, animations, pauses and tones. Each step takes the current bars and returns new ones (`nil` = stop). Its `pause` parameter defaults to `Task.sleep`; tests pass a recorder to total the pauses without a clock.
@@ -74,9 +74,9 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 - `SortingViewModelTests` (top speed, 20 already-sorted bars) cover `stopSorting()` during the completion sweep.
 - `SortingAnimatorTests` also check that sound doesn't change how long steps pause (Bogo Sort excluded: its runs are random). They run each algorithm through `runSortingAlgorithm` at zero delay and check every published bars array: no bar added or lost, swaps move bars rather than values, at most 2 bars `.comparing` and 1 `.merging` at once, and at most 2 updates after a cancel. The cancel is made from inside an update, so nothing depends on timing.
 - `ToneTests` pin which steps make a sound (`specs/sound.md`: compares, buckets and merges, each at its bar's value) and the pitch of the shortest and tallest bars. The tones are recorded by a subclass of `AudioManager`, not played.
-- `ToneLengthTests` check every tone ends before the next can start, at every speed, and a short tone must still fade in and out (`AudioManagerTests`). A tone cut off mid-wave clicks, so `playTone` never cuts one: `ToneQueueTests` cover how a tone waits for the one playing, and how a burst (tones with no pause between them) drops all but two.
+- `ToneMixerTests` measure the mixed samples: overlapping tones all sound, each at its share of the volume; the total never passes `AppConstants.Audio.volume`; and no two neighboring samples jump further than the highest tone's own wave, because a jump is a click. That covers tones starting, ending, piling up and being switched off. Past `maxTones`, new tones are dropped, never cut off.
 - **Tests make no sound.** The simulator plays through the Mac's speakers, and even an audio output starting can click. `AudioManager` starts its engine only with the first tone, so a test with sound off starts none. A test that plays tones uses `AudioManager.muted()` (`MutedAudio.swift`): the same code, rendering offline instead of to the audio hardware.
-- `AudioManagerTests` check the session category is `.ambient` and that a tone restarts an engine the system stopped. What those are for (other apps' music keeps playing; sound survives a phone call) only shows on a real device.
+- `AudioManagerTests` check the session category is `.ambient`, that a tone restarts an engine the system stopped, and, on samples rendered offline, that quick tones sound together and that turning sound off fades them out. What those are for (other apps' music keeps playing; sound survives a phone call) only shows on a real device.
 - `AboutViewTests` pin the About text built from `AppConstants` and `OperationCounts` to its wording.
 
 ## Release

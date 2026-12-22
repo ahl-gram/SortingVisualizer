@@ -229,7 +229,6 @@ class SortingViewModel: ObservableObject {
         // Highlight each bar in sequence from shortest to tallest
         for index in sortedIndices {
             let baseDelay = SortingAnimator.stepDelay(forSpeed: await speedOnceRunning())
-            let toneDuration = AudioManager.toneDuration(fitting: baseDelay)
 
             // Stop may have replaced the bars while this task slept
             guard !Task.isCancelled else { return }
@@ -238,7 +237,7 @@ class SortingViewModel: ObservableObject {
             withAnimation(.easeInOut(duration: AppConstants.Animation.shortDuration)) {
                 bars[index].state = .completed
             }
-            audioManager.playTone(forValue: bars[index].value, duration: toneDuration)
+            audioManager.playTone(forValue: bars[index].value)
             
             // Wait before highlighting the next bar
             try? await Task.sleep(nanoseconds: baseDelay)

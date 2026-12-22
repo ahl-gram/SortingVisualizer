@@ -7,7 +7,6 @@ enum SortingAnimator {
 
     struct SortingParams {
         let stepDelay: UInt64
-        let toneDuration: Float
         let audioManager: AudioManager
         let updateBars: ([SortingBar]) -> Void
         let pause: (UInt64) async -> Void
@@ -28,7 +27,6 @@ enum SortingAnimator {
         func makeParams(atSpeed speed: Double) -> SortingParams {
             SortingParams(
                 stepDelay: stepDelay(forSpeed: speed),
-                toneDuration: toneDuration(forSpeed: speed),
                 audioManager: audioManager,
                 updateBars: updateBars,
                 pause: pause
@@ -57,11 +55,6 @@ enum SortingAnimator {
 
     static func stepDelay(forSpeed animationSpeed: Double) -> UInt64 {
         UInt64(Double(Durations.baseDelay) / animationSpeed)
-    }
-
-    /// Tones can come half a step apart: a compare plays one per bar.
-    static func toneDuration(forSpeed animationSpeed: Double) -> Float {
-        AudioManager.toneDuration(fitting: stepDelay(forSpeed: animationSpeed) / 2)
     }
 
     /// Returns the bars after the step, or nil when the sort should stop (cancelled or completed).
@@ -170,7 +163,7 @@ enum SortingAnimator {
         withAnimation(.spring(response: Durations.standardDuration, dampingFraction: Durations.mergeDamping)) {
             params.updateBars(updated)
         }
-        params.audioManager.playTone(forValue: value, duration: params.toneDuration)
+        params.audioManager.playTone(forValue: value)
         return updated
     }
 
@@ -188,6 +181,6 @@ enum SortingAnimator {
 
     @MainActor
     private static func playTone(forValue value: Int, params: SortingParams) {
-        params.audioManager.playTone(forValue: value, duration: params.toneDuration)
+        params.audioManager.playTone(forValue: value)
     }
 }
