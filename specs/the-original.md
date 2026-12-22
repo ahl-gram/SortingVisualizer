@@ -26,7 +26,7 @@ course at Karlsruhe in 2013, and calls it "primarily an educational tool".
   comparison's tone lasts).
 - **Algorithms** named on the page: TimSort, StoogeSort, Slowsort, Binary-Search Insertion Sort, Block
   Merge Sort (WikiSort), Cycle Sort, Dual-Pivot Quick Sort, LSD and MSD radix sort, and Quick Sort
-  with a choice of pivot rule. The page has no full list.
+  with a choice of pivot rule. The page has no full list: see below.
 - **Input types.** None are listed. When a user asked for more, the author replied: "I don't see
   much point in the input types".
 - **Why it exists.** The demo before it, a YouTube video, had a drawback: "Most importantly, it
@@ -34,10 +34,27 @@ course at Karlsruhe in 2013, and calls it "primarily an educational tool".
 - **How it spread.** Through YouTube videos, which the page says are published under a Creative
   Commons Attribution license.
 
+## Its full list of algorithms
+
+From the names in its source repository (`src/SortAlgo.cpp` at commit 5cfcaf7, read 2026-12-22): **32
+entries**.
+
+- **In this app (10):** Selection, Insertion, Merge, Quick (one of its five versions), Bubble, Shell, Heap,
+  Radix (LSD), Tim and Bogo Sort.
+- **Not in this app (22):**
+  - Exchange sorts: Cocktail Shaker, Gnome, Comb and Odd-Even Sort.
+  - Sorting networks: Batcher's Bitonic Sort and Batcher's Odd-Even Merge Sort.
+  - Radix Sort (MSD), Smooth Sort, Cycle Sort and Block Merge Sort (WikiSort).
+  - Other versions of sorts the app has: Binary Insertion Sort, iterative Merge Sort, and four Quick Sorts
+    (the original has LR pointers, LL pointers, ternary with each, and dual pivot).
+  - The C++ library's `std::sort`, `std::stable_sort` and `std::sort_heap`.
+  - Slow on purpose: Bozo, Stooge and Slow Sort.
+
+Bucket Sort and Cube Sort are this app's own: the original has neither.
+
 ## What the page doesn't say
 
-The page does not describe the end-of-sort sweep, the full list of algorithms, the input types, or
-any color other than red. **Confirm those from the source repository**
-(<https://github.com/bingmann/sound-of-sorting>) before treating them as facts about the original.
-Read the source to learn how it behaves, and never copy it (see `specs/product-direction.md`,
-Credit and licensing).
+The page does not describe the end-of-sort sweep, the input types, or any color other than red.
+**Confirm those from the source repository** (<https://github.com/bingmann/sound-of-sorting>) before
+treating them as facts about the original. Read the source to learn how it behaves, and never copy it
+(see `specs/product-direction.md`, Credit and licensing).
