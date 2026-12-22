@@ -10,7 +10,7 @@ A SwiftUI-based iOS application that provides an interactive and educational vis
   - Merge Sort (O(n log n))
   - Insertion Sort (O(n²))
   - Heap Sort (O(n log n))
-  - Radix Sort (O(nk))
+  - Radix Sort (LSD) (O(nk))
   - Tim Sort (simplified Timsort hybrid, O(n log n))
   - Bucket Sort (O(n+k))
   - Selection Sort (O(n²))

@@ -14,7 +14,7 @@ enum SortingAlgorithmType: String, CaseIterable, Identifiable {
     case merge = "Merge Sort"
     case insertion = "Insertion Sort"
     case heap = "Heap Sort"
-    case radix = "Radix Sort"
+    case radix = "Radix Sort (LSD)"
     case tim = "Tim Sort"
     case bucket = "Bucket Sort"
     case selection = "Selection Sort"
