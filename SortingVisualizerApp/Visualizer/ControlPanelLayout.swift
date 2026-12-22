@@ -194,7 +194,7 @@ struct ControlPanelLayout: View {
                     .frame(maxWidth: .infinity)
                 }
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, 6)
             .padding(.horizontal, 8)
             .glassEffect(.regular, in: .rect(cornerRadius: 10))
             .frame(width: geometry.size.width, height: geometry.size.height)
