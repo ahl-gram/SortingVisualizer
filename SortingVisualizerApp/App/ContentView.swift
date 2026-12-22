@@ -112,7 +112,7 @@ struct ContentView: View {
                     ControlPanelLayout(
                         arraySize: $arraySize,
                         animationSpeed: $animationSpeed,
-                        isAudioEnabled: $viewModel.isAudioEnabled,
+                        sound: $viewModel.sound,
                         isUniformDistribution: $isUniformDistribution,
                         selectedAlgorithm: $viewModel.selectedAlgorithm,
                         onRandomize: {

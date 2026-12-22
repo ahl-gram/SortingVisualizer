@@ -3,7 +3,7 @@ import SwiftUI
 struct ControlPanelLayout: View {
     @Binding var arraySize: Double
     @Binding var animationSpeed: Double
-    @Binding var isAudioEnabled: Bool
+    @Binding var sound: SoundSetting
     @Binding var isUniformDistribution: Bool
     @Binding var selectedAlgorithm: SortingAlgorithmType
     var onRandomize: () -> Void
@@ -167,12 +167,19 @@ struct ControlPanelLayout: View {
                         }
                         .padding(.bottom, geometry.size.height/16)
                         
-                        // Audio Toggle
-                        Toggle(isOn: $isAudioEnabled) {
-                            Text("Sound Effects")
-                                .padding(.trailing, 15)
+                        // Sound: off, or how long each tone lasts
+                        HStack {
+                            Image(systemName: "speaker.wave.2.fill")
+                                .frame(width: 28)
+                                .accessibilityHidden(true)
+                            Picker("Sound", selection: $sound) {
+                                ForEach(SoundSetting.allCases) { setting in
+                                    Text(setting.rawValue).tag(setting)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .accessibilityLabel("Sound")
                         }
-                        .accessibilityLabel("Sound Effects Toggle")
                         .padding(.bottom, geometry.size.height/16)
 
                         // Distribution Toggle
@@ -201,7 +208,7 @@ struct ControlPanelPreviewWrapper: View {
     @State private var arraySize: Double = AppConstants.DefaultValues.arraySize
     @State private var animationSpeed: Double = AppConstants.DefaultValues.animationSpeed
     @State private var isUniformDistribution: Bool = AppConstants.DefaultValues.isUniformDistribution
-    @State private var isAudioEnabled: Bool = AppConstants.DefaultValues.isAudioEnabled
+    @State private var sound: SoundSetting = AppConstants.DefaultValues.sound
     @State private var selectedAlgorithm: SortingAlgorithmType = .bubble
     var width: CGFloat
     var height: CGFloat
@@ -210,7 +217,7 @@ struct ControlPanelPreviewWrapper: View {
         ControlPanelLayout(
             arraySize: $arraySize,
             animationSpeed: $animationSpeed,
-            isAudioEnabled: $isAudioEnabled,
+            sound: $sound,
             isUniformDistribution: $isUniformDistribution,
             selectedAlgorithm: $selectedAlgorithm,
             onRandomize: {},

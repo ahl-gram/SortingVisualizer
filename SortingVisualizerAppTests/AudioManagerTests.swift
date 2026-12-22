@@ -25,7 +25,7 @@ struct AudioManagerTests {
 
     @Test func playingAToneRestartsAnEngineTheSystemStopped() {
         let audio = AudioManager.muted()
-        audio.setAudioEnabled(true)
+        audio.setSound(.medium)
         audio.audioEngine.stop()
 
         audio.playTone(forValue: AppConstants.BarGeneration.minHeight)
@@ -35,7 +35,7 @@ struct AudioManagerTests {
 
     @Test func aMutedManagerStillPlaysItsTones() {
         let audio = AudioManager.muted()
-        audio.setAudioEnabled(true)
+        audio.setSound(.medium)
 
         audio.playTone(forValue: AppConstants.BarGeneration.minHeight)
 
@@ -45,7 +45,7 @@ struct AudioManagerTests {
 
     @Test func tonesPlayedCloseTogetherSoundTogether() throws {
         let audio = AudioManager.muted()
-        audio.setAudioEnabled(true)
+        audio.setSound(.medium)
 
         audio.playTone(forValue: AppConstants.BarGeneration.minHeight)
         audio.playTone(forValue: AppConstants.BarGeneration.maxHeight)
@@ -59,11 +59,11 @@ struct AudioManagerTests {
 
     @Test func turningSoundOffFadesOutTheToneThatIsPlaying() throws {
         let audio = AudioManager.muted()
-        audio.setAudioEnabled(true)
+        audio.setSound(.medium)
         audio.playTone(forValue: AppConstants.BarGeneration.maxHeight)
         let before = try audio.renderedSamples(seconds: 0.03)
 
-        audio.setAudioEnabled(false)
+        audio.setSound(.off)
         let fade = try audio.renderedSamples(seconds: AppConstants.Audio.maxFadeDuration)
         let after = try audio.renderedSamples(seconds: 0.03)
 

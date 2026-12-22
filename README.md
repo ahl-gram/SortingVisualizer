@@ -22,7 +22,7 @@ A SwiftUI-based iOS application that provides an interactive and educational vis
 - **Interactive Controls**:
   - Adjust array size (10-100 elements) with a slider
   - Control animation speed (1x-20x) for faster or slower visualization, even while a sort runs
-  - Toggle audio feedback on/off
+  - Turn sound off, or choose short, medium or long tones
   - Choose between uniform and non-uniform data distribution
   - Start, pause, step, resume, and randomize arrays at any time
 
@@ -67,7 +67,7 @@ A SwiftUI-based iOS application that provides an interactive and educational vis
 2. Choose a sorting algorithm from the dropdown menu
 3. Use the "Array Size" slider to adjust the number of elements
 4. Use the "Animation Speed" slider to control the visualization speed
-5. Toggle audio feedback and distribution type as desired
+5. Choose the sound and distribution type you want
 6. Press "Randomize" to generate a new random array
 7. Press "Start" to begin the visualization
 8. Press "Pause" at any time to hold the sort where it is, and "Resume" to carry on from there

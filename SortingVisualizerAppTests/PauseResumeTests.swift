@@ -62,7 +62,7 @@ struct PauseResumeTests {
         let fast = SortingAnimator.stepDelay(forSpeed: Self.speed)
         let recorder = PauseRecorder()
         let audioManager = AudioManager()
-        audioManager.setAudioEnabled(false)
+        audioManager.setSound(.off)
 
         await SortingAnimator.runSortingAlgorithm(
             type: .bubble,
@@ -80,7 +80,7 @@ struct PauseResumeTests {
     }
 
     private func viewModelPausedAfterFirstPass() async throws -> SortingViewModel {
-        let viewModel = SortingViewModel()
+        let viewModel = SortingViewModel(audioManager: .muted())
         viewModel.selectedAlgorithm = .bubble
         viewModel.bars = (1...Self.barCount).reversed().map { SortingBar(value: $0 * 10) }
         viewModel.startSorting(animationSpeed: Self.speed)

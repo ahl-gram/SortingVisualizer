@@ -6,7 +6,9 @@ class AudioManager {
     private let toneSource: AVAudioSourceNode
     /// Shared with the audio thread, which draws samples from it.
     private let mixer: OSAllocatedUnfairLock<ToneMixer>
-    private(set) var isAudioEnabled: Bool = AppConstants.DefaultValues.isAudioEnabled
+    private(set) var sound: SoundSetting = .off
+
+    var isAudioEnabled: Bool { sound != .off }
 
     init() {
         audioEngine = AVAudioEngine()
@@ -33,7 +35,7 @@ class AudioManager {
     func playTone(forValue value: Int) {
         guard isAudioEnabled, startEngineIfStopped() else { return }
         mixer.withLock {
-            $0.start(frequency: Self.frequency(forValue: value), duration: AppConstants.Audio.toneDuration)
+            $0.start(frequency: Self.frequency(forValue: value), duration: sound.toneDuration)
         }
     }
 
@@ -44,9 +46,10 @@ class AudioManager {
         return AppConstants.Audio.baseFrequency + height * (AppConstants.Audio.maxFrequency - AppConstants.Audio.baseFrequency)
     }
 
-    func setAudioEnabled(_ enabled: Bool) {
-        isAudioEnabled = enabled
-        if !enabled {
+    /// Tones already playing keep their length, unless sound goes off: then they fade out.
+    func setSound(_ sound: SoundSetting) {
+        self.sound = sound
+        if sound == .off {
             mixer.withLock { $0.fadeOut() }
         }
     }

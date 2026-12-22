@@ -105,7 +105,7 @@ struct StepTests {
     }
 
     private static func bubbleSort(values: some Sequence<Int>) -> SortingViewModel {
-        let viewModel = SortingViewModel()
+        let viewModel = SortingViewModel(audioManager: .muted())
         viewModel.selectedAlgorithm = .bubble
         viewModel.bars = values.map { SortingBar(value: $0 * 10) }
         return viewModel

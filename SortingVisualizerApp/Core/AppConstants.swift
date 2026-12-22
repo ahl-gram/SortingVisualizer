@@ -43,7 +43,9 @@ enum AppConstants {
     // MARK: - Audio Constants
     enum Audio {
         /// How long a tone lasts (seconds), at every speed: at high speed tones overlap
-        static let toneDuration: Float = 0.1
+        static let shortTone: Float = 0.03
+        static let mediumTone: Float = 0.1
+        static let longTone: Float = 0.3
 
         /// How much sound to hand the hardware at a time (seconds)
         static let bufferDuration: TimeInterval = 0.005
@@ -93,7 +95,7 @@ enum AppConstants {
         /// Default distribution type (uniform or not)
         static let isUniformDistribution: Bool = false
 
-        /// Default status of the audio
-        static let isAudioEnabled: Bool = false
+        /// Sound when the app opens
+        static let sound: SoundSetting = .medium
     }
 } 
