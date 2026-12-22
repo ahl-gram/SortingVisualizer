@@ -23,6 +23,7 @@ enum SortingAlgorithmType: String, CaseIterable, Identifiable {
     case bogo = "Bogo Sort"
     case cocktailShaker = "Cocktail Shaker Sort"
     case gnome = "Gnome Sort"
+    case comb = "Comb Sort"
 
     var id: String { self.rawValue }
     
@@ -56,6 +57,8 @@ enum SortingAlgorithmType: String, CaseIterable, Identifiable {
             return "A bubble sort that works in both directions. One pass carries the largest element to the end, and the next carries the smallest to the start, so the sorted part grows from both ends. Average time complexity: O(n²)"
         case .gnome:
             return "Sorts like a gnome tidying a row of flower pots. It walks forward while neighbors are in order, and after each swap it steps back to check the one before. Average time complexity: O(n²)"
+        case .comb:
+            return "A bubble sort that starts by comparing elements far apart. The gap shrinks after each pass until it compares neighbors, so small elements near the end reach the front quickly. Worst-case time complexity: O(n²)"
         }
     }
 
@@ -90,6 +93,8 @@ enum SortingAlgorithmType: String, CaseIterable, Identifiable {
             return CocktailShakerSort.sort
         case .gnome:
             return GnomeSort.sort
+        case .comb:
+            return CombSort.sort
         }
     }
 }

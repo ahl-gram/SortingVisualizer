@@ -4,7 +4,7 @@ A SwiftUI-based iOS application that provides an interactive and educational vis
 
 ## Features
 
-- **Multiple Sorting Algorithms**: Visualize 14 different sorting algorithms:
+- **Multiple Sorting Algorithms**: Visualize 15 different sorting algorithms:
   - Bubble Sort (O(n²))
   - Quick Sort (O(n log n))
   - Merge Sort (O(n log n))
@@ -19,6 +19,7 @@ A SwiftUI-based iOS application that provides an interactive and educational vis
   - Bogo Sort (O(n!))
   - Cocktail Shaker Sort (O(n²))
   - Gnome Sort (O(n²))
+  - Comb Sort (O(n²) worst case)
 
 
 - **Interactive Controls**:
