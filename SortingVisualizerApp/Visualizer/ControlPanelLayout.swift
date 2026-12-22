@@ -101,7 +101,7 @@ struct ControlPanelLayout: View {
                                     .padding(.vertical, 8)
                                     .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.glass)
+                            .buttonStyle(DimmingGlassButtonStyle())
                             .disabled(isSorting)
                             .accessibilityLabel("Randomize Button")
 
@@ -110,7 +110,7 @@ struct ControlPanelLayout: View {
                                     .padding(.vertical, 8)
                                     .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.glass)
+                            .buttonStyle(DimmingGlassButtonStyle())
                             .disabled(isSorting)
                             .accessibilityLabel("Step Button")
 
