@@ -132,7 +132,6 @@ enum TimSort {
             }
             
             arr[j + 1] = key
-            guard await onStep(.markSorted(i), arr) else { return nil }
         }
         
         return arr

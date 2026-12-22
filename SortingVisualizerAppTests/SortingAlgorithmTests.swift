@@ -99,12 +99,32 @@ struct SortingAlgorithmTests {
         #expect(run.writtenBars == [0, 1, 4, 5] + [0, 1])
     }
 
-    @Test(arguments: [SortingAlgorithmType.cocktailShaker, .gnome, .comb, .oddEven, .bitonic, .radixMSD])
+    @Test(arguments: SortingAlgorithmType.allCases)
     func marksOnlyBarsInTheirFinalPlace(_ algorithm: SortingAlgorithmType) async {
         for input in TestInputs.inputs(for: algorithm) {
             let run = await SortRun.record(algorithm, on: input)
             #expect(run.barsMarkedTooEarly.isEmpty, "input: \(input)")
         }
+    }
+
+    /// Any later step on a marked bar turns it from blue back to white.
+    @Test(arguments: SortingAlgorithmType.allCases)
+    func leavesMarkedBarsAlone(_ algorithm: SortingAlgorithmType) async {
+        for input in TestInputs.inputs(for: algorithm) {
+            let run = await SortRun.record(algorithm, on: input)
+            #expect(run.markedBarsUsedAgain.isEmpty, "input: \(input)")
+        }
+    }
+
+    @Test(arguments: [SortingAlgorithmType.merge, .tim, .cube])
+    func finishesBarsFromTheLeftDuringItsLastMerge(_ algorithm: SortingAlgorithmType) async throws {
+        let input = try #require(TestInputs.stopInputs(for: algorithm).last)
+        let run = await SortRun.record(algorithm, on: input)
+        #expect(run.markedSorted == Array(input.indices))
+
+        let firstMark = try #require(run.steps.firstIndex { if case .markSorted = $0 { true } else { false } })
+        let lastComparison = try #require(run.steps.lastIndex { if case .compare = $0 { true } else { false } })
+        #expect(firstMark < lastComparison)
     }
 
     /// These sorts swap one bar left until it is in place, so every comparison on the way is of that bar.

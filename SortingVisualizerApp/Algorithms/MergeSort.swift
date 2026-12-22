@@ -42,10 +42,6 @@ enum MergeSort {
     ) async -> Bool {
         // Base case: if the array segment has 1 or fewer elements, it's already sorted
         if start >= end {
-            if start == end {
-                // Mark the single element as sorted
-                return await onStep(.markSorted(start), array)
-            }
             return true
         }
         
@@ -60,7 +56,7 @@ enum MergeSort {
         return await merge(array: &array, start: start, mid: mid, end: end, onStep: onStep)
     }
     
-    /// Merge function for merge sort (also used by Tim Sort). Returns false if told to stop.
+    /// Merge function for merge sort (also used by Tim Sort and Cube Sort). Returns false if told to stop.
     static func merge<T: Comparable>(
         array: inout [T],
         start: Int,
@@ -68,6 +64,9 @@ enum MergeSort {
         end: Int,
         onStep: SortingStepType.StepCallback<T>
     ) async -> Bool {
+        // Bars are in their final place only once the whole array is merged
+        let isLastMerge = start == 0 && end == array.count - 1
+        
         // Create temporary arrays for the two halves
         let leftSize = mid - start + 1
         let rightSize = end - mid
@@ -95,6 +94,10 @@ enum MergeSort {
                     // Report as a merge operation with the new value
                     guard await onStep(.merge(k, leftArray[i]), array) else { return false }
                 }
+                // Final, and no later comparison highlights it
+                if isLastMerge {
+                    guard await onStep(.markSorted(start + i), array) else { return false }
+                }
                 i += 1
             } else {
                 // If the current element in the right array is smaller
@@ -109,6 +112,8 @@ enum MergeSort {
             }
             k += 1
         }
+        
+        let firstUnmarked = start + i
         
         // Copy any remaining elements from the left array
         while i < leftSize {
@@ -130,8 +135,8 @@ enum MergeSort {
             k += 1
         }
         
-        // Mark all elements in this merged segment as sorted
-        for index in start...end {
+        guard isLastMerge else { return true }
+        for index in firstUnmarked...end {
             guard await onStep(.markSorted(index), array) else { return false }
         }
         return true
