@@ -6,7 +6,7 @@ How the code plays a tone, and the tests that pin it, are in `CLAUDE.md`.
 
 ## The tone
 
-**Ruled (2026-12-21): Classic plays a soft sine wave, not the original's triangle wave with an ADSR
+**Ruled (2026-12-22): Classic plays a soft sine wave, not the original's triangle wave with an ADSR
 envelope.** The owner prefers the softer sound. This is a deliberate departure from the original.
 
 **Provisional (2026-12-22), #20: each theme has its own instrument.** Neon sounds like an old 8-bit game, and
@@ -69,7 +69,7 @@ click-free contract above.
 Medium, Long**, as segments in a single row that replaces the Sound Effects switch. The original has a
 slider. Its symbol is in `specs/look-and-feel.md`.
 
-**Ruled (2026-12-21): the app opens on Medium**, so sound is on from the first sort. The silent switch
+**Ruled (2026-12-22): the app opens on Medium**, so sound is on from the first sort. The silent switch
 still silences it. Once settings are remembered (#94), this applies only until someone changes it.
 
 **Ruled (2026-12-22):** the lengths are about 30, 100 and 300 ms, ratified with the pitch range above.
