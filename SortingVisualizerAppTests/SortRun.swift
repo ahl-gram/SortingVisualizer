@@ -22,6 +22,13 @@ struct SortRun {
         steps.filter { !$0.arrayIndices.allSatisfy(input.indices.contains) }
     }
 
+    /// The pairs compared, in order.
+    var comparedPairs: [[Int]] {
+        steps.compactMap { step in
+            if case .compare(let i, let j) = step { [i, j] } else { nil }
+        }
+    }
+
     /// The bars marked sorted, in order.
     var markedSorted: [Int] {
         steps.compactMap { step in

@@ -39,15 +39,21 @@ struct SortingAlgorithmTests {
         #expect(run.markedSorted == [5, 0, 4, 1])
     }
 
-    @Test func cocktailShakerSortMarksOnlyBarsInTheirFinalPlace() async {
-        for input in TestInputs.inputs(for: .cocktailShaker) {
-            let run = await SortRun.record(.cocktailShaker, on: input)
+    @Test func gnomeSortWalksForwardAgainAfterPlacingABar() async {
+        let run = await SortRun.record(.gnome, on: [20, 30, 10])
+        #expect(run.comparedPairs == [[0, 1], [1, 2], [0, 1], [0, 1], [1, 2]])
+    }
+
+    @Test(arguments: [SortingAlgorithmType.cocktailShaker, .gnome])
+    func marksOnlyBarsInTheirFinalPlace(_ algorithm: SortingAlgorithmType) async {
+        for input in TestInputs.inputs(for: algorithm) {
+            let run = await SortRun.record(algorithm, on: input)
             #expect(run.barsMarkedTooEarly.isEmpty, "input: \(input)")
         }
     }
 
     /// These sorts swap one bar left until it is in place, so every comparison on the way is of that bar.
-    @Test(arguments: [SortingAlgorithmType.insertion, .shell, .tim, .cube])
+    @Test(arguments: [SortingAlgorithmType.insertion, .shell, .gnome, .tim, .cube])
     func comparesTheBarBeingPlaced(_ algorithm: SortingAlgorithmType) async {
         for input in TestInputs.inputs(for: algorithm) {
             let run = await SortRun.record(algorithm, on: input)

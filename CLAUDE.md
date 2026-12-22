@@ -1,6 +1,6 @@
 # Sorting Visualizer
 
-SwiftUI iOS hobby app that animates 13 sorting algorithms as bars, with optional tones and haptics. No dependencies, no persistence, no network. Bundle ID `com.route12b.SortingVisualizerApp`.
+SwiftUI iOS hobby app that animates 14 sorting algorithms as bars, with optional tones and haptics. No dependencies, no persistence, no network. Bundle ID `com.route12b.SortingVisualizerApp`.
 
 ## Specs
 
@@ -62,7 +62,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 
 ## Tests
 
-`SortingVisualizerAppTests/SortingAlgorithmTests.swift` runs every `SortingAlgorithmType` case through `getSortingFunction` on seeded inputs (`TestInputs.swift`) and checks the contract above: sorted output, `.completed` once and last, indices in bounds, and steps that replay (swaps and merges only, as `SortingAnimator` draws them) to the returned array. Insertion, Shell, Tim and Cube Sort must also keep comparing the bar they are placing. A new enum case is covered automatically. Bogo Sort only gets arrays of 4 or fewer elements.
+`SortingVisualizerAppTests/SortingAlgorithmTests.swift` runs every `SortingAlgorithmType` case through `getSortingFunction` on seeded inputs (`TestInputs.swift`) and checks the contract above: sorted output, `.completed` once and last, indices in bounds, and steps that replay (swaps and merges only, as `SortingAnimator` draws them) to the returned array. Insertion, Shell, Gnome, Tim and Cube Sort must also keep comparing the bar they are placing. A new enum case is covered automatically. Bogo Sort only gets arrays of 4 or fewer elements.
 
 - A trap inside an algorithm crashes the whole test process, and Xcode blames every test running at that moment. Find the real culprit in the simulator crash report (`~/Library/Logs/DiagnosticReports/SortingVisualizerApp-*.ips`).
 - `StopSignalTests` stops each run at every step in turn and checks no call follows.

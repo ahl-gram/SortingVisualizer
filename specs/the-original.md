@@ -39,10 +39,10 @@ course at Karlsruhe in 2013, and calls it "primarily an educational tool".
 From the names in its source repository (`src/SortAlgo.cpp` at commit 5cfcaf7, read 2026-12-22): **32
 entries**.
 
-- **In this app (10):** Selection, Insertion, Merge, Quick (one of its five versions), Bubble, Shell, Heap,
-  Radix (LSD), Tim and Bogo Sort.
-- **Not in this app (22):**
-  - Exchange sorts: Cocktail Shaker, Gnome, Comb and Odd-Even Sort.
+- **In this app (12):** Selection, Insertion, Merge, Quick (one of its five versions), Bubble, Cocktail
+  Shaker, Gnome, Shell, Heap, Radix (LSD), Tim and Bogo Sort.
+- **Not in this app (20):**
+  - Exchange sorts: Comb and Odd-Even Sort.
   - Sorting networks: Batcher's Bitonic Sort and Batcher's Odd-Even Merge Sort.
   - Radix Sort (MSD), Smooth Sort, Cycle Sort and Block Merge Sort (WikiSort).
   - Other versions of sorts the app has: Binary Insertion Sort, iterative Merge Sort, and four Quick Sorts
