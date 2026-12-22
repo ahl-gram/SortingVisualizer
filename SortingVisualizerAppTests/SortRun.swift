@@ -22,6 +22,14 @@ struct SortRun {
         steps.filter { !$0.arrayIndices.allSatisfy(input.indices.contains) }
     }
 
+    /// Comparisons made right after a swap moved a bar left that don't include that bar.
+    var comparisonsMissingTheMovedBar: [SortingStep<Int>] {
+        zip(steps, steps.dropFirst()).compactMap { previous, next in
+            guard case .swap(let i, let j) = previous, i != j, case .compare(let a, let b) = next else { return nil }
+            return [a, b].contains(min(i, j)) ? nil : next
+        }
+    }
+
     /// The bars as SortingAnimator draws them: it ignores the array passed to the callback
     /// and applies only swaps (`.swap(i, i)` is a no-op) and merges to the starting bars.
     var replayed: [Int] {

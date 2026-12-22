@@ -61,7 +61,7 @@ enum CubeSort {
             var j = i - 1
 
             while j >= start {
-                guard await onStep(.compare(j, i), array) else { return false }
+                guard await onStep(.compare(j, j + 1), array) else { return false }
                 guard array[j] > key else { break }
                 
                 array[j + 1] = array[j]

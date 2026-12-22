@@ -32,7 +32,7 @@ enum InsertionSort {
             // Compare key with each element on the left until a smaller element is found
             while j >= 0 {
                 // Report comparison
-                let shouldContinue = await onStep(SortingStep.compare(j, i), arr)
+                let shouldContinue = await onStep(SortingStep.compare(j, j + 1), arr)
                 if !shouldContinue { return arr } // Allow cancellation
                 
                 if arr[j] > key {
