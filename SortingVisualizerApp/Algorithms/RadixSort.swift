@@ -75,9 +75,6 @@ enum RadixSort {
             let outputIndex = count[index] - 1
             output[outputIndex] = array[i]
             count[index] -= 1
-            
-            // Report element movement
-            guard await onStep(.merge(outputIndex, array[i]), array) else { return false }
         }
         
         // Copy the output array back to the input array

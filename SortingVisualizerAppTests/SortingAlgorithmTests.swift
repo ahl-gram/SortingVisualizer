@@ -89,6 +89,11 @@ struct SortingAlgorithmTests {
         #expect(run.markedSorted == [0, 1, 2, 3, 4, 5])
     }
 
+    @Test func lsdRadixSortWritesOnlyTheBarsThatChangeOncePerRound() async {
+        let run = await SortRun.record(.radix, on: [321, 45, 110, 212, 389, 18])
+        #expect(run.writtenBars == [0, 1, 2, 3, 4, 5] + [1, 2, 3, 4] + [0, 1, 2, 3, 4])
+    }
+
     @Test func msdRadixSortWritesOnlyTheBarsThatChangeOncePerRound() async {
         let run = await SortRun.record(.radixMSD, on: [321, 45, 110, 212, 389, 18])
         #expect(run.writtenBars == [0, 1, 4, 5] + [0, 1])
