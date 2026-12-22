@@ -52,9 +52,29 @@ struct AudioManagerTests {
         _ = try audio.renderedSamples(seconds: 0.02)
         let samples = try audio.renderedSamples(seconds: 0.06)
 
-        let half = AppConstants.Audio.volume / 2
+        let half = AppConstants.Audio.sineVolume / 2
         #expect(abs(samples.level(of: AppConstants.Audio.baseFrequency, sampleRate: audio.sampleRate) - half) < 0.05)
         #expect(abs(samples.level(of: AppConstants.Audio.maxFrequency, sampleRate: audio.sampleRate) - half) < 0.05)
+    }
+
+    @Test func changingTheInstrumentChangesTheNextToneAndLeavesTheOnePlayingAlone() throws {
+        let audio = AudioManager.muted()
+        audio.setSound(.medium)
+        audio.playTone(forValue: AppConstants.BarGeneration.minHeight)
+        let before = try audio.renderedSamples(seconds: 0.03)
+
+        audio.setInstrument(.marimba)
+        let sine = try audio.renderedSamples(seconds: 0.05)
+        _ = try audio.renderedSamples(seconds: 0.03)
+        audio.playTone(forValue: AppConstants.BarGeneration.minHeight)
+        let marimba = try audio.renderedSamples(seconds: 0.05)
+        // A marimba note outlasts the sine's 0.1 seconds
+        let ringing = try audio.renderedSamples(seconds: 0.08)
+
+        #expect((before + sine).largestJump < 0.05)
+        #expect(sine.peak <= Instrument.sine.volume + 0.001)
+        #expect(marimba.peak > Instrument.sine.volume)
+        #expect(ringing.suffix(960).map(abs).max() ?? 0 > 0)
     }
 
     @Test func turningSoundOffFadesOutTheToneThatIsPlaying() throws {
@@ -67,7 +87,7 @@ struct AudioManagerTests {
         let fade = try audio.renderedSamples(seconds: AppConstants.Audio.maxFadeDuration)
         let after = try audio.renderedSamples(seconds: 0.03)
 
-        #expect((before + fade).largestJump <= AppConstants.Audio.volume * 0.2)
+        #expect((before + fade).largestJump <= AppConstants.Audio.sineVolume * 0.2)
         #expect(fade.peak > 0)
         #expect(after.peak == 0)
     }

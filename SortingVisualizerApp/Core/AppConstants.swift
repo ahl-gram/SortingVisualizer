@@ -53,11 +53,13 @@ enum AppConstants {
         /// How much sound to hand the hardware at a time (seconds)
         static let bufferDuration: TimeInterval = 0.005
 
-        /// Peak level of all the tones together, out of 1
-        static let volume: Float = 0.5
+        /// Peak level of all an instrument's tones together, out of 1
+        static let sineVolume: Float = 0.5
+        static let eightBitVolume: Float = 0.39
+        static let marimbaVolume: Float = 0.99
 
         /// Most tones that sound at once; more are dropped
-        static let maxTones: Int = 32
+        static let maxTones: Int = 64
 
         /// Longest fade-in and fade-out (seconds); a short tone fades over a quarter of its length each way
         static let maxFadeDuration: Float = 0.01

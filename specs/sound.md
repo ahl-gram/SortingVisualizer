@@ -21,9 +21,7 @@ piano?" Both were chosen from sample clips. Neither has been heard in the app or
   alone.
 
 Whatever changes in this spec keeps the click-free tones and the audio session that `CLAUDE.md`'s
-Tests section describes (`ToneMixerTests`, `AudioManagerTests`). `ToneMixerTests` measures a click against
-a sine wave, and the 8-bit and marimba waves are steeper than that by nature, so each instrument needs its own
-limit.
+Tests section describes (`ToneMixerTests`, `InstrumentTests`, `AudioManagerTests`).
 
 ## What makes a tone (#16)
 
@@ -78,5 +76,6 @@ still silences it. Once settings are remembered (#94), this applies only until s
 
 **Ruled (2026-12-22):** the lengths are about 30, 100 and 300 ms, ratified with the pitch range above.
 
-**Proposed, #20:** what Short, Medium and Long mean for the marimba. Its notes rang for 350 ms in the clip the
-owner chose, longer than Long.
+**Provisional (2026-12-22), #20: the marimba rings longer than its setting's plain tone**, because a struck note is
+quiet for most of its length: about 120, 350 and 700 ms. Medium is the clip the owner chose. Short and Long are
+worked out from it and haven't been heard by the owner.
