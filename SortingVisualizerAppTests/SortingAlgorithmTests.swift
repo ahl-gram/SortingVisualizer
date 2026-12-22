@@ -56,7 +56,34 @@ struct SortingAlgorithmTests {
         #expect(run.comparedPairs == [[1, 2], [3, 4], [0, 1], [2, 3], [4, 5]])
     }
 
-    @Test(arguments: [SortingAlgorithmType.cocktailShaker, .gnome, .comb, .oddEven])
+    @Test func bitonicSortComparesInAFixedPattern() async {
+        let run = await SortRun.record(.bitonic, on: [10, 20, 30, 40])
+        #expect(run.comparedPairs == [[0, 1], [2, 3], [0, 2], [1, 3], [0, 1], [2, 3]])
+
+        for size in 2...100 {
+            let ascending = await SortRun.record(.bitonic, on: Array(1...size))
+            let descending = await SortRun.record(.bitonic, on: (1...size).reversed())
+            #expect(ascending.comparedPairs == descending.comparedPairs, "size: \(size)")
+        }
+    }
+
+    /// A fixed pattern of comparisons that sorts every input of zeros and ones sorts every input.
+    @Test func bitonicSortSortsEveryInputOfZerosAndOnes() async {
+        for size in 1...10 {
+            for bits in 0..<(1 << size) {
+                let input = (0..<size).map { bits >> $0 & 1 }
+                let run = await SortRun.record(.bitonic, on: input)
+                #expect(run.output == input.sorted(), "input: \(input)")
+            }
+        }
+    }
+
+    @Test func bitonicSortFinishesBarsFromTheLeftInItsLastMerge() async {
+        let run = await SortRun.record(.bitonic, on: [50, 20, 60, 10, 40, 30])
+        #expect(run.markedSorted == [0, 1, 2, 3, 4, 5])
+    }
+
+    @Test(arguments: [SortingAlgorithmType.cocktailShaker, .gnome, .comb, .oddEven, .bitonic])
     func marksOnlyBarsInTheirFinalPlace(_ algorithm: SortingAlgorithmType) async {
         for input in TestInputs.inputs(for: algorithm) {
             let run = await SortRun.record(algorithm, on: input)
