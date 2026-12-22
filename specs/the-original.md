@@ -52,9 +52,16 @@ entries**.
 
 Bucket Sort and Cube Sort are this app's own: the original has neither.
 
+## How a sort ends
+
+From its source repository (`CheckSorted` in `src/SortArray.cpp` at commit 5cfcaf7, read 2026-12-22): once a sort is
+done, the program checks the result by comparing each bar with the one before it, from left to right. Each bar turns
+green as it is checked, and the comparisons play their tones. Then the green clears. There is no other
+celebration.
+
 ## What the page doesn't say
 
-The page does not describe the end-of-sort sweep, the input types, or any color other than red.
+The page does not describe the end-of-sort sweep (see above), the input types, or any color other than red.
 **Confirm those from the source repository** (<https://github.com/bingmann/sound-of-sorting>) before
 treating them as facts about the original. Read the source to learn how it behaves, and never copy it
 (see `specs/product-direction.md`, Credit and licensing).
