@@ -26,6 +26,7 @@ enum SortingAlgorithmType: String, CaseIterable, Identifiable {
     case comb = "Comb Sort"
     case oddEven = "Odd-Even Sort"
     case bitonic = "Bitonic Sort"
+    case radixMSD = "Radix Sort (MSD)"
 
     var id: String { self.rawValue }
     
@@ -65,6 +66,8 @@ enum SortingAlgorithmType: String, CaseIterable, Identifiable {
             return "A bubble sort that takes turns between two sets of neighboring pairs: first the odd ones, then the even ones. It stops when neither set needs a swap. Average time complexity: O(n²)"
         case .bitonic:
             return "A sorting network: the elements it compares depend only on how many there are, never on their values. It sorts the two halves in opposite directions, then merges them in a fixed pattern. Time complexity: O(n log² n)"
+        case .radixMSD:
+            return "A non-comparative sort that starts from the most significant digit. It groups numbers by their hundreds, then each group by its tens, then by its ones, so rough order appears early. Average time complexity: O(nk) where k is the number of digits"
         }
     }
 
@@ -105,6 +108,8 @@ enum SortingAlgorithmType: String, CaseIterable, Identifiable {
             return OddEvenSort.sort
         case .bitonic:
             return BitonicSort.sort
+        case .radixMSD:
+            return MSDRadixSort.sort
         }
     }
 }

@@ -83,7 +83,18 @@ struct SortingAlgorithmTests {
         #expect(run.markedSorted == [0, 1, 2, 3, 4, 5])
     }
 
-    @Test(arguments: [SortingAlgorithmType.cocktailShaker, .gnome, .comb, .oddEven, .bitonic])
+    @Test func msdRadixSortGroupsByHundredsThenSortsInsideEachGroup() async {
+        let run = await SortRun.record(.radixMSD, on: [321, 45, 110, 212, 389, 18])
+        #expect(run.bucketsUsed == [3, 0, 1, 2, 3, 0] + [4, 1] + [2, 8])
+        #expect(run.markedSorted == [0, 1, 2, 3, 4, 5])
+    }
+
+    @Test func msdRadixSortWritesOnlyTheBarsThatChangeOncePerRound() async {
+        let run = await SortRun.record(.radixMSD, on: [321, 45, 110, 212, 389, 18])
+        #expect(run.writtenBars == [0, 1, 4, 5] + [0, 1])
+    }
+
+    @Test(arguments: [SortingAlgorithmType.cocktailShaker, .gnome, .comb, .oddEven, .bitonic, .radixMSD])
     func marksOnlyBarsInTheirFinalPlace(_ algorithm: SortingAlgorithmType) async {
         for input in TestInputs.inputs(for: algorithm) {
             let run = await SortRun.record(algorithm, on: input)

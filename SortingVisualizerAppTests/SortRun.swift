@@ -29,6 +29,20 @@ struct SortRun {
         }
     }
 
+    /// The bucket each bar was placed in, in order.
+    var bucketsUsed: [Int] {
+        steps.compactMap { step in
+            if case .bucket(_, let bucket) = step { bucket } else { nil }
+        }
+    }
+
+    /// The bars written to, in order.
+    var writtenBars: [Int] {
+        steps.compactMap { step in
+            if case .merge(let i, _) = step { i } else { nil }
+        }
+    }
+
     /// The bars marked sorted, in order.
     var markedSorted: [Int] {
         steps.compactMap { step in
