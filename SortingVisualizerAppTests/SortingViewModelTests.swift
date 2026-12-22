@@ -15,6 +15,7 @@ struct SortingViewModelTests {
     @Test(arguments: [2, 10, 25, 99, 100])
     func uniformDistributionSpansTheWholeRangeWithoutRepeats(size: Int) {
         let viewModel = SortingViewModel(audioManager: .muted())
+        viewModel.theme = .classic
 
         viewModel.randomizeArray(size: size, isUniformDistribution: true)
 
@@ -36,6 +37,7 @@ struct SortingViewModelTests {
     /// At the sort's own speed this sweep would take 3 seconds: half a second a bar, then a second at the end.
     @Test func theSweepRunsAtTopSpeedHoweverSlowTheSortWas() async throws {
         let viewModel = SortingViewModel(audioManager: .muted())
+        viewModel.theme = .classic
         viewModel.selectedAlgorithm = .bubble
         viewModel.bars = Self.bars(values: 1...4)
         viewModel.startSorting(animationSpeed: AppConstants.Animation.minAnimationSpeed)
@@ -100,6 +102,7 @@ struct SortingViewModelTests {
 
     private func viewModelInCompletionSweep() async throws -> SortingViewModel {
         let viewModel = SortingViewModel(audioManager: .muted())
+        viewModel.theme = .classic
         viewModel.selectedAlgorithm = .bubble
         viewModel.bars = Self.bars(values: 1...Self.barCount)
         viewModel.startSorting(animationSpeed: Self.speed)

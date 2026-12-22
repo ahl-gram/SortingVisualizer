@@ -90,8 +90,11 @@ struct ContentView: View {
                 counts: viewModel.counts,
                 algorithmName: showsStrip ? viewModel.selectedAlgorithm.rawValue : nil,
                 theme: viewModel.theme,
+                sparkBursts: viewModel.sparkBursts,
                 safeAreaInsets: safeAreaInsets
             )
+            .contentShape(.rect)
+            .onTapGesture(perform: viewModel.endFireworks)
         }
     }
 

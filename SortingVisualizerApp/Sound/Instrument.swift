@@ -20,6 +20,11 @@ enum Instrument: CaseIterable {
         }
     }
 
+    /// A note of the closing chord. It rings for as long whatever the sound setting, and even the 8-bit sound dies away.
+    var chordShape: ToneShape {
+        ToneShape(length: 1.8, attack: shape(for: .medium).attack, release: 0.06, decay: 0.5)
+    }
+
     /// A struck note rings on for longer than the setting's plain tone, because it is quiet for most of that time.
     func shape(for sound: SoundSetting) -> ToneShape {
         switch self {

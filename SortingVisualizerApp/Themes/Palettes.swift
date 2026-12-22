@@ -50,6 +50,11 @@ enum RainbowPalette {
 
 /// Neon signs on black: Classic's meanings in glowing shades, on pink bars.
 enum NeonPalette {
+    static let pinkHue = 0.915
+    static let greenHue = 0.305
+    static let purpleHue = 0.75
+    static let blueHue = 0.56
+
     static func barStyle(for state: BarState) -> BarStyle {
         switch state {
         case .unsorted: tube(Color(red: 1, green: 0.08, blue: 0.55), glowRadius: 3)

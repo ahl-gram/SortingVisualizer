@@ -7,6 +7,7 @@ struct BarsView: View {
     /// Shown with the counts while the algorithm menu is hidden.
     var algorithmName: String?
     let theme: Theme
+    var sparkBursts: [SparkBurst] = []
     let safeAreaInsets: EdgeInsets
 
     var body: some View {
@@ -26,6 +27,11 @@ struct BarsView: View {
             }
             .frame(width: layout.size.width, height: layout.size.height, alignment: .bottom)
             .background(Color.black)
+            .overlay {
+                if !sparkBursts.isEmpty {
+                    SparksView(bursts: sparkBursts, layout: layout)
+                }
+            }
             .overlay(alignment: .topLeading) {
                 CountersView(counts: counts, algorithmName: algorithmName)
             }

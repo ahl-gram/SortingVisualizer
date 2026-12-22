@@ -44,7 +44,7 @@ A SwiftUI-based iOS application that provides an interactive and educational vis
 - **Audio Feedback**:
   - Hear tones that correspond to the values being compared and sorted
   - Audio pitch changes based on bar height for intuitive feedback
-  - Celebratory sound effect when sorting is complete
+  - A finishing sweep through the bars, with a closing chord and fireworks in Rainbow and Neon
 
 - **Modern UI/UX**:
   - Clean, responsive interface optimized for landscape orientation

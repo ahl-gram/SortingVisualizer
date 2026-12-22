@@ -11,6 +11,7 @@ struct LiveSpeedTests {
 
     @Test func speedingUpARunningSortTakesEffectFromItsNextStep() async throws {
         let viewModel = SortingViewModel(audioManager: .muted())
+        viewModel.theme = .classic
         viewModel.selectedAlgorithm = .bubble
         viewModel.bars = (1...10).reversed().map { SortingBar(value: $0 * 10) }
         viewModel.startSorting(animationSpeed: AppConstants.Animation.minAnimationSpeed)
