@@ -36,6 +36,9 @@ struct ToneTests {
                 tones += i == j ? [bars[i]] : [bars[i], bars[j]]
             case .bucket(let i, _):
                 tones.append(bars[i])
+            case .move(let i, let j):
+                tones.append(bars[i])
+                bars.insert(bars.remove(at: i), at: j)
             case .merge(let i, let value):
                 bars[i] = value
                 tones.append(value)

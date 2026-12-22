@@ -29,6 +29,13 @@ struct SortRun {
         }
     }
 
+    /// Where each moved bar came from and went to, in order.
+    var moves: [[Int]] {
+        steps.compactMap { step in
+            if case .move(let i, let j) = step { [i, j] } else { nil }
+        }
+    }
+
     /// The bucket each bar was placed in, in order.
     var bucketsUsed: [Int] {
         steps.compactMap { step in
@@ -57,6 +64,7 @@ struct SortRun {
             switch step {
             case .swap(let i, let j): bars.swapAt(i, j)
             case .merge(let i, let value): bars[i] = value
+            case .move(let i, let j): bars.insert(bars.remove(at: i), at: j)
             case .markSorted(let i): return bars[i] == output[i] ? nil : i
             case .compare, .bucket, .completed: break
             }
@@ -86,12 +94,13 @@ struct SortRun {
     }
 
     /// The bars as SortingAnimator draws them: it ignores the array passed to the callback
-    /// and applies only swaps (`.swap(i, i)` is a no-op) and merges to the starting bars.
+    /// and applies only swaps (`.swap(i, i)` is a no-op), moves and merges to the starting bars.
     var replayed: [Int] {
         steps.reduce(into: input) { bars, step in
             switch step {
             case .swap(let i, let j): bars.swapAt(i, j)
             case .merge(let i, let value): bars[i] = value
+            case .move(let i, let j): bars.insert(bars.remove(at: i), at: j)
             case .compare, .markSorted, .bucket, .completed: break
             }
         }
@@ -124,6 +133,7 @@ extension SortingStep {
     var arrayIndices: [Int] {
         switch self {
         case .compare(let i, let j), .swap(let i, let j): [i, j]
+        case .move(let i, let j): Array(min(i, j)...max(i, j))  // the bars in between make room
         case .merge(let i, _), .markSorted(let i), .bucket(let i, _): [i]
         case .completed: []
         }

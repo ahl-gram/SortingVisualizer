@@ -53,7 +53,7 @@ enum SortingAlgorithmType: String, CaseIterable, Identifiable {
         case .shell:
             return "An in-place comparison sort that generalizes insertion sort by allowing the exchange of items that are far apart. It uses a gap sequence to compare elements that are a certain distance apart, reducing the number of comparisons needed. This version halves the gap each pass, which has a worst-case time complexity of O(n²)"
         case .cube:
-            return "A simplified version of Cube Sort that works by dividing an array into small 'cubes', sorting each 'cube', and then merging the 'cubes' back together. Average time complexity: O(n log n)"
+            return "Files each element into a cube of small buckets by looking up x, then y. Any part that grows too big is split, so the cube stays balanced. Here it lies flat, growing from the left, and a last sort of each bucket finishes the job. Published time complexity: O(n log n)"
         case .bogo:
             return "A highly inefficient sorting algorithm used for educational or humorous purposes. It works by repeatedly shuffling the array until it happens to be sorted. Average time complexity: O(n!)"
         case .cocktailShaker:

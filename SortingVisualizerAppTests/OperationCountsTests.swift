@@ -28,6 +28,12 @@ struct OperationCountsTests {
         #expect(counts.arrayAccesses == 1)
     }
 
+    @Test(arguments: [SortingStep<Int>.move(5, 2), .move(2, 2)])
+    func filingABarInTheCubeReadsIt(step: SortingStep<Int>) {
+        #expect(OperationCounts().adding(step).arrayAccesses == 1)
+        #expect(OperationCounts().adding(step).comparisons == 0)
+    }
+
     @Test(arguments: [SortingStep<Int>.compare(2, 2), .swap(2, 2), .markSorted(2), .completed])
     func stepsThatTouchNoValuesCountNothing(step: SortingStep<Int>) {
         #expect(OperationCounts().adding(step) == OperationCounts())

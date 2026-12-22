@@ -15,7 +15,7 @@ A SwiftUI-based iOS application that provides an interactive and educational vis
   - Bucket Sort (O(n+k))
   - Selection Sort (O(n²))
   - Shell Sort (O(n²) worst case with halving gaps)
-  - Cube Sort (O(n log n))
+  - Cube Sort (O(n log n) as published)
   - Bogo Sort (O(n!))
   - Cocktail Shaker Sort (O(n²))
   - Gnome Sort (O(n²))

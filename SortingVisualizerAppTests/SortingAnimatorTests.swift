@@ -51,6 +51,16 @@ struct SortingAnimatorTests {
         }
     }
 
+    @Test func aMovedBarIsTheOnlyOneLitAndItIsLitInItsNewPlace() async throws {
+        for input in TestInputs.animatorInputs(for: .cube) where input.count > 1 {
+            let destinations = await SortRun.record(.cube, on: input).moves.map { $0[1] }
+            try #require(!destinations.isEmpty, "input: \(input)")
+            let run = await AnimatorRun.record(.cube, on: input)
+            let litBars = run.snapshots.map { bars in bars.indices.filter { bars[$0].state == .comparing } }
+            #expect(litBars.filter { $0.count == 1 } == destinations.map { [$0] }, "input: \(input)")
+        }
+    }
+
     /// Bogo Sort is left out: its shuffles are random, so two runs do different work.
     @Test(arguments: SortingAlgorithmType.allCases.filter { $0 != .bogo })
     func soundDoesNotChangeHowLongStepsPause(_ algorithm: SortingAlgorithmType) async {

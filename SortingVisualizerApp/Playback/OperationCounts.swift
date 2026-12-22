@@ -19,7 +19,7 @@ struct OperationCounts: Equatable {
             counts.arrayAccesses += Self.accessesPerSwap
         case .merge:
             counts.arrayAccesses += Self.accessesPerWrite
-        case .bucket:
+        case .bucket, .move:
             counts.arrayAccesses += Self.accessesPerDistribution
         case .compare, .swap, .markSorted, .completed:
             break

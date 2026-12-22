@@ -30,7 +30,8 @@ change them without a new ruling. Everything outside this list is open to improv
 
 1. **Pitch follows value.** A taller bar plays a higher tone.
 2. **Comparisons make the sound**, which gives the chirping texture. Radix and bucket sort are an
-   exception, as in the original, and so are written values, which is our own (`specs/sound.md`).
+   exception, as in the original. So are written values and Cube Sort filing a bar into its bucket,
+   which are our own (`specs/sound.md`).
 3. **At high speed the tones run together** into the dense sound the videos are known for.
 4. **Bars on a dark background**, so the shape of the algorithm reads at a glance.
 5. **Slow down, speed up, and Step** one operation at a time.

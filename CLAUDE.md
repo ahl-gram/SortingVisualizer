@@ -48,12 +48,13 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 
 - `onStep` returning `false` means the sort was cancelled (`stopSorting()`, as Randomize does): the algorithm must return without another call. Check every `onStep` result except the final `.completed`, and have recursive helpers return `false`/`nil` so their callers stop too.
 - Emit `.completed` **exactly once**, including on the `n <= 1` early return. It triggers `markAllAsSorted` and the completion sweep.
-- **The animator ignores the array passed to the callback** (`{ step, _ in ... }`) and rebuilds the picture from steps alone. Any value write that is not a swap must be reported as `.merge(index, newValue)`, or the bars drift out of sync with the real array.
+- **The animator ignores the array passed to the callback** (`{ step, _ in ... }`) and rebuilds the picture from steps alone. Any value write that is not a swap or a move must be reported as `.merge(index, newValue)`, or the bars drift out of sync with the real array.
 - `.markSorted(i)` turns a bar blue, which means it is in its final place (`specs/look-and-feel.md`). Emit it only once no later step compares, moves or writes that bar, because any of those turns it white again. A sort that can't tell until the end marks them all then, or emits none: `.completed` turns every bar blue.
 - `.swap(i, i)` only republishes the bars. It writes no value.
+- `.move(from, to)` takes a bar out and puts it back at `to`, and the bars in between slide over (Cube Sort filing a bar into its bucket). Making room is only drawing: the step counts as one access, like `.bucket`.
 - `.bucket(index, bucketIndex)` highlights a bar during distribution (radix and bucket sort).
 - `.compare(i, j)` highlights and sounds the bars at those positions now. A sort that swaps a bar left as it compares must report the bar's current position, not where it started.
-- `.compare(i, i)` leaves the bar highlighted instead of resetting it (QuickSort uses it to mark the pivot). Only a later compare that includes that bar clears it, so use it only when one is guaranteed to follow. Cube Sort once lit whole chunks this way.
+- `.compare(i, i)` leaves the bar highlighted instead of resetting it (QuickSort uses it to mark the pivot). Only a later compare that includes that bar clears it, so use it only when one is guaranteed to follow. An early Cube Sort lit whole chunks this way.
 
 ## Adding an algorithm
 
@@ -63,7 +64,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 
 ## Tests
 
-`SortingVisualizerAppTests/SortingAlgorithmTests.swift` runs every `SortingAlgorithmType` case through `getSortingFunction` on seeded inputs (`TestInputs.swift`) and checks the contract above: sorted output, `.completed` once and last, indices in bounds, bars marked sorted only in their final place and left alone afterwards, and steps that replay (swaps and merges only, as `SortingAnimator` draws them) to the returned array. Insertion, Shell, Gnome, Tim and Cube Sort must also keep comparing the bar they are placing. A new enum case is covered automatically. Bogo Sort only gets arrays of 4 or fewer elements.
+`SortingVisualizerAppTests/SortingAlgorithmTests.swift` runs every `SortingAlgorithmType` case through `getSortingFunction` on seeded inputs (`TestInputs.swift`) and checks the contract above: sorted output, `.completed` once and last, indices in bounds, bars marked sorted only in their final place and left alone afterwards, and steps that replay (swaps, moves and merges only, as `SortingAnimator` draws them) to the returned array. Insertion, Shell, Gnome, Tim and Cube Sort must also keep comparing the bar they are placing. A new enum case is covered automatically. Bogo Sort only gets arrays of 4 or fewer elements.
 
 - A trap inside an algorithm crashes the whole test process, and Xcode blames every test running at that moment. Find the real culprit in the simulator crash report (`~/Library/Logs/DiagnosticReports/SortingVisualizerApp-*.ips`).
 - `StopSignalTests` stops each run at every step in turn and checks no call follows.
@@ -75,7 +76,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 - `PauseResumeTests` (Bubble Sort at top speed): a paused sort holds still, a resumed one never compares a bar already marked sorted, Randomize discards it, and a resumed run picks up a new speed.
 - `SortingViewModelTests` (top speed, 20 already-sorted bars) cover `stopSorting()` during the completion sweep.
 - `SortingAnimatorTests` also check that sound doesn't change how long steps pause (Bogo Sort excluded: its runs are random). They run each algorithm through `runSortingAlgorithm` at zero delay and check every published bars array: no bar added or lost, swaps move bars rather than values, at most 2 bars `.comparing` and 1 `.merging` at once, and at most 2 updates after a cancel. The cancel is made from inside an update, so nothing depends on timing.
-- `ToneTests` pin which steps make a sound (`specs/sound.md`: compares, buckets and merges, each at its bar's value) and the pitch of the shortest and tallest bars. The tones are recorded by a subclass of `AudioManager`, not played.
+- `ToneTests` pin which steps make a sound (`specs/sound.md`: compares, buckets, moves and merges, each at its bar's value) and the pitch of the shortest and tallest bars. The tones are recorded by a subclass of `AudioManager`, not played.
 - `ToneMixerTests` measure the mixed samples: overlapping tones all sound, each at its share of the volume; the total never passes `AppConstants.Audio.volume`; and no two neighboring samples jump further than the highest tone's own wave, because a jump is a click. That covers tones starting, ending, piling up and being switched off. Past `maxTones`, new tones are dropped, never cut off.
 - **Tests make no sound.** The simulator plays through the Mac's speakers, and even an audio output starting can click. `AudioManager` starts its engine only with the first tone, so a test with sound off starts none. The app opens with sound on, so **every test that makes a `SortingViewModel` passes it `AudioManager.muted()`** (`MutedAudio.swift`), as does any test that plays tones: the same code, rendering offline instead of to the audio hardware.
 - `SoundSettingTests` check the app opens on Medium, that a choice reaches the audio, and that a tone lasts as long as its setting says.
