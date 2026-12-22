@@ -51,7 +51,12 @@ struct SortingAlgorithmTests {
         #expect(gapOfEachPass == [10, 7, 5, 3, 2, 1])
     }
 
-    @Test(arguments: [SortingAlgorithmType.cocktailShaker, .gnome, .comb])
+    @Test func oddEvenSortStopsOnceBothSetsOfPairsAreInOrder() async {
+        let run = await SortRun.record(.oddEven, on: [10, 20, 30, 40, 50, 60])
+        #expect(run.comparedPairs == [[1, 2], [3, 4], [0, 1], [2, 3], [4, 5]])
+    }
+
+    @Test(arguments: [SortingAlgorithmType.cocktailShaker, .gnome, .comb, .oddEven])
     func marksOnlyBarsInTheirFinalPlace(_ algorithm: SortingAlgorithmType) async {
         for input in TestInputs.inputs(for: algorithm) {
             let run = await SortRun.record(algorithm, on: input)
