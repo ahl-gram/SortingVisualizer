@@ -1,7 +1,7 @@
 import Foundation
 
-enum BarState {
-    case unsorted, comparing, sorted, merging, completed
+enum BarState: CaseIterable {
+    case unsorted, comparing, merging, sorted, completed
 }
 
 struct SortingBar: Identifiable {

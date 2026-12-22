@@ -80,7 +80,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 - **Tests make no sound.** The simulator plays through the Mac's speakers, and even an audio output starting can click. `AudioManager` starts its engine only with the first tone, so a test with sound off starts none. The app opens with sound on, so **every test that makes a `SortingViewModel` passes it `AudioManager.muted()`** (`MutedAudio.swift`), as does any test that plays tones: the same code, rendering offline instead of to the audio hardware.
 - `SoundSettingTests` check the app opens on Medium, that a choice reaches the audio, and that a tone lasts as long as its setting says.
 - `AudioManagerTests` check the session category is `.ambient`, that a tone restarts an engine the system stopped, and, on samples rendered offline, that quick tones sound together and that turning sound off fades them out. What those are for (other apps' music keeps playing; sound survives a phone call) only shows on a real device.
-- `AboutViewTests` pin the About text built from `AppConstants` and `OperationCounts` to its wording.
+- `AboutViewTests` pin the About text built from `AppConstants` and `OperationCounts` to its wording, and what About says each bar color means.
 
 ## Release
 

@@ -26,6 +26,9 @@ for speed, one symbol per slider.
 **Ruled (2026-12-22): a blue bar is in its final place, in every sort.** A sort that can't tell a bar
 is final until the end, such as Insertion Sort, shows no blue until then.
 
+**Ruled (2026-12-22): About explains the bar colors.** In the owner's words: "We should add a section
+in About explaining what the different colors of the bars mean."
+
 ## Themes (#20)
 
 **Ruled (2026-12-21): there is a Classic theme and there are enhanced themes.** This is how the app
