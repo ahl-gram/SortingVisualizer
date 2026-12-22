@@ -21,6 +21,12 @@ class SortingViewModel: ObservableObject {
             audioManager.setSound(sound)
         }
     }
+    /// Changes the look at once, and the sound from the next tone. A running sort carries on.
+    @Published var theme: Theme = AppConstants.DefaultValues.theme {
+        didSet {
+            audioManager.setInstrument(theme.instrument)
+        }
+    }
     /// Picking another algorithm puts back the array the last sort started from, so both sort the same input.
     @Published var selectedAlgorithm: SortingAlgorithmType = .bubble {
         didSet {
@@ -47,6 +53,7 @@ class SortingViewModel: ObservableObject {
     init(audioManager: AudioManager = AudioManager()) {
         self.audioManager = audioManager
         audioManager.setSound(sound)
+        audioManager.setInstrument(theme.instrument)
     }
     
     // MARK: - Public methods

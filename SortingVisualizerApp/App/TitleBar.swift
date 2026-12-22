@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The app's name, with the button that opens About.
+/// The app's name, between the buttons for About and the themes.
 struct TitleBar: View {
+    @Binding var theme: Theme
     var onShowAbout: () -> Void
 
     var body: some View {
@@ -21,10 +22,13 @@ struct TitleBar: View {
                 .fontWeight(.bold)
 
             Spacer()
+
+            ThemeButton(theme: $theme)
+                .padding(.trailing, 16)
         }
     }
 }
 
 #Preview("Landscape", traits: .landscapeLeft) {
-    TitleBar(onShowAbout: {})
+    TitleBar(theme: .constant(.rainbow), onShowAbout: {})
 }

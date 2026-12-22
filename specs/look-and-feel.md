@@ -51,6 +51,11 @@ other two add color, glow and motion. This is how the app serves both audiences.
 - **Neon. Provisional (2026-12-22):** the colors mean what they mean in Classic. To check on a device: whether
   purple stands out against pink.
 
+**Provisional (2026-12-22): Rainbow and Neon light a bar at once** when it is compared or written, as in the Rainbow
+mock-up. At the opening speed a step is over in 42 ms, so a color that fades in never gets there: neon green came out
+tan. In Rainbow the flash then fades back into the bar's color. In Neon it goes out at once, because halfway from
+green to pink is tan. Classic keeps the fades it has always had.
+
 **Provisional (2026-12-22): the app opens in Rainbow** until someone picks another theme, so a newcomer gets the
 flair right away, and fans pick Classic. This includes people who update from an older version.
 
@@ -77,7 +82,8 @@ sweep (`specs/the-original.md`).
 
 **Ruled (2026-12-22): with Reduce Motion on, there are no sparks or fireworks.** The sweep and the chord still play.
 
-**Provisional (2026-12-22):** the sweep is white in Rainbow, as in the mock-up. **Proposed:** white in Neon too.
+**Provisional (2026-12-22):** the sweep is white in Rainbow, as in the mock-up, and in Neon too. The owner hasn't seen
+Neon's yet.
 
 ## Room for the bars (#31)
 

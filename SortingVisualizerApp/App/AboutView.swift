@@ -9,6 +9,7 @@ import SwiftUI
 
 struct AboutView: View {
     @Binding var isPresented: Bool
+    let theme: Theme
 
     // Get app version and build information
     private var appVersion: String {
@@ -98,6 +99,7 @@ struct AboutView: View {
                             .padding(.bottom, 2)
                         
                         FeatureRow(icon: "list.bullet", text: Self.algorithmCountFeature)
+                        FeatureRow(icon: "paintpalette", text: "\(Theme.allCases.count) themes, each with its own look and sound")
                         FeatureRow(icon: "slider.horizontal.3", text: "Adjustable array size and animation speed")
                         FeatureRow(icon: "speaker.wave.2.fill", text: "Audio feedback with pitch variation")
                         FeatureRow(icon: "chart.bar.fill", text: "Real-time visual representation of sorting steps")
@@ -106,7 +108,7 @@ struct AboutView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 10)
                     
-                    BarColorLegend()
+                    BarColorLegend(theme: theme)
                         .padding(.bottom, 10)
                     
                     // FAQs section
@@ -281,5 +283,5 @@ struct FAQItem: View {
 }
 
 #Preview("Landscape", traits: .landscapeLeft) {
-    AboutView(isPresented: .constant(true))
+    AboutView(isPresented: .constant(true), theme: .rainbow)
 } 
