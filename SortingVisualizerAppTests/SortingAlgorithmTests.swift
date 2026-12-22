@@ -83,6 +83,21 @@ struct SortingAlgorithmTests {
         #expect(run.markedSorted == [0, 1, 2, 3, 4, 5])
     }
 
+    /// x is the first number, y the second and the bars in a bucket the third. Each may hold twice as many as x.
+    @Test func cubeSortFilesEachBarByXThenYAndSplitsWhatGrowsTooBig() async {
+        let run = await SortRun.record(.cube, on: [50, 20, 60, 10, 40, 30])
+        #expect(run.moves == [[1, 1], [2, 2], [3, 1], [4, 2], [5, 3]])
+
+        let thirdBarOverfillsTheBucket = [[0, 1], [1, 2]]
+        let fourthLooksUpY = [[1, 3]]
+        let fifthLooksUpYAndOverfillsBucketAndY = [[2, 4]] + [[0, 1], [1, 2]]
+        let sixthLooksUpXThenY = [[1, 5], [3, 5]]
+        let lastSortOfEachBucket = [[1, 2], [2, 3], [1, 2]] + [[4, 5]]
+        #expect(run.comparedPairs == thirdBarOverfillsTheBucket + fourthLooksUpY + fifthLooksUpYAndOverfillsBucketAndY
+            + sixthLooksUpXThenY + lastSortOfEachBucket)
+        #expect(run.markedSorted == [0, 1, 2, 3, 4, 5])
+    }
+
     @Test func msdRadixSortGroupsByHundredsThenSortsInsideEachGroup() async {
         let run = await SortRun.record(.radixMSD, on: [321, 45, 110, 212, 389, 18])
         #expect(run.bucketsUsed == [3, 0, 1, 2, 3, 0] + [4, 1] + [2, 8])
@@ -116,7 +131,7 @@ struct SortingAlgorithmTests {
         }
     }
 
-    @Test(arguments: [SortingAlgorithmType.merge, .tim, .cube])
+    @Test(arguments: [SortingAlgorithmType.merge, .tim])
     func finishesBarsFromTheLeftDuringItsLastMerge(_ algorithm: SortingAlgorithmType) async throws {
         let input = try #require(TestInputs.stopInputs(for: algorithm).last)
         let run = await SortRun.record(algorithm, on: input)

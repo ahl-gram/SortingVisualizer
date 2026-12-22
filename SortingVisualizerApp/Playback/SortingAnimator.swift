@@ -102,6 +102,12 @@ enum SortingAnimator {
             await params.pause(params.stepDelay)
             return await setState(.unsorted, at: [index], in: highlighted, duration: Durations.standardDuration, params: params)
 
+        case .move(let from, let to):
+            let moved = await moveBar(from: from, to: to, in: bars, params: params)
+            await playTone(forValue: moved[to].value, params: params)
+            await params.pause(params.stepDelay)
+            return await setState(.unsorted, at: [to], in: moved, duration: Durations.standardDuration, params: params)
+
         case .markSorted(let index):
             return await setState(.sorted, at: [index], in: bars, duration: Durations.sortedMarkDuration, params: params)
 
@@ -146,6 +152,24 @@ enum SortingAnimator {
             animation = .spring(response: Durations.standardDuration, dampingFraction: Durations.swapDamping)
         }
         withAnimation(animation) {
+            params.updateBars(updated)
+        }
+        return updated
+    }
+
+    /// Lights the bar as it moves. The bars in between slide over to make room.
+    @MainActor
+    private static func moveBar(
+        from: Int,
+        to: Int,
+        in bars: [SortingBar],
+        params: SortingParams
+    ) -> [SortingBar] {
+        var updated = bars
+        var bar = updated.remove(at: from)
+        bar.state = .comparing
+        updated.insert(bar, at: to)
+        withAnimation(.spring(response: Durations.standardDuration, dampingFraction: Durations.swapDamping)) {
             params.updateBars(updated)
         }
         return updated

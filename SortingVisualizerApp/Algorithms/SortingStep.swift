@@ -5,6 +5,7 @@ enum SortingStep<T> {
     case merge(Int, T)
     case markSorted(Int)
     case bucket(Int, Int)
+    case move(Int, Int)
     case completed
 }
 
@@ -13,7 +14,7 @@ extension SortingStep {
     var isBookkeeping: Bool {
         switch self {
         case .markSorted, .completed: true
-        case .compare, .swap, .merge, .bucket: false
+        case .compare, .swap, .merge, .bucket, .move: false
         }
     }
 }

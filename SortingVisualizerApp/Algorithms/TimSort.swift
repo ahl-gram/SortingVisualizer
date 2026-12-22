@@ -69,6 +69,8 @@ enum TimSort {
                     mappedStep = .merge(i + start, value)
                 case .bucket(let i, let j):
                     mappedStep = .bucket(i + start, j)
+                case .move(let i, let j):
+                    mappedStep = .move(i + start, j + start)
                 }
                 
                 // Update the original array with the subarray changes

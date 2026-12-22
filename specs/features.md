@@ -54,6 +54,20 @@ counting through pause and resume, and stay on screen after the sort finishes.
 
 **Proposed:** the number of inversions and runs, as the original's later versions show.
 
+## Cube Sort
+
+**Ruled (2026-12-22):** Cube Sort is Igor van den Hoven's Cubesort, written from his
+[description](https://github.com/scandum/binary_cube). It replaces a sort of 16-bar chunks followed by
+merges, which had the name but no cube.
+
+- The cube lies flat at the left of the bars, so each bar is seen moving into its bucket. Kept off
+  screen, no bar would move for most of the sort.
+- The bars that slide over to make room are only drawing. The counters count the filed bar, not them.
+- A bucket or y splits when it holds more than twice as many as x, one of the rules in his description.
+  His fixed sizes are too big for this app: at 32 to a bucket, 25 bars would never split.
+- With that rule, comparisons grow slightly faster than the published O(n log n). At this app's sizes it
+  doesn't show: about 680 at 100 bars, against 664 for n log₂ n.
+
 ## Recorded playback (#26)
 
 **Proposed:** run the sort instantly, save every step, then play the steps back. The animator

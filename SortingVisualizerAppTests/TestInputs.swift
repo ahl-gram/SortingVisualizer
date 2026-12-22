@@ -12,7 +12,7 @@ enum TestInputs {
     }
 
     /// Fewer inputs than `inputs(for:)`: a stop test reruns the sort once per step.
-    /// 17 and 33 cover Cube Sort's and Tim Sort's chunk-merging paths.
+    /// 17 and 33 cover Tim Sort's chunk-merging paths.
     static func stopInputs(for algorithm: SortingAlgorithmType) -> [[Int]] {
         algorithm == .bogo ? [random(count: bogoSizes.upperBound)] : stopSizes.map(random)
     }
