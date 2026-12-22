@@ -87,6 +87,12 @@ and pause, resume and cancel move from the sorting task into playback.
   sawtooth. These show the differences between algorithms (insertion sort wins on nearly sorted
   data), but the original's author saw "not much point in the input types".
 
+## Remembered settings (#94)
+
+**Ruled (2026-12-22):** after the app is fully closed, every setting comes back as it was left: theme, sound,
+speed, number of bars, algorithm and Uniform Distribution. The bars are not saved, so each fresh start makes a new
+array.
+
 ## Learning (#34)
 
 **Proposed:** a pseudocode panel that highlights the current line, with a plain-English line per
@@ -95,5 +101,5 @@ plays a sort without naming it.
 
 ## Current constraints
 
-`CLAUDE.md` describes the app as iPhone only, landscape only, with no persistence. iPad, Mac,
-portrait and saved settings would each change that, so each needs a ruling first.
+`CLAUDE.md` describes the app as iPhone only and landscape only. iPad, Mac and portrait would each change
+that, so each needs a ruling first. It also says the app has no persistence, which is true until #94 is built.
