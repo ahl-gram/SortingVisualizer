@@ -36,6 +36,9 @@ enum AppConstants {
         /// How often a paused sort checks whether Start has resumed it (nanoseconds)
         static let pausePollInterval: UInt64 = 20_000_000
 
+        /// From the end of the sweep to the chord and the first firework (nanoseconds)
+        static let chordDelay: UInt64 = 80_000_000
+
         /// Slowest speed: one step every baseDelay
         static let minAnimationSpeed: Double = 1.0
         
@@ -64,6 +67,10 @@ enum AppConstants {
         /// Longest fade-in and fade-out (seconds); a short tone fades over a quarter of its length each way
         static let maxFadeDuration: Float = 0.01
         
+        /// The closing chord: C4, E4, G4, C5, E5 and C6 (Hz), each starting a moment after the last (seconds)
+        static let chordNotes: [Float] = [261.63, 329.63, 392, 523.25, 659.26, 1046.5]
+        static let chordNoteGap: Float = 0.035
+
         /// Pitch of the shortest bar (Hz)
         static let baseFrequency: Float = 233.0
 

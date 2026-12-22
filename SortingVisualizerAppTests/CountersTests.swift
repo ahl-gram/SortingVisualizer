@@ -64,6 +64,7 @@ struct CountersTests {
 
     private static func bubbleSort() -> SortingViewModel {
         let viewModel = SortingViewModel(audioManager: .muted())
+        viewModel.theme = .classic
         viewModel.selectedAlgorithm = .bubble
         viewModel.bars = values.map { SortingBar(value: $0) }
         return viewModel

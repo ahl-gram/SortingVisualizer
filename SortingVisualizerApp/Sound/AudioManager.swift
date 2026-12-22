@@ -40,6 +40,21 @@ class AudioManager {
         }
     }
 
+    /// The chord that follows the sweep.
+    func playClosingChord() {
+        guard isAudioEnabled, startEngineIfStopped() else { return }
+        mixer.withLock { mixer in
+            for (index, note) in AppConstants.Audio.chordNotes.enumerated() {
+                mixer.start(
+                    frequency: note,
+                    instrument: instrument,
+                    shape: instrument.chordShape,
+                    delay: Float(index) * AppConstants.Audio.chordNoteGap
+                )
+            }
+        }
+    }
+
     /// A taller bar plays a higher tone.
     static func frequency(forValue value: Int) -> Float {
         let minHeight = AppConstants.BarGeneration.minHeight

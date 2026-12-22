@@ -75,6 +75,9 @@ leaves above the short bars. They are gone a little over 2 seconds after the swe
 Rainbow, over a wave of hopping bars and a single glow. To check on a device: that it runs smoothly with 100
 bars, and how it looks and sounds in Neon.
 
+- Each burst's place depends on the free space above the bar beneath it, so none lands on a bar or off the screen.
+- Pause ends the fireworks too, because there is nothing left to pause.
+
 **Ruled (2026-12-22): Classic keeps the red sweep it has today**, and nothing more. The original also ends with one
 sweep (`specs/the-original.md`).
 

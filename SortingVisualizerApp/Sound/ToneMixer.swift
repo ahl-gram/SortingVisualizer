@@ -13,9 +13,12 @@ struct ToneMixer {
         /// How many frames a ringing tone takes to fall to about a third of its loudness.
         let decayFrames: Float?
         let length: Int
-        var frame = 0
+        /// Below 0 until the tone starts
+        var frame: Int
         /// Set once the tone has been told to stop early.
         var cut: (start: Int, frames: Int)?
+
+        var isWaiting: Bool { frame < 0 }
 
         var isOver: Bool {
             frame >= length || cut.map { frame >= $0.start + $0.frames } ?? false
@@ -23,6 +26,7 @@ struct ToneMixer {
 
         /// 0 at both ends. A tone cut short still fades from wherever it is.
         var envelope: Float {
+            guard !isWaiting else { return 0 }
             var level = min(1, Float(frame) / attackFrames, Float(length - frame) / releaseFrames)
             if let decayFrames { level *= exp(-Float(frame) / decayFrames) }
             if let cut { level *= max(0, 1 - Float(frame - cut.start) / Float(cut.frames)) }
@@ -46,8 +50,8 @@ struct ToneMixer {
 
     var toneCount: Int { tones.count }
 
-    /// Dropped if `maxTones` are already playing.
-    mutating func start(frequency: Float, instrument: Instrument = .sine, shape: ToneShape) {
+    /// Starts after `delay` seconds. Dropped if `maxTones` are already playing.
+    mutating func start(frequency: Float, instrument: Instrument = .sine, shape: ToneShape, delay: Float = 0) {
         let length = frames(shape.length)
         guard length > 0, tones.count < AppConstants.Audio.maxTones else { return }
         tones.append(Tone(
@@ -58,12 +62,14 @@ struct ToneMixer {
             attackFrames: Float(max(1, frames(shape.attack))),
             releaseFrames: Float(max(1, frames(shape.release))),
             decayFrames: shape.decay.map { Float(max(1, frames($0))) },
-            length: length
+            length: length,
+            frame: -frames(delay)
         ))
     }
 
-    /// Ends every tone within the longest fade.
+    /// Ends every tone within the longest fade, and drops those that haven't started.
     mutating func fadeOut() {
+        tones.removeAll(where: \.isWaiting)
         let fade = frames(AppConstants.Audio.maxFadeDuration)
         for index in tones.indices where tones[index].cut == nil {
             tones[index].cut = (tones[index].frame, fade)
