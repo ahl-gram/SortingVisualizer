@@ -47,6 +47,15 @@ struct AboutView: View {
             + "The counts reset when a sort starts and stay on screen after it finishes."
     }
 
+    static var radixAnswer: String {
+        "They stand for least significant digit and most significant digit. "
+            + "Both sorts work through the numbers one digit at a time. "
+            + "\(SortingAlgorithmType.radix.rawValue) starts from the last digit, the ones, "
+            + "so the bars look jumbled until the final pass. "
+            + "\(SortingAlgorithmType.radixMSD.rawValue) starts from the first digit, the hundreds, "
+            + "so rough order appears right away."
+    }
+
     var body: some View {
         // Use a simple ZStack instead of GeometryReader
         ZStack {
@@ -124,6 +133,9 @@ struct AboutView: View {
                         
                         FAQItem(question: "What Do The Counters Show?",
                                 answer: Self.countersAnswer)
+
+                        FAQItem(question: "What Do LSD And MSD Mean?",
+                                answer: Self.radixAnswer)
 
                         FAQItem(question: "What Does Uniform Distribution Mean?", 
                                 answer: "When enabled, values are distributed evenly across the possible range, forcing the bars to appear as a staircase. When disabled, values are randomly distributed, which can create more varied patterns to sort.")
