@@ -44,7 +44,14 @@ struct SortingAlgorithmTests {
         #expect(run.comparedPairs == [[0, 1], [1, 2], [0, 1], [0, 1], [1, 2]])
     }
 
-    @Test(arguments: [SortingAlgorithmType.cocktailShaker, .gnome])
+    @Test func combSortShrinksItsGapDownToNeighbors() async {
+        let run = await SortRun.record(.comb, on: Array((1...13).reversed()))
+        let gaps = run.comparedPairs.map { $0[1] - $0[0] }
+        let gapOfEachPass = gaps.reduce(into: [Int]()) { if $0.last != $1 { $0.append($1) } }
+        #expect(gapOfEachPass == [10, 7, 5, 3, 2, 1])
+    }
+
+    @Test(arguments: [SortingAlgorithmType.cocktailShaker, .gnome, .comb])
     func marksOnlyBarsInTheirFinalPlace(_ algorithm: SortingAlgorithmType) async {
         for input in TestInputs.inputs(for: algorithm) {
             let run = await SortRun.record(algorithm, on: input)

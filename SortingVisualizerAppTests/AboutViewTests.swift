@@ -4,7 +4,7 @@ import Testing
 /// The About page's numbers now come from the code; these pin the text it showed before.
 struct AboutViewTests {
     @Test func countsTheAlgorithms() {
-        #expect(AboutView.algorithmCountFeature == "14 different sorting algorithms")
+        #expect(AboutView.algorithmCountFeature == "15 different sorting algorithms")
     }
 
     @Test func explainsHowTheCountersCountFromTheirRules() {
