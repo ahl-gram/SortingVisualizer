@@ -1,6 +1,6 @@
 # Sorting Visualizer
 
-SwiftUI iOS hobby app that animates 16 sorting algorithms as bars, with optional tones and haptics. No dependencies, no persistence, no network. Bundle ID `com.route12b.SortingVisualizerApp`.
+SwiftUI iOS hobby app that animates 17 sorting algorithms as bars, with optional tones and haptics. No dependencies, no persistence, no network. Bundle ID `com.route12b.SortingVisualizerApp`.
 
 ## Specs
 
