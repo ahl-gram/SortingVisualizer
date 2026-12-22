@@ -74,6 +74,8 @@ struct ControlPanelLayout: View {
                                 .padding(.horizontal, 8)
                                 .glassEffect(.regular.interactive(), in: .rect(cornerRadius: AppConstants.UI.cornerRadius))
                             }
+                            // The menu opens upward, and iOS would flip it to Z to A
+                            .menuOrder(.fixed)
                             .disabled(isSorting)
                             .opacity(isSorting ? 0.5 : 1)
                             .accessibilityLabel("Algorithm Selector")
