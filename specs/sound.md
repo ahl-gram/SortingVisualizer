@@ -43,6 +43,10 @@ sound.
 **Ruled (2026-12-21):** swaps and marking a bar sorted play no tone. The completion sweep keeps its
 tones.
 
+**Provisional (2026-12-22), #30:** in Rainbow and Neon, a chord in the theme's own instrument follows the sweep. In the
+mock-up it was C major, its six notes started one after another, and it rang for almost 2 seconds. Classic plays
+no chord.
+
 ## Pitch
 
 **Ruled (2026-12-21), core:** pitch follows value, higher for a taller bar.

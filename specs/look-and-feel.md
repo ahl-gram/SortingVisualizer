@@ -55,7 +55,8 @@ other two add color, glow and motion. This is how the app serves both audiences.
 flair right away, and fans pick Classic. This includes people who update from an older version.
 
 **Ruled (2026-12-22): the theme button is in the top right corner**, across from the info button. It shows
-`paintpalette` and opens a list of the three themes. It works while a sort runs.
+`paintpalette` and opens a list of the three themes. While a sort runs it moves to the strip under the bars
+(#31, below), and still works.
 
 ## The completion moment (#30)
 
@@ -63,11 +64,20 @@ flair right away, and fans pick Classic. This includes people who update from an
 owner's words: "we always want that to play at top speed, regardless of what the speed was during the
 sort."
 
-**Ruled (2026-12-22): 2.0 brings a bigger finish**, in each theme's own colors and sound.
+**Provisional (2026-12-22): Rainbow and Neon finish with fireworks.** Sparks fly off the top of each bar as the
+sweep passes. Then a closing chord plays (`specs/sound.md`) and fireworks burst in the empty space a finished sort
+leaves above the short bars. They are gone a little over 2 seconds after the sweep. Picked from drawn mock-ups of
+Rainbow, over a wave of hopping bars and a single glow. To check on a device: that it runs smoothly with 100
+bars, and how it looks and sounds in Neon.
 
-**Proposed:** what it looks and sounds like, for example the sweep, a burst of color and a closing chord. The
-owner picks from mock-ups. Whether and how the original does a final sweep is not on its page; see
-`specs/the-original.md`.
+**Ruled (2026-12-22): Classic keeps the red sweep it has today**, and nothing more. The original also ends with one
+sweep (`specs/the-original.md`).
+
+**Ruled (2026-12-22): a tap ends the fireworks early**, so nobody has to wait to start the next sort.
+
+**Ruled (2026-12-22): with Reduce Motion on, there are no sparks or fireworks.** The sweep and the chord still play.
+
+**Provisional (2026-12-22):** the sweep is white in Rainbow, as in the mock-up. **Proposed:** white in Neon too.
 
 ## Room for the bars (#31)
 
@@ -75,9 +85,13 @@ owner picks from mock-ups. Whether and how the original does a final sweep is no
 runs.** The bars are the product. Today the title row and the control panel take more than half the height in
 landscape.
 
-**Proposed:** what stays on screen, and how the controls come back, for example with a tap. The owner picks from
-mock-ups. Pause, the speed slider (#23) and the theme button all work during a sort, so each must stay within
-reach.
+**Ruled (2026-12-22): a slim strip takes their place**, one thin row under the bars with Pause, the speed slider
+(#23) and the theme button. In the mock-up the bars went from 129 to 332 points high on a screen of 402. Two
+others were turned down: controls floating over the bars, which hide the tallest bars at every finish, and
+controls hidden until a tap.
+
+- The full controls come back on Pause, and when the finish is over.
+- While the strip shows, the sort's name stands in front of the counts, because the algorithm menu is hidden.
 
 ## Accessibility (#32)
 
