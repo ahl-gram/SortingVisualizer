@@ -14,6 +14,8 @@ steps and the fastlane lanes that carry these rules out are in `docs/RELEASING.m
 **Ruled (2026-12-21):** 1.3.0 is a sound release (#16, #17, #21), and it also brings the store listing
 credit (#35).
 
+**Ruled (2026-12-22):** 1.4.0 adds six of the original's algorithms (#19), listed in `specs/features.md`.
+
 **Proposed:** 2.0 is the relaunch that brings the themes (#20), so the release notes and any promotion
 have one big change to point at.
 

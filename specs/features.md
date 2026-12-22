@@ -19,10 +19,16 @@ rest. The order of work lives in GitHub issues, not here; each feature names its
     device.
 - **Pause (#37). Ruled (2026-12-21).** The button labeled Stop is renamed Pause, because that is what
   it does: the sort holds, and the button becomes Resume.
-- **The original's algorithms (#19). Ruled (2026-12-21), core.** Grow toward the original's set: confirm
-  its full list from its source repository (`specs/the-original.md`). Each algorithm is written from
-  its description, never ported (`specs/product-direction.md`, Credit and licensing). How to add one
-  is in `CLAUDE.md`.
+- **The original's algorithms (#19). Ruled (2026-12-21), core.** Grow toward the original's set,
+  listed in `specs/the-original.md`. Each algorithm is written from its description, never ported
+  (`specs/product-direction.md`, Credit and licensing). How to add one is in `CLAUDE.md`.
+  - **Ruled (2026-12-22): 1.4.0 adds six**, chosen because each looks and sounds different from what the
+    app has: Cocktail Shaker (#75), Gnome (#76), Comb (#77), Odd-Even (#78), Bitonic (#79) and Radix Sort
+    (MSD) (#80).
+  - **Proposed (#80):** the existing Radix Sort is renamed Radix Sort (LSD), as in the original, so the two
+    are easy to tell apart.
+  - **Proposed:** Bozo, Stooge and Slow Sort come later, with a limit on the number of bars, because they
+    are too slow at the larger sizes.
 - **Changing speed during a sort (#23). Ruled (2026-12-21).** The speed slider stays enabled during
   a sort, and a new speed applies from the next step. The animator already reads the speed before
   every step. The size slider and the distribution toggle stay locked, because each makes a new
