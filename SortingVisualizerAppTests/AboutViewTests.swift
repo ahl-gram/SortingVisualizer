@@ -15,6 +15,16 @@ struct AboutViewTests {
         #expect(AboutView.radixAnswer == "They stand for least significant digit and most significant digit. Both sorts work through the numbers one digit at a time. Radix Sort (LSD) starts from the last digit, the ones, so the bars look jumbled until the final pass. Radix Sort (MSD) starts from the first digit, the hundreds, so rough order appears right away.")
     }
 
+    @Test func explainsEveryBarColor() {
+        #expect(BarState.allCases.map { "\($0.colorName): \($0.meaning)" } == [
+            "White: Still being sorted. Bars are also white while they swap places.",
+            "Green: Being compared with another bar, or placed in a bucket.",
+            "Purple: Getting a new value. Some sorts write values instead of swapping bars.",
+            "Blue: In its final place. Some sorts can't tell until the end.",
+            "Red: The finishing sweep, from the shortest bar to the tallest."
+        ])
+    }
+
     @Test func describesTheSlidersFromTheirLimits() {
         #expect(AboutView.slidersAnswer == "The array size slider controls how many elements to sort (10-100). The animation speed slider adjusts how fast the visualization runs (1x-20x). At 1x speed, there's a 0.5 second delay between steps, while at 20x the delay is reduced to just 0.025 seconds, making the sorting appear much faster.")
     }

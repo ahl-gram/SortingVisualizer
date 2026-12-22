@@ -106,6 +106,9 @@ struct AboutView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 10)
                     
+                    BarColorLegend()
+                        .padding(.bottom, 10)
+                    
                     // FAQs section
                     GlassEffectContainer(spacing: 12.0) {
                     VStack(alignment: .leading, spacing: 12) {
