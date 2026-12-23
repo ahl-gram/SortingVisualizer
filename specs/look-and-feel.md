@@ -52,19 +52,19 @@ other two add color, glow and motion. This is how the app serves both audiences.
 
 - **Classic. Ruled (2026-12-22):** it keeps the colors the app already has, with minimal effects. The original's
   red for every bar touched was offered and turned down. Green and purple tell a comparison from a write.
-- **Rainbow. Provisional (2026-12-22):** the rainbow comes together as the array sorts. Green, purple and blue
-  are part of the rainbow, so what is happening to a bar shows as brightness instead. To check on a device:
-  whether the glow can be seen on 100 thin bars.
-- **Neon. Provisional (2026-12-22):** the colors mean what they mean in Classic. To check on a device: whether
-  purple stands out against pink.
+- **Rainbow. Ruled (2026-12-23):** the rainbow comes together as the array sorts. Green, purple and blue
+  are part of the rainbow, so what is happening to a bar shows as brightness instead. Ratified after build 19 on
+  an iPhone.
+- **Neon. Ruled (2026-12-23):** the colors mean what they mean in Classic. Ratified after build 19 on an iPhone.
 
-**Provisional (2026-12-22): Rainbow and Neon light a bar at once** when it is compared or written, as in the Rainbow
+**Ruled (2026-12-23): Rainbow and Neon light a bar at once** when it is compared or written, as in the Rainbow
 mock-up. At the opening speed a step is over in 42 ms, so a color that fades in never gets there: neon green came out
 tan. In Rainbow the flash then fades back into the bar's color. In Neon it goes out at once, because halfway from
-green to pink is tan. Classic keeps the fades it has always had.
+green to pink is tan. Classic keeps the fades it has always had. Ratified after build 19 on an iPhone.
 
-**Provisional (2026-12-22): the app opens in Rainbow** until someone picks another theme, so a newcomer gets the
-flair right away, and fans pick Classic. This includes people who update from an older version.
+**Ruled (2026-12-23): the app opens in Rainbow** until someone picks another theme, so a newcomer gets the
+flair right away, and fans pick Classic. This includes people who update from an older version. Ratified after
+build 19 on an iPhone.
 
 **Ruled (2026-12-22): the theme button is in the top right corner**, across from the info button. It shows
 `paintpalette` and opens a list of the three themes. While a sort runs it moves to the strip under the bars
@@ -72,15 +72,14 @@ flair right away, and fans pick Classic. This includes people who update from an
 
 ## The completion moment (#30)
 
-**Provisional (2026-12-22): the sweep always plays at top speed**, whatever speed the sort ran at. In the
+**Ruled (2026-12-23): the sweep always plays at top speed**, whatever speed the sort ran at. In the
 owner's words: "we always want that to play at top speed, regardless of what the speed was during the
-sort."
+sort." Ratified after build 19 on an iPhone.
 
-**Provisional (2026-12-22): Rainbow and Neon finish with fireworks.** Sparks fly off the top of each bar as the
+**Ruled (2026-12-23): Rainbow and Neon finish with fireworks.** Sparks fly off the top of each bar as the
 sweep passes. Then a closing chord plays (`specs/sound.md`) and fireworks burst in the empty space a finished sort
 leaves above the short bars. They are gone a little over 2 seconds after the sweep. Picked from drawn mock-ups of
-Rainbow, over a wave of hopping bars and a single glow. To check on a device: that it runs smoothly with 100
-bars, and how it looks and sounds in Neon.
+Rainbow, over a wave of hopping bars and a single glow. Ratified after build 19 on an iPhone.
 
 - Each burst's place depends on the free space above the bar beneath it, so none lands on a bar or off the screen.
 - Pause ends the fireworks too, because there is nothing left to pause.
@@ -92,8 +91,8 @@ sweep (`specs/the-original.md`).
 
 **Ruled (2026-12-22): with Reduce Motion on, there are no sparks or fireworks.** The sweep and the chord still play.
 
-**Provisional (2026-12-22):** the sweep is white in Rainbow, as in the mock-up, and in Neon too. The owner hasn't seen
-Neon's yet.
+**Ruled (2026-12-23):** the sweep is white in Rainbow, as in the mock-up, and in Neon too. Ratified after build 19
+on an iPhone.
 
 ## Room for the bars (#31)
 

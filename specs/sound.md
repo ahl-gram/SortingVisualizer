@@ -9,10 +9,10 @@ How the code plays a tone, and the tests that pin it, are in `CLAUDE.md`.
 **Ruled (2026-12-22): Classic plays a soft sine wave, not the original's triangle wave with an ADSR
 envelope.** The owner prefers the softer sound. This is a deliberate departure from the original.
 
-**Provisional (2026-12-22), #20: each theme has its own instrument.** Neon sounds like an old 8-bit game, and
+**Ruled (2026-12-23), #20: each theme has its own instrument.** Neon sounds like an old 8-bit game, and
 Rainbow like a marimba. In the owner's words: "Instead of playing with the pitch, could we use a different
 waveform? Classic stays with sine. Could we have Neon sound like an old 8-bit? And Rainbow could sound like a
-piano?" Both were chosen from sample clips. Neither has been heard in the app or on an iPhone.
+piano?" Both were chosen from sample clips. Ratified after build 19 on an iPhone.
 
 - **Marimba instead of piano:** a generated piano was turned down ("the piano doesn't [sound] very authentic"). Marimba was
   then picked over recorded piano notes and a music box. Its notes are naturally short, which suits fast sorting,
@@ -31,8 +31,8 @@ value's pitch.
 **Ruled (2026-12-21), core:** **radix and bucket sort** also play a tone when a bar is distributed,
 as in the original, pitched by the bar's value like every other tone, not by its bucket number.
 
-**Provisional (2026-12-22):** Cube Sort also plays a tone when a bar is filed into its bucket. The owner
-chose to "keep the tone" with a build to try in the simulator. Not yet heard on an iPhone.
+**Ruled (2026-12-23):** Cube Sort also plays a tone when a bar is filed into its bucket. The owner
+chose to "keep the tone" with a build to try in the simulator. Ratified after build 19 on an iPhone.
 
 **Ruled (2026-12-21): a written value also plays a tone**, at its own pitch, so merge and radix sort
 have no silent stretches. This is a deliberate departure from the original, where only comparisons
@@ -41,10 +41,10 @@ sound.
 **Ruled (2026-12-21):** swaps and marking a bar sorted play no tone. The completion sweep keeps its
 tones.
 
-**Provisional (2026-12-22), #30:** in Rainbow and Neon, a chord in the theme's own instrument follows the sweep. In the
+**Ruled (2026-12-23), #30:** in Rainbow and Neon, a chord in the theme's own instrument follows the sweep. In the
 mock-up it was C major, its six notes started one after another, and it rang for almost 2 seconds. Classic plays
-no chord. The chord rings for as long at Short, Medium and Long, and in Neon the 8-bit notes die away too. The owner hasn't
-heard Neon's yet.
+no chord. The chord rings for as long at Short, Medium and Long, and in Neon the 8-bit notes die away too. Ratified
+after build 19 on an iPhone.
 
 ## Pitch
 
@@ -77,6 +77,6 @@ still silences it. Once settings are remembered (#94), this applies only until s
 
 **Ruled (2026-12-22):** the lengths are about 30, 100 and 300 ms, ratified with the pitch range above.
 
-**Provisional (2026-12-22), #20: the marimba rings longer than its setting's plain tone**, because a struck note is
+**Ruled (2026-12-23), #20: the marimba rings longer than its setting's plain tone**, because a struck note is
 quiet for most of its length: about 120, 350 and 700 ms. Medium is the clip the owner chose. Short and Long are
-worked out from it and haven't been heard by the owner.
+worked out from it. Ratified after build 19 on an iPhone.
