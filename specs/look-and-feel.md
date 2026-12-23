@@ -72,9 +72,9 @@ flair right away, and fans pick Classic. This includes people who update from an
 
 ## The completion moment (#30)
 
-**Provisional (2026-12-22): the sweep always plays at top speed**, whatever speed the sort ran at. In the
+**Ruled (2026-12-23): the sweep always plays at top speed**, whatever speed the sort ran at. In the
 owner's words: "we always want that to play at top speed, regardless of what the speed was during the
-sort."
+sort." Ratified after build 19 on an iPhone.
 
 **Provisional (2026-12-22): Rainbow and Neon finish with fireworks.** Sparks fly off the top of each bar as the
 sweep passes. Then a closing chord plays (`specs/sound.md`) and fireworks burst in the empty space a finished sort
