@@ -1,7 +1,7 @@
 New in 1.4.0: six more sorting algorithms.
 
 - Cocktail Shaker, Gnome, Comb, Odd-Even and Bitonic Sort, and Radix Sort (MSD). That makes 18.
-- Radix Sort is now called Radix Sort (LSD). About explains the difference.
+- Radix Sort is now called Radix Sort (LSD). "About" explains the difference.
 - A new Cube Sort, rebuilt from the published algorithm.
-- About explains what each bar color means, and blue now always means a bar is in its final place.
+- "About" explains what each bar color means, and blue now always means a bar is in its final place.
 - Steadier bars, a quicker finish and bug fixes.
