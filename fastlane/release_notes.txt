@@ -1,6 +1,7 @@
-New in 1.3.0: a new sound.
+New in 1.4.0: six more sorting algorithms.
 
-- Tones now blend together as a sort speeds up.
-- Choose short, medium or long tones, or turn sound off.
-- Sound is now on when the app opens. The silent switch still mutes it.
-- Layout and readability improvements, and bug fixes.
+- Cocktail Shaker, Gnome, Comb, Odd-Even and Bitonic Sort, and Radix Sort (MSD). That makes 18.
+- Radix Sort is now called Radix Sort (LSD). About explains the difference.
+- A new Cube Sort, rebuilt from the published algorithm.
+- About explains what each bar color means, and blue now always means a bar is in its final place.
+- Steadier bars, a quicker finish and bug fixes.
