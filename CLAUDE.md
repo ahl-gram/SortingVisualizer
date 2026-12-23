@@ -74,7 +74,7 @@ There are no UI tests: the template launch tests checked nothing beyond launchin
 - `OperationCountsTests` pin the counting rules. `CountersTests` check that a finished sort's counts equal the counts of every step the algorithm reports, through a pause and resume too, that starting a sort resets them, and that the sort's name joins them when it is given.
 - `BarLayoutTests` pin the bars' widths, spacing and heights for the space they have.
 - `ReplayInputTests` check that Start and Step after a finished sort replay its input, that picking another algorithm restores it (discarding a paused sort), and that Randomize's new array is what the next sort starts from.
-- `BarScaleTests` step Merge, Bucket and both Radix Sorts through an array where they write over the tallest bar before writing it back, and check the bars' scale (`tallestValue`) never moves: a scale taken from the bars on screen would resize every bar.
+- `BarScaleTests` step Merge, Bucket and both Radix Sorts through an array where they write over the tallest bar before writing it back, and check the bars' scale (`tallestValue`) never moves: a scale taken from the bars on screen would resize every bar. They also check `BarsView` draws to the scale it is handed.
 - `LiveSpeedTests` start a sort at the slowest speed, speed it up, and require it to finish well within the time the slow speed would take.
 - `PauseResumeTests` (Bubble Sort at top speed): a paused sort holds still, a resumed one never compares a bar already marked sorted, Randomize discards it, and a resumed run picks up a new speed.
 - `SortingViewModelTests` (top speed, 20 already-sorted bars) cover `stopSorting()` during the completion sweep.

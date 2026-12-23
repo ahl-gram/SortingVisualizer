@@ -3,6 +3,7 @@ import SwiftUI
 /// The bars on black, with the counts in the top left corner.
 struct BarsView: View {
     let bars: [SortingBar]
+    let tallestValue: Int
     let counts: OperationCounts
     /// Shown with the counts while the algorithm menu is hidden.
     var algorithmName: String?
@@ -40,12 +41,12 @@ struct BarsView: View {
     }
 
     /// The bars line up with the controls inside the panel below, not with the panel's edges.
-    private func layout(in size: CGSize) -> BarLayout {
+    func layout(in size: CGSize) -> BarLayout {
         let width = size.width - safeAreaInsets.leading / 4 - safeAreaInsets.trailing / 4
         return BarLayout(
             size: CGSize(width: width, height: size.height),
             barCount: bars.count,
-            maxValue: bars.map(\.value).max() ?? AppConstants.BarGeneration.maxHeight
+            maxValue: tallestValue
         )
     }
 }
@@ -53,6 +54,7 @@ struct BarsView: View {
 #Preview("Landscape", traits: .landscapeLeft) {
     BarsView(
         bars: (1...25).map { SortingBar(value: $0 * 20) },
+        tallestValue: 500,
         counts: OperationCounts(),
         algorithmName: "Quick Sort",
         theme: .rainbow,

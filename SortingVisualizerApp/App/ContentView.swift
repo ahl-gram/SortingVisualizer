@@ -87,6 +87,7 @@ struct ContentView: View {
         } else {
             BarsView(
                 bars: viewModel.bars,
+                tallestValue: viewModel.tallestValue,
                 counts: viewModel.counts,
                 algorithmName: showsStrip ? viewModel.selectedAlgorithm.rawValue : nil,
                 theme: viewModel.theme,
