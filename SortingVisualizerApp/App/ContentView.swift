@@ -80,8 +80,7 @@ struct ContentView: View {
                             // Use 95% of the available height to ensure we leave space for the control panel
                             let maxAvailableHeight = vizGeometry.size.height * 0.95
                             
-                            // Find the max value in the array to normalize heights
-                            let maxBarValue = viewModel.bars.map { $0.value }.max() ?? AppConstants.BarGeneration.maxHeight
+                            let maxBarValue = viewModel.tallestValue
                             
                             HStack(alignment: .bottom, spacing: barSpacing) {
                                 ForEach(viewModel.bars) { bar in
