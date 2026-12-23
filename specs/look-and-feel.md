@@ -21,6 +21,13 @@ for speed, one symbol per slider.
 
 **Ruled (2026-12-21), #21:** the sound control's label is `speaker.wave.2.fill`.
 
+## Bar heights
+
+**Ruled (2026-12-23): a bar's height shows its own value and nothing else.** The tallest bar in the array a sort
+starts from reaches the top, and the others are drawn to its scale. A bar changes height only when its own value
+changes, so while a sort has written over its tallest bar and not yet written it back, the other bars stay as they
+are.
+
 ## Bar colors
 
 **Ruled (2026-12-22): a bar is marked finished only in its final place, in every sort and every theme.** A

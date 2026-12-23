@@ -46,7 +46,12 @@ class SortingViewModel: ObservableObject {
 
     /// The sort is paused at its next step with no step granted, so its bars won't change until Step or Start.
     var isHoldingBeforeNextStep: Bool { gate.isHolding }
-    
+
+    /// The value a bar of full height stands for: the tallest in the array the sort started from, not on screen.
+    var tallestValue: Int {
+        (input.isEmpty ? bars : input).map(\.value).max() ?? AppConstants.BarGeneration.maxHeight
+    }
+
     // MARK: - Private properties
     private(set) var sortingTask: Task<Void, Never>?
     /// The array the current or last sort started from.
