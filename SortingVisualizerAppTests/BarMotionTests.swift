@@ -24,7 +24,6 @@ struct BarMotionTests {
     /// Starting again after a sort that writes values gives every bar its old height back.
     @Test(arguments: Theme.allCases)
     func aBarThatChangesColorStillGrows(_ theme: Theme) async throws {
-        // The scale follows the tallest bar, so the first keeps its height
         let others = [Self.bar(500), Self.bar(50), Self.bar(50)]
         let tall = Self.bar(500, .sorted)
         var short = tall
@@ -60,7 +59,13 @@ private final class DrawnBars {
         let theme: Theme
 
         var body: some View {
-            BarsView(bars: model.bars, counts: OperationCounts(), theme: theme, safeAreaInsets: EdgeInsets())
+            BarsView(
+                bars: model.bars,
+                tallestValue: AppConstants.BarGeneration.maxHeight,
+                counts: OperationCounts(),
+                theme: theme,
+                safeAreaInsets: EdgeInsets()
+            )
                 .ignoresSafeArea()
         }
     }
