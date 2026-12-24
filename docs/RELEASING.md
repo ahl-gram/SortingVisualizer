@@ -51,7 +51,7 @@ To take screenshots, stage the app in a scratch copy of the repo with its sound 
 `marketing/landing-page/index.html` is the source of <https://route12b.net/apps/sortingvisualizer.html>, the website link on the App Store listing, so that address must not change. Nothing publishes the page by itself, and it describes what is in the store, so update it once the version is live. Take its wording from the App Store description.
 
 - The page is one file with nothing to upload beside it. The app icon is embedded in it: if the icon changes, scale `AppIcon.appiconset/1024.png` to 288 pixels (`sips -Z 288`), encode it (`base64 -i`) and replace the `data:` address in the page.
-- It is published as the template `static/apps/sortingvisualizer.html` in the Micro.blog theme of route12b.net. Either paste the file over that template in Micro.blog (Design → Edit Custom Themes) and press Update Template, or send it through Micro.blog's [Themes API](https://help.micro.blog/t/json-api-themes/4517). The owner's Mac has a script for the second way, `~/CodeProjects/Scripts/microblog/push-template.mjs`, with its own README.
+- It is published as the template `static/apps/sortingvisualizer.html` in the Micro.blog theme of route12b.net. Either paste the file over that template in Micro.blog (Posts → Design → Edit Custom Themes) and press Update Template, or send it through Micro.blog's [Themes API](https://help.micro.blog/t/json-api-themes/4517). The owner's Mac has a script for the second way, `~/CodeProjects/Scripts/microblog/push-template.mjs`, with its own README.
 - Saving the template only queues the publish. Afterwards fetch the live page and compare it with the file.
 
 ## Credentials
