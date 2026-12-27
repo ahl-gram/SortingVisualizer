@@ -24,6 +24,9 @@ enum AppConstants {
         /// Marking a single bar as sorted
         static let sortedMarkDuration: Double = 0.5
         
+        /// The controls making way for the slim strip when a sort starts, and coming back
+        static let controlsDuration: Double = 0.5
+        
         /// Spring damping when two bars swap places
         static let swapDamping: Double = 0.7
         
@@ -32,6 +35,9 @@ enum AppConstants {
         
         /// How often a paused sort checks whether Start has resumed it (nanoseconds)
         static let pausePollInterval: UInt64 = 20_000_000
+
+        /// From the end of the sweep to the chord and the first firework (nanoseconds)
+        static let chordDelay: UInt64 = 80_000_000
 
         /// Slowest speed: one step every baseDelay
         static let minAnimationSpeed: Double = 1.0
@@ -50,15 +56,21 @@ enum AppConstants {
         /// How much sound to hand the hardware at a time (seconds)
         static let bufferDuration: TimeInterval = 0.005
 
-        /// Peak level of all the tones together, out of 1
-        static let volume: Float = 0.5
+        /// Peak level of all an instrument's tones together, out of 1
+        static let sineVolume: Float = 0.5
+        static let eightBitVolume: Float = 0.39
+        static let marimbaVolume: Float = 0.99
 
         /// Most tones that sound at once; more are dropped
-        static let maxTones: Int = 32
+        static let maxTones: Int = 64
 
         /// Longest fade-in and fade-out (seconds); a short tone fades over a quarter of its length each way
         static let maxFadeDuration: Float = 0.01
         
+        /// The closing chord: C4, E4, G4, C5, E5 and C6 (Hz), each starting a moment after the last (seconds)
+        static let chordNotes: [Float] = [261.63, 329.63, 392, 523.25, 659.26, 1046.5]
+        static let chordNoteGap: Float = 0.035
+
         /// Pitch of the shortest bar (Hz)
         static let baseFrequency: Float = 233.0
 
@@ -95,7 +107,13 @@ enum AppConstants {
         /// Default distribution type (uniform or not)
         static let isUniformDistribution: Bool = false
 
+        /// Theme when the app opens
+        static let theme: Theme = .rainbow
+
         /// Sound when the app opens
         static let sound: SoundSetting = .medium
+
+        /// Algorithm when the app opens
+        static let algorithm: SortingAlgorithmType = .bubble
     }
 } 

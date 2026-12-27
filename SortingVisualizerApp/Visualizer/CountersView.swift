@@ -3,9 +3,17 @@ import SwiftUI
 /// The thin line of counts over the bars, as the original shows them.
 struct CountersView: View {
     let counts: OperationCounts
+    /// The sort's name, shown while the algorithm menu is hidden.
+    var algorithmName: String?
+
+    var text: String {
+        [algorithmName, "\(counts.comparisons) comparisons", "\(counts.arrayAccesses) array accesses"]
+            .compactMap { $0 }
+            .joined(separator: " · ")
+    }
 
     var body: some View {
-        Text("\(counts.comparisons) comparisons · \(counts.arrayAccesses) array accesses")
+        Text(text)
             .font(.caption.monospacedDigit())
             .foregroundStyle(.white.opacity(0.85))
             .padding(.horizontal, 8)

@@ -1,3 +1,4 @@
+import SwiftUI
 import Testing
 @testable import SortingVisualizerApp
 
@@ -33,6 +34,18 @@ struct BarScaleTests {
 
         try #require(tallestOnScreen.contains { $0 < tallest }, "the sort never wrote over its tallest bar")
         #expect(Set(scales) == [tallest])
+    }
+
+    @Test func theBarsAreDrawnToTheScaleTheyAreHandedNotToTheTallestOnScreen() {
+        let view = BarsView(
+            bars: [100, 200, 100, 200].map { SortingBar(value: $0) },
+            tallestValue: 500,
+            counts: OperationCounts(),
+            theme: .classic,
+            safeAreaInsets: EdgeInsets()
+        )
+
+        #expect(view.layout(in: CGSize(width: 750, height: 332)).maxValue == 500)
     }
 
     private static func waitUntil(_ condition: () -> Bool) async -> Bool {

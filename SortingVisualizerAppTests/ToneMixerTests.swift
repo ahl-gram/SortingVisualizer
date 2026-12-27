@@ -5,14 +5,14 @@ import Testing
 struct ToneMixerTests {
     private static let sampleRate = 48_000.0
     private static let duration: Float = 0.1
-    private static let volume = AppConstants.Audio.volume
+    private static let volume = AppConstants.Audio.sineVolume
     private static let frequencies: [Float] = [240, 480, 720, 1200]
     /// The steepest a full-volume tone at the highest pitch moves between samples, with a little room for the fades.
     private static let steepestStep = 1.1 * volume * 2 * .pi * AppConstants.Audio.maxFrequency / Float(sampleRate)
 
     @Test func aToneAlonePlaysAtFullVolume() {
         var mixer = ToneMixer(sampleRate: Self.sampleRate)
-        mixer.start(frequency: 440, duration: Self.duration)
+        mixer.start(frequency: 440, shape: .steady(length: Self.duration))
 
         let peak = mixer.render(seconds: Self.duration).peak
 
@@ -22,7 +22,7 @@ struct ToneMixerTests {
     @Test func overlappingTonesAllSoundEachAtItsShareOfTheVolume() {
         var mixer = ToneMixer(sampleRate: Self.sampleRate)
         for frequency in Self.frequencies {
-            mixer.start(frequency: frequency, duration: Self.duration)
+            mixer.start(frequency: frequency, shape: .steady(length: Self.duration))
         }
         _ = mixer.render(seconds: 0.025)
 
@@ -39,7 +39,7 @@ struct ToneMixerTests {
         var mixer = ToneMixer(sampleRate: Self.sampleRate)
         let gap = Self.duration / Float(tonesPerDuration)
         let samples = (0..<200).flatMap { index in
-            mixer.start(frequency: 233 + Float(index * 397 % 1092), duration: Self.duration)
+            mixer.start(frequency: 233 + Float(index * 397 % 1092), shape: .steady(length: Self.duration))
             return mixer.render(seconds: gap)
         } + mixer.render(seconds: Self.duration)
 
@@ -52,7 +52,7 @@ struct ToneMixerTests {
     @Test(arguments: [0.004, 0.01, 0.03, 0.3] as [Float])
     func aToneOfAnyLengthStartsAndEndsSilent(duration: Float) throws {
         var mixer = ToneMixer(sampleRate: Self.sampleRate)
-        mixer.start(frequency: 440, duration: duration)
+        mixer.start(frequency: 440, shape: .steady(length: duration))
 
         let samples = mixer.render(seconds: duration)
 
@@ -67,7 +67,7 @@ struct ToneMixerTests {
     @Test func aToneTooManyIsDroppedRatherThanCuttingAnotherOff() {
         var mixer = ToneMixer(sampleRate: Self.sampleRate)
         for _ in 0...AppConstants.Audio.maxTones {
-            mixer.start(frequency: 440, duration: Self.duration)
+            mixer.start(frequency: 440, shape: .steady(length: Self.duration))
         }
 
         #expect(mixer.toneCount == AppConstants.Audio.maxTones)
@@ -78,7 +78,7 @@ struct ToneMixerTests {
     func turningSoundOffFadesEveryToneOutWithoutAClick(after seconds: Float) {
         var mixer = ToneMixer(sampleRate: Self.sampleRate)
         for frequency in Self.frequencies {
-            mixer.start(frequency: frequency, duration: Self.duration)
+            mixer.start(frequency: frequency, shape: .steady(length: Self.duration))
         }
         let before = mixer.render(seconds: seconds)
 
@@ -87,11 +87,5 @@ struct ToneMixerTests {
 
         #expect(mixer.toneCount == 0)
         #expect((before + after + [0]).largestJump <= Self.steepestStep)
-    }
-}
-
-private extension ToneMixer {
-    mutating func render(seconds: Float) -> [Float] {
-        (0..<Int((seconds * 48_000).rounded())).map { _ in nextSample() }
     }
 }

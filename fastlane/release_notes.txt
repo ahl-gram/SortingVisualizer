@@ -1,7 +1,7 @@
-New in 1.4.0: six more sorting algorithms.
+New in 2.0: a new look and new sounds.
 
-- Cocktail Shaker, Gnome, Comb, Odd-Even and Bitonic Sort, and Radix Sort (MSD). That makes 18.
-- Radix Sort is now called Radix Sort (LSD). "About" explains the difference.
-- A new Cube Sort, rebuilt from the published algorithm.
-- "About" explains what each bar color means, and blue now always means a bar is in its final place.
-- Steadier bars, a quicker finish and bug fixes.
+- Three themes, each with its own sound: Rainbow (marimba), Neon (8-bit) and Classic.
+- Fireworks when a sort finishes, in Rainbow and Neon.
+- More room for the bars: the controls shrink to a slim strip while a sort runs.
+- Your settings are remembered.
+- Smoother motion and bug fixes.

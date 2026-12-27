@@ -22,7 +22,17 @@ extension AudioManager {
 
     /// The next stretch of what a muted manager would have played, from its first channel.
     func renderedSamples(seconds: Float) throws -> [Float] {
-        let frames = AVAudioFrameCount((Double(seconds) * sampleRate).rounded())
+        var left = AVAudioFrameCount((Double(seconds) * sampleRate).rounded())
+        var samples: [Float] = []
+        while left > 0 {
+            let piece = min(left, audioEngine.manualRenderingMaximumFrameCount)
+            samples += try renderedPiece(frames: piece)
+            left -= piece
+        }
+        return samples
+    }
+
+    private func renderedPiece(frames: AVAudioFrameCount) throws -> [Float] {
         let buffer = try #require(AVAudioPCMBuffer(pcmFormat: audioEngine.manualRenderingFormat, frameCapacity: frames))
         #expect(try audioEngine.renderOffline(frames, to: buffer) == .success)
         let channel = try #require(buffer.floatChannelData)[0]

@@ -16,16 +16,32 @@ class SortingViewModel: ObservableObject {
     @Published private(set) var isPaused: Bool = false
     /// What the current or last sort has done so far. Reset when a sort starts, kept after it finishes.
     @Published private(set) var counts = OperationCounts()
-    @Published var sound: SoundSetting = AppConstants.DefaultValues.sound {
+    /// Every spark thrown so far in this finish. Empty when there is nothing to draw.
+    @Published private(set) var sparkBursts: [SparkBurst] = []
+    private(set) var isPlayingFireworks = false
+    @Published var settings: SavedSettings {
         didSet {
-            audioManager.setSound(sound)
+            guard settings != oldValue else { return }
+            store?.save(settings)
+            applySound()
+            if settings.algorithm != oldValue.algorithm { restoreInput() }
+            if !settings.theme.hasFireworks { clearSparks() }
         }
     }
+
+    var sound: SoundSetting {
+        get { settings.sound }
+        set { settings.sound = newValue }
+    }
+    /// Changes the look at once, and the sound from the next tone. A running sort carries on.
+    var theme: Theme {
+        get { settings.theme }
+        set { settings.theme = newValue }
+    }
     /// Picking another algorithm puts back the array the last sort started from, so both sort the same input.
-    @Published var selectedAlgorithm: SortingAlgorithmType = .bubble {
-        didSet {
-            if selectedAlgorithm != oldValue { restoreInput() }
-        }
+    var selectedAlgorithm: SortingAlgorithmType {
+        get { settings.algorithm }
+        set { settings.algorithm = newValue }
     }
 
     /// The sort is paused at its next step with no step granted, so its bars won't change until Step or Start.
@@ -48,10 +64,28 @@ class SortingViewModel: ObservableObject {
     }
     private var animationSpeed: Double = AppConstants.Animation.minAnimationSpeed
     private let audioManager: AudioManager
+    private let store: SettingsStore?
+    private let reducesMotion: @MainActor () -> Bool
+    private let pause: (UInt64) async -> Void
 
-    init(audioManager: AudioManager = AudioManager()) {
+    /// Without a store, nothing is remembered. `pause` is the wait between a sort's steps.
+    init(
+        audioManager: AudioManager = AudioManager(),
+        store: SettingsStore? = nil,
+        reducesMotion: @escaping @MainActor () -> Bool = { UIAccessibility.isReduceMotionEnabled },
+        pause: @escaping (UInt64) async -> Void = SortingAnimator.sleep
+    ) {
         self.audioManager = audioManager
-        audioManager.setSound(sound)
+        self.store = store
+        self.reducesMotion = reducesMotion
+        self.pause = pause
+        settings = store?.load() ?? SavedSettings()
+        applySound()
+    }
+
+    private func applySound() {
+        audioManager.setSound(settings.sound)
+        audioManager.setInstrument(settings.theme.instrument)
     }
     
     // MARK: - Public methods
@@ -155,7 +189,7 @@ class SortingViewModel: ObservableObject {
 
         // Start a new sorting task based on selected algorithm
         // The completion sweep runs inside this task so stopSorting() cancels it too.
-        sortingTask = Task { [weak self, selectedAlgorithm, bars, audioManager] in
+        sortingTask = Task { [weak self, selectedAlgorithm, bars, audioManager, pause] in
             await SortingAnimator.runSortingAlgorithm(
                 type: selectedAlgorithm,
                 bars: bars,
@@ -166,7 +200,8 @@ class SortingViewModel: ObservableObject {
                     guard !Task.isCancelled else { return }
                     self?.bars = updatedBars
                 },
-                currentSpeed: { step in await self?.admit(step) ?? animationSpeed }
+                currentSpeed: { step in await self?.admit(step) ?? animationSpeed },
+                pause: pause
             )
             guard !Task.isCancelled else { return }
             self?.playSweepIfSteppedToTheEnd()
@@ -180,10 +215,23 @@ class SortingViewModel: ObservableObject {
     }
 
     /// Holds the sort before its next step, keeping the bars as they are, until Start resumes it.
+    /// During the fireworks there is nothing left to hold, so it ends them.
     func pauseSorting() {
+        guard !isPlayingFireworks else { return endFireworks() }
         guard isSorting, sortingTask != nil else { return }
         isSorting = false
         gate.pause()
+    }
+
+    /// Finishes the sort now instead of when the last spark is gone. Does nothing at any other time.
+    func endFireworks() {
+        guard isPlayingFireworks else { return }
+        clearSparks()
+    }
+
+    private func clearSparks() {
+        isPlayingFireworks = false
+        if !sparkBursts.isEmpty { sparkBursts = [] }
     }
 
     /// Discards the sort, running or paused.
@@ -192,6 +240,7 @@ class SortingViewModel: ObservableObject {
         sortingTask = nil
         isSorting = false
         gate = StepGate()
+        clearSparks()
 
         // Reset all bars to unsorted state (immutable)
         bars = bars.map { bar in
@@ -243,12 +292,13 @@ class SortingViewModel: ObservableObject {
             // Stop may have replaced the bars while this task slept
             guard !Task.isCancelled else { return }
 
-            // Flash the bar red
+            // Flash the bar
             withAnimation(.easeInOut(duration: AppConstants.Animation.shortDuration)) {
                 bars[index].state = .completed
             }
             audioManager.playTone(forValue: bars[index].value)
-            
+            throwSparks(offBarAt: index)
+
             // Wait before highlighting the next bar
             try? await Task.sleep(nanoseconds: barDelay)
             guard !Task.isCancelled else { return }
@@ -261,7 +311,37 @@ class SortingViewModel: ObservableObject {
         
         // Final pause to appreciate the completed sort
         await waitWhilePaused()
-        try? await Task.sleep(nanoseconds: barDelay * 2)
+        guard theme.hasFireworks else {
+            try? await Task.sleep(nanoseconds: barDelay * 2)
+            return
+        }
+        try? await Task.sleep(nanoseconds: AppConstants.Animation.chordDelay)
+        await waitWhilePaused()
+        guard !Task.isCancelled else { return }
+        await playFireworks()
+    }
+
+    private func throwSparks(offBarAt index: Int) {
+        guard theme.hasFireworks, !reducesMotion() else { return }
+        let value = bars[index].value
+        sparkBursts.append(.offBar(at: index, value: value, hue: theme.sparkHue(forValue: value), start: .now))
+    }
+
+    /// Plays the closing chord, and holds the finish until the last spark is gone or someone ends it.
+    private func playFireworks() async {
+        audioManager.playClosingChord()
+        guard !reducesMotion() else { return }
+
+        let fireworks = SparkBurst.fireworks(over: bars.map(\.value), hues: theme.fireworkHues, start: .now)
+        let end = fireworks.map(\.end).max() ?? .now
+        sparkBursts += fireworks
+        isPlayingFireworks = true
+        while isPlayingFireworks, Date.now < end, !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: AppConstants.Animation.pausePollInterval)
+        }
+        // A stopped sort has already cleared its own, and these could be the next one's
+        guard !Task.isCancelled else { return }
+        clearSparks()
     }
     
     deinit {
