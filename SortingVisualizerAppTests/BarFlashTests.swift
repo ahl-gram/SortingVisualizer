@@ -22,7 +22,6 @@ struct BarFlashTests {
         bar.state = .comparing
 
         let colors = await bar.colors(for: .seconds(AppConstants.Animation.standardDuration))
-        #expect(colors.count > 1)
         #expect(colors.dropFirst().allSatisfy { $0.saturation < 0.02 }, "\(colors.map(\.saturation))")
     }
 
@@ -39,7 +38,6 @@ struct BarFlashTests {
         bar.state = .completed
 
         let colors = await bar.colors(for: .seconds(AppConstants.Animation.standardDuration))
-        #expect(colors.count > 1)
         #expect(colors.dropFirst().allSatisfy { $0.saturation < 0.02 }, "\(colors.map(\.saturation))")
     }
 }
@@ -49,6 +47,7 @@ struct BarFlashTests {
 private final class DrawnBar {
     /// Large enough that the screen's safe area leaves the middle alone
     private static let size = CGSize(width: 400, height: 300)
+    private static let fewestFrames = 2
 
     private final class Model: ObservableObject {
         @Published var state = BarState.unsorted
@@ -90,10 +89,11 @@ private final class DrawnBar {
         return true
     }
 
+    /// Each frame's color for that long, and at least two frames: on a busy Mac one can take longer than that.
     func colors(for duration: Duration) async -> [HSB] {
         let end = ContinuousClock.now + duration
         var colors: [HSB] = []
-        while ContinuousClock.now < end {
+        while ContinuousClock.now < end || colors.count < Self.fewestFrames {
             await nextFrame()
             colors.append(color())
         }

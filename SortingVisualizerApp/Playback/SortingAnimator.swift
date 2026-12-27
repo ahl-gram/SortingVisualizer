@@ -22,7 +22,7 @@ enum SortingAnimator {
         audioManager: AudioManager,
         updateBars: @escaping ([SortingBar]) -> Void,
         currentSpeed: ((SortingStep<Int>) async -> Double)? = nil,
-        pause: @escaping (UInt64) async -> Void = { try? await Task.sleep(nanoseconds: $0) }
+        pause: @escaping (UInt64) async -> Void = sleep
     ) async {
         func makeParams(atSpeed speed: Double) -> SortingParams {
             SortingParams(
@@ -51,6 +51,10 @@ enum SortingAnimator {
             currentBars = nextBars
             return true
         }
+    }
+
+    static func sleep(nanoseconds: UInt64) async {
+        try? await Task.sleep(nanoseconds: nanoseconds)
     }
 
     static func stepDelay(forSpeed animationSpeed: Double) -> UInt64 {

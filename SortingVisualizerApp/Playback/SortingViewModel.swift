@@ -66,16 +66,19 @@ class SortingViewModel: ObservableObject {
     private let audioManager: AudioManager
     private let store: SettingsStore?
     private let reducesMotion: @MainActor () -> Bool
+    private let pause: (UInt64) async -> Void
 
-    /// Without a store, nothing is remembered.
+    /// Without a store, nothing is remembered. `pause` is the wait between a sort's steps.
     init(
         audioManager: AudioManager = AudioManager(),
         store: SettingsStore? = nil,
-        reducesMotion: @escaping @MainActor () -> Bool = { UIAccessibility.isReduceMotionEnabled }
+        reducesMotion: @escaping @MainActor () -> Bool = { UIAccessibility.isReduceMotionEnabled },
+        pause: @escaping (UInt64) async -> Void = SortingAnimator.sleep
     ) {
         self.audioManager = audioManager
         self.store = store
         self.reducesMotion = reducesMotion
+        self.pause = pause
         settings = store?.load() ?? SavedSettings()
         applySound()
     }
@@ -186,7 +189,7 @@ class SortingViewModel: ObservableObject {
 
         // Start a new sorting task based on selected algorithm
         // The completion sweep runs inside this task so stopSorting() cancels it too.
-        sortingTask = Task { [weak self, selectedAlgorithm, bars, audioManager] in
+        sortingTask = Task { [weak self, selectedAlgorithm, bars, audioManager, pause] in
             await SortingAnimator.runSortingAlgorithm(
                 type: selectedAlgorithm,
                 bars: bars,
@@ -197,7 +200,8 @@ class SortingViewModel: ObservableObject {
                     guard !Task.isCancelled else { return }
                     self?.bars = updatedBars
                 },
-                currentSpeed: { step in await self?.admit(step) ?? animationSpeed }
+                currentSpeed: { step in await self?.admit(step) ?? animationSpeed },
+                pause: pause
             )
             guard !Task.isCancelled else { return }
             self?.playSweepIfSteppedToTheEnd()
