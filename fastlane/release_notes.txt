@@ -4,5 +4,4 @@ New in 2.0: a new look and new sounds.
 - Fireworks when a sort finishes, in Rainbow and Neon.
 - More room for the bars: the controls shrink to a slim strip while a sort runs.
 - Your settings are remembered.
-- Six more algorithms, and a new Cube Sort.
 - Smoother motion and bug fixes.
